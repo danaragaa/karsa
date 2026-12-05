@@ -13,6 +13,7 @@
     "@capacitor/android": "^9.1.0",
     "@capacitor/app": "^9.0.2",
     "@capacitor/core": "^9.1.0",
+    "@capacitor/splash-screen": "^9.0.2",
     "@capacitor/status-bar": "^9.0.2",
     "@tailwindcss/vite": "^4.3.5",
     "dexie": "^4.4.7",
@@ -25,6 +26,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@capacitor/assets": "^4.0.0",
     "@capacitor/cli": "^9.1.0",
     "@types/katex": "^0.16.8",
     "@types/node": "^26.6.6",
@@ -35,6 +37,7 @@
     "@vitejs/devtools-vite": "^0.8.3",
     "@vitejs/plugin-react": "^6.3.0",
     "oxlint": "^1.94.0",
+    "sharp": "^0.35.6",
     "typescript": "~7.0.2",
     "vite": "^8.4.0"
   }
