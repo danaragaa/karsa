@@ -1,0 +1,115 @@
+{
+  "id": "paket-starter-01",
+  "title": "Paket Starter Uji Layout SNBT",
+  "description": "Sampel 4 soal lintas tipe untuk menguji bacaan panjang, LaTeX, tabel PGK, dan isian singkat.",
+  "version": "1.0.0",
+  "createdAt": "2026-12-05T00:00:00Z",
+  "passages": [
+    {
+      "id": "p-lbi-01",
+      "title": "Transisi Energi dan Tantangan Penyimpanan Daya",
+      "content": "Peralihan menuju energi terbarukan seperti tenaga surya dan angin menghadirkan tantangan teknis yang tidak ditemukan pada pembangkit berbahan bakar fosil. Sifat energi surya yang intermiten membuat pasokan listrik sangat bergantung pada kondisi cuaca dan waktu, sehingga puncak produksi energi sering kali tidak sejajar dengan puncak konsumsi rumah tangga pada malam hari.\n\nUntuk menjembatani kesenjangan tersebut, pengembangan sistem penyimpanan energi skala jaringan (grid-scale energy storage) menjadi krusial. Baterai litium-ion memang masih mendominasi pasar karena kepadatan energinya yang tinggi, tetapi biaya material dan keterbatasan durasi penyimpanan membuat peneliti mulai melirik alternatif seperti baterai aliran (flow battery) dan penyimpanan energi termal.\n\nTanpa investasi paralel pada infrastruktur penyimpanan dan jaringan listrik pintar, penambahan kapasitas panel surya secara masif justru berisiko menyebabkan pembuangan energi berlebih (curtailment) saat siang hari, sementara beban puncak malam hari tetap harus ditopang oleh pembangkit konvensional.",
+      "source": "Adaptasi Artikel Sains Populer"
+    }
+  ],
+  "subtests": [
+    {
+      "code": "LBI",
+      "name": "Literasi dalam Bahasa Indonesia",
+      "durationSeconds": 600,
+      "questions": [
+        {
+          "id": "lbi-01",
+          "subtest": "LBI",
+          "type": "single_choice",
+          "passageId": "p-lbi-01",
+          "topic": "Gagasan Utama & Hubungan Sebab-Akibat",
+          "prompt": "Berdasarkan bacaan di atas, risiko utama yang muncul apabila kapasitas panel surya ditambah secara masif tanpa pembangunan infrastruktur penyimpanan daya adalah...",
+          "options": [
+            { "key": "A", "text": "Harga baterai litium-ion akan menurun drastis akibat kelebihan pasokan listrik." },
+            { "key": "B", "text": "Terjadinya pembuangan energi berlebih di siang hari sambil tetap bergantung pada pembangkit konvensional di malam hari." },
+            { "key": "C", "text": "Baterai aliran tidak lagi diperlukan karena panel surya sudah mencukupi beban puncak." },
+            { "key": "D", "text": "Puncak konsumsi listrik rumah tangga otomatis bergeser ke siang hari." },
+            { "key": "E", "text": "Pembangkit berbahan bakar fosil dapat langsung dihentikan operasinya." }
+          ],
+          "correctKey": "B",
+          "explanation": "Pada paragraf ketiga dijelaskan secara eksplisit bahwa tanpa investasi paralel pada penyimpanan dan jaringan pintar, penambahan panel surya masif berisiko menyebabkan *curtailment* (pembuangan energi berlebih) di siang hari sementara beban malam tetap ditopang pembangkit konvensional."
+        }
+      ]
+    },
+    {
+      "code": "PK",
+      "name": "Pengetahuan Kuantitatif",
+      "durationSeconds": 600,
+      "questions": [
+        {
+          "id": "pk-01",
+          "subtest": "PK",
+          "type": "single_choice",
+          "topic": "Aljabar & Bentuk Akar",
+          "prompt": "Jika $x > 0$ memenuhi persamaan berikut:\n$$\\frac{x^2 - 9}{x + 3} + \\sqrt{4x^2} = 15$$\nMaka nilai dari $2x - 1$ adalah...",
+          "options": [
+            { "key": "A", "text": "$9$" },
+            { "key": "B", "text": "$11$" },
+            { "key": "C", "text": "$13$" },
+            { "key": "D", "text": "$15$" },
+            { "key": "E", "text": "$17$" }
+          ],
+          "correctKey": "B",
+          "explanation": "Sederhanakan pecahan pertama menggunakan sifat $x^2 - 9 = (x-3)(x+3)$, sehingga $\\frac{x^2-9}{x+3} = x - 3$. Karena $x > 0$, maka $\\sqrt{4x^2} = 2x$.\n\nSubstitusikan kembali:\n$$(x - 3) + 2x = 15 \\implies 3x = 18 \\implies x = 6$$\n\nMaka nilai $2x - 1 = 2(6) - 1 = 11$."
+        }
+      ]
+    },
+    {
+      "code": "PU",
+      "name": "Penalaran Umum",
+      "durationSeconds": 600,
+      "questions": [
+        {
+          "id": "pu-01",
+          "subtest": "PU",
+          "type": "complex_table",
+          "topic": "Logika Deduktif",
+          "prompt": "Semua peserta yang lolos tahap akhir wajib mengumpulkan portofolio dan lulus tes wawancara. Sebagian peserta dari Kota X tidak lulus tes wawancara.\n\nTentukan apakah setiap pernyataan berikut **Benar** atau **Salah** berdasarkan informasi di atas.",
+          "columns": ["Benar", "Salah"],
+          "rows": [
+            {
+              "id": "r1",
+              "statement": "Sebagian peserta dari Kota X tidak lolos tahap akhir.",
+              "correctColumnIndex": 0
+            },
+            {
+              "id": "r2",
+              "statement": "Semua peserta yang mengumpulkan portofolio pasti lolos tahap akhir.",
+              "correctColumnIndex": 1
+            },
+            {
+              "id": "r3",
+              "statement": "Peserta yang lolos tahap akhir pasti lulus tes wawancara.",
+              "correctColumnIndex": 0
+            }
+          ],
+          "explanation": "1. **Benar:** Karena syarat lolos adalah lulus wawancara, peserta Kota X yang tidak lulus wawancara pasti tidak lolos tahap akhir.\n2. **Salah:** Mengumpulkan portofolio saja belum cukup (syaratnya *dan* lulus wawancara).\n3. **Benar:** Merupakan implikasi langsung dari premis pertama."
+        }
+      ]
+    },
+    {
+      "code": "PM",
+      "name": "Penalaran Matematika",
+      "durationSeconds": 600,
+      "questions": [
+        {
+          "id": "pm-01",
+          "subtest": "PM",
+          "type": "short_answer",
+          "topic": "Barisan & Deret Aritmetika",
+          "prompt": "Seorang siswa merencanakan latihan soal SNBT selama $10$ hari berturut-turut. Pada hari pertama ia mengerjakan $15$ soal, dan setiap hari berikutnya ia menambah $5$ soal lebih banyak dari hari sebelumnya.\n\nBerapa total soal yang dikerjakan siswa tersebut selama $10$ hari? *(Tuliskan angkanya saja)*",
+          "acceptedAnswers": ["375"],
+          "placeholder": "Contoh: 375",
+          "inputMode": "numeric",
+          "explanation": "Ini adalah deret aritmetika dengan $a = 15$, $b = 5$, dan $n = 10$.\n$$S_n = \\frac{n}{2}(2a + (n-1)b)$$\n$$S_{10} = \\frac{10}{2}(2(15) + 9(5)) = 5(30 + 45) = 5 \\times 75 = 375$$"
+        }
+      ]
+    }
+  ]
+}
