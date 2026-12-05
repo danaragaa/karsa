@@ -1,6 +1,7 @@
-import type { SubtestCode, UserAnswer } from './snbt';
+import type { Passage, Question, SubtestCode, UserAnswer } from './snbt';
 
 export const ACTIVE_SIMULATION_DRAFT_ID = 'active-simulation';
+export const ACTIVE_TRYOUT_WORKSPACE_ID = 'active-tryout-workspace';
 
 export type AnswerValue = UserAnswer;
 
@@ -23,19 +24,27 @@ export interface SimulationDraftRecord {
   updatedAt: string;
 }
 
-export type TryoutPreset = 'full_utbk' | 'tps_only' | 'literasi_pm' | 'custom';
+export type TryoutPresetId = 'full_195' | 'half_97';
+export type TryoutDifficulty = 'utbk' | 'hots';
+export type PuSubBlockFocus =
+  | 'Penalaran Induktif'
+  | 'Penalaran Deduktif'
+  | 'Penalaran Kuantitatif';
 
 export interface TryoutSlot {
   subtest: SubtestCode;
-  sourcePackageId: string | null;
-  questionIds: string[];
+  name: string;
+  targetCount: number;
   durationSeconds: number;
+  questions: Question[];
+  passages: Passage[];
 }
 
 export interface TryoutWorkspaceRecord {
   id: string;
   title: string;
-  preset: TryoutPreset;
+  preset: TryoutPresetId;
+  difficulty: TryoutDifficulty;
   slots: TryoutSlot[];
   compiledPackageId?: string;
   updatedAt: string;

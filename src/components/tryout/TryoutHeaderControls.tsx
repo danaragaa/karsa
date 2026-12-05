@@ -1,0 +1,211 @@
+import { ArrowLeft, Database, RotateCcw, Settings, Sparkles, Square } from 'lucide-react';
+import type { TryoutDifficulty, TryoutPresetId, TryoutWorkspaceRecord } from '../../types/tryout';
+import { TRYOUT_PRESETS } from '../../utils/tryout-presets';
+
+interface TryoutHeaderControlsProps {
+  workspace: TryoutWorkspaceRecord;
+  filledQuestions: number;
+  targetQuestions: number;
+  totalDurationSeconds: number;
+  isComplete: boolean;
+  hasApiKey: boolean;
+  isBusy: boolean;
+  queueRunning: boolean;
+  queueStatus: string | null;
+  onBack: () => void;
+  onOpenSettings: () => void;
+  onTitleChange: (title: string) => void;
+  onPresetChange: (preset: TryoutPresetId) => void;
+  onDifficultyChange: (difficulty: TryoutDifficulty) => void;
+  onFillFromPool: () => void;
+  onAutoFillApi: () => void;
+  onStopQueue: () => void;
+  onResetWorkspace: () => void;
+}
+
+function formatTotalMinutes(seconds: number): string {
+  const mins = seconds / 60;
+  return Number.isInteger(mins) ? `${mins} menit` : `${mins.toFixed(1).replace('.', ',')} menit`;
+}
+
+export function TryoutHeaderControls({
+  workspace,
+  filledQuestions,
+  targetQuestions,
+  totalDurationSeconds,
+  isComplete,
+  hasApiKey,
+  isBusy,
+  queueRunning,
+  queueStatus,
+  onBack,
+  onOpenSettings,
+  onTitleChange,
+  onPresetChange,
+  onDifficultyChange,
+  onFillFromPool,
+  onAutoFillApi,
+  onStopQueue,
+  onResetWorkspace,
+}: TryoutHeaderControlsProps) {
+  const pct = targetQuestions > 0 ? Math.min(100, Math.round((filledQuestions / targetQuestions) * 100)) : 0;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <button
+          type="button"
+          onClick={onBack}
+          className="clay-btn px-3 py-2 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5"
+        >
+          <ArrowLeft size={15} strokeWidth={2} />
+          Kembali
+        </button>
+        <button
+          type="button"
+          onClick={onOpenSettings}
+          className="clay-btn px-3 py-2 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5"
+        >
+          <Settings size={14} strokeWidth={2} />
+          {hasApiKey ? 'API Siap' : 'Atur API Key'}
+        </button>
+      </div>
+
+      <section className="clay-accent rounded-[26px] p-5 text-white flex flex-col gap-3" aria-label="Ringkasan perakitan">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-lg font-semibold tracking-tight text-white">Perakit Try Out</h1>
+          <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold text-white tabular-nums shrink-0">
+            {formatTotalMinutes(totalDurationSeconds)}
+          </span>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <div className="flex items-center justify-between text-xs text-white/90 tabular-nums">
+            <span>Total soal terisi</span>
+            <span className="font-semibold">
+              {filledQuestions} / {targetQuestions} soal ({pct}%)
+            </span>
+          </div>
+          <div className="bg-white/25 h-2.5 w-full rounded-full overflow-hidden">
+            <div
+              className="bg-white h-full rounded-full transition-all duration-300"
+              style={{ width: `${Math.max(pct > 0 ? 4 : 0, pct)}%` }}
+            />
+          </div>
+        </div>
+
+        {queueStatus && (
+          <p className="text-xs text-white/95 bg-white/15 rounded-xl px-3 py-2 font-medium">
+            {queueStatus}
+          </p>
+        )}
+      </section>
+
+      <section className="clay-card p-4 flex flex-col gap-3.5" aria-label="Pengaturan paket Try Out">
+        <label className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold text-[#1D2042]">Judul Paket Try Out</span>
+          <input
+            type="text"
+            value={workspace.title}
+            onChange={(e) => onTitleChange(e.target.value)}
+            disabled={isBusy}
+            placeholder="Misal: Try Out SNBT #1"
+            className="clay-inset px-3.5 py-2.5 text-sm text-[#1D2042] rounded-xl focus:outline-none allow-select"
+          />
+        </label>
+
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold text-[#1D2042]">Preset Resmi SNBT</span>
+          <div className="grid grid-cols-2 gap-2">
+            {(['full_195', 'half_97'] as TryoutPresetId[]).map((presetId) => {
+              const active = workspace.preset === presetId;
+              return (
+                <button
+                  key={presetId}
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => onPresetChange(presetId)}
+                  className={`px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                    active ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
+                  }`}
+                >
+                  {TRYOUT_PRESETS[presetId].shortLabel}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <span className="text-xs font-semibold text-[#1D2042]">Tingkat Kesulitan AI</span>
+          <div className="grid grid-cols-2 gap-2">
+            {(
+              [
+                { id: 'utbk', label: 'Standar UTBK' },
+                { id: 'hots', label: 'Hard (+1 Level)' },
+              ] as { id: TryoutDifficulty; label: string }[]
+            ).map((opt) => {
+              const active = workspace.difficulty === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => onDifficultyChange(opt.id)}
+                  className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
+                    active ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2 pt-1">
+          <button
+            type="button"
+            disabled={isBusy || isComplete}
+            onClick={onFillFromPool}
+            className="clay-btn py-2.5 px-3 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-1.5 disabled:opacity-50"
+          >
+            <Database size={14} strokeWidth={2} />
+            Isi Bank Lokal
+          </button>
+
+          {queueRunning ? (
+            <button
+              type="button"
+              onClick={onStopQueue}
+              className="clay-btn py-2.5 px-3 text-xs font-semibold text-[#DC2626] flex items-center justify-center gap-1.5"
+            >
+              <Square size={13} strokeWidth={2.2} />
+              Jeda Antrean
+            </button>
+          ) : (
+            <button
+              type="button"
+              disabled={isBusy || isComplete}
+              onClick={onAutoFillApi}
+              className="clay-accent py-2.5 px-3 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-1.5 disabled:opacity-50"
+            >
+              <Sparkles size={14} strokeWidth={2} />
+              Auto-Isi API
+            </button>
+          )}
+        </div>
+
+        <button
+          type="button"
+          disabled={isBusy || filledQuestions === 0}
+          onClick={onResetWorkspace}
+          className="text-xs font-medium text-[#7B84A6] hover:text-[#DC2626] inline-flex items-center justify-center gap-1.5 py-1 disabled:opacity-40"
+        >
+          <RotateCcw size={13} />
+          Kosongkan Semua Slot
+        </button>
+      </section>
+    </div>
+  );
+}

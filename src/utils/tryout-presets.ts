@@ -1,0 +1,188 @@
+import type { SubtestCode } from '../types/snbt';
+import {
+  ACTIVE_TRYOUT_WORKSPACE_ID,
+  type PuSubBlockFocus,
+  type TryoutDifficulty,
+  type TryoutPresetId,
+  type TryoutSlot,
+  type TryoutWorkspaceRecord,
+} from '../types/tryout.ts';
+
+export interface TryoutSlotSpec {
+  subtest: SubtestCode;
+  name: string;
+  targetCount: number;
+  durationSeconds: number;
+}
+
+export interface TryoutPresetSpec {
+  id: TryoutPresetId;
+  label: string;
+  shortLabel: string;
+  description: string;
+  totalQuestions: number;
+  totalDurationSeconds: number;
+  slots: TryoutSlotSpec[];
+}
+
+export const TRYOUT_PRESETS: Record<TryoutPresetId, TryoutPresetSpec> = {
+  full_195: {
+    id: 'full_195',
+    label: 'Try Out Penuh SNBT (195 Menit)',
+    shortLabel: 'Full 195m · 160',
+    description: '7 subtes resmi · 160 soal · 195 menit',
+    totalQuestions: 160,
+    totalDurationSeconds: 11700,
+    slots: [
+      { subtest: 'PU', name: 'Penalaran Umum', targetCount: 30, durationSeconds: 1800 },
+      { subtest: 'PPU', name: 'Pengetahuan & Pemahaman Umum', targetCount: 20, durationSeconds: 900 },
+      { subtest: 'PBM', name: 'Pemahaman Bacaan & Menulis', targetCount: 20, durationSeconds: 1500 },
+      { subtest: 'PK', name: 'Pengetahuan Kuantitatif', targetCount: 20, durationSeconds: 1200 },
+      { subtest: 'LBI', name: 'Literasi dalam Bahasa Indonesia', targetCount: 30, durationSeconds: 2550 },
+      { subtest: 'LBE', name: 'Literasi dalam Bahasa Inggris', targetCount: 20, durationSeconds: 1200 },
+      { subtest: 'PM', name: 'Penalaran Matematika', targetCount: 20, durationSeconds: 2550 },
+    ],
+  },
+  half_97: {
+    id: 'half_97',
+    label: 'Mini Try Out SNBT (97,5 Menit)',
+    shortLabel: 'Mini 97,5m · 80',
+    description: '7 subtes proporsional · 80 soal · 97,5 menit',
+    totalQuestions: 80,
+    totalDurationSeconds: 5850,
+    slots: [
+      { subtest: 'PU', name: 'Penalaran Umum', targetCount: 15, durationSeconds: 900 },
+      { subtest: 'PPU', name: 'Pengetahuan & Pemahaman Umum', targetCount: 10, durationSeconds: 450 },
+      { subtest: 'PBM', name: 'Pemahaman Bacaan & Menulis', targetCount: 10, durationSeconds: 750 },
+      { subtest: 'PK', name: 'Pengetahuan Kuantitatif', targetCount: 10, durationSeconds: 600 },
+      { subtest: 'LBI', name: 'Literasi dalam Bahasa Indonesia', targetCount: 15, durationSeconds: 1275 },
+      { subtest: 'LBE', name: 'Literasi dalam Bahasa Inggris', targetCount: 10, durationSeconds: 600 },
+      { subtest: 'PM', name: 'Penalaran Matematika', targetCount: 10, durationSeconds: 1275 },
+    ],
+  },
+};
+
+export function createEmptyWorkspace(
+  preset: TryoutPresetId = 'full_195',
+  difficulty: TryoutDifficulty = 'utbk',
+): TryoutWorkspaceRecord {
+  const spec = TRYOUT_PRESETS[preset];
+  const now = new Date().toISOString();
+  return {
+    id: ACTIVE_TRYOUT_WORKSPACE_ID,
+    title: preset === 'full_195' ? 'Try Out SNBT 195 Menit' : 'Mini Try Out SNBT 97,5 Menit',
+    preset,
+    difficulty,
+    slots: spec.slots.map((slotSpec) => ({
+      subtest: slotSpec.subtest,
+      name: slotSpec.name,
+      targetCount: slotSpec.targetCount,
+      durationSeconds: slotSpec.durationSeconds,
+      questions: [],
+      passages: [],
+    })),
+    updatedAt: now,
+  };
+}
+
+export function applyPresetToWorkspace(
+  workspace: TryoutWorkspaceRecord,
+  nextPreset: TryoutPresetId,
+): TryoutWorkspaceRecord {
+  const spec = TRYOUT_PRESETS[nextPreset];
+  const existingMap = new Map(workspace.slots.map((slot) => [slot.subtest, slot]));
+
+  const nextSlots: TryoutSlot[] = spec.slots.map((slotSpec) => {
+    const prev = existingMap.get(slotSpec.subtest);
+    if (!prev) {
+      return {
+        subtest: slotSpec.subtest,
+        name: slotSpec.name,
+        targetCount: slotSpec.targetCount,
+        durationSeconds: slotSpec.durationSeconds,
+        questions: [],
+        passages: [],
+      };
+    }
+
+    const trimmedQuestions = prev.questions.slice(0, slotSpec.targetCount);
+    const usedPassageIds = new Set(
+      trimmedQuestions
+        .map((q) => q.passageId)
+        .filter((pid): pid is string => Boolean(pid)),
+    );
+    const prunedPassages = prev.passages.filter((p) => usedPassageIds.has(p.id));
+
+    return {
+      subtest: slotSpec.subtest,
+      name: slotSpec.name,
+      targetCount: slotSpec.targetCount,
+      durationSeconds: slotSpec.durationSeconds,
+      questions: trimmedQuestions,
+      passages: prunedPassages,
+    };
+  });
+
+  const isDefaultTitle =
+    workspace.title === 'Try Out SNBT 195 Menit' ||
+    workspace.title === 'Mini Try Out SNBT 97,5 Menit';
+
+  return {
+    ...workspace,
+    title: isDefaultTitle
+      ? nextPreset === 'full_195'
+        ? 'Try Out SNBT 195 Menit'
+        : 'Mini Try Out SNBT 97,5 Menit'
+      : workspace.title,
+    preset: nextPreset,
+    slots: nextSlots,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export interface NextSlotBatchPlan {
+  count: number;
+  subBlockFocus?: PuSubBlockFocus;
+}
+
+export function computeNextSlotBatch(slot: TryoutSlot): NextSlotBatchPlan | null {
+  const filled = slot.questions.length;
+  const remaining = slot.targetCount - filled;
+  if (remaining <= 0) return null;
+
+  if (slot.subtest === 'PU') {
+    const blockSize = Math.max(1, Math.floor(slot.targetCount / 3));
+    if (filled < blockSize) {
+      return {
+        count: Math.min(10, blockSize - filled),
+        subBlockFocus: 'Penalaran Induktif',
+      };
+    }
+    if (filled < blockSize * 2) {
+      return {
+        count: Math.min(10, blockSize * 2 - filled),
+        subBlockFocus: 'Penalaran Deduktif',
+      };
+    }
+    return {
+      count: Math.min(10, remaining),
+      subBlockFocus: 'Penalaran Kuantitatif',
+    };
+  }
+
+  return { count: Math.min(10, remaining) };
+}
+
+export function getWorkspaceProgress(workspace: TryoutWorkspaceRecord) {
+  const filledQuestions = workspace.slots.reduce((sum, s) => sum + s.questions.length, 0);
+  const targetQuestions = workspace.slots.reduce((sum, s) => sum + s.targetCount, 0);
+  const totalDurationSeconds = workspace.slots.reduce((sum, s) => sum + s.durationSeconds, 0);
+  const missingSlots = workspace.slots.filter((s) => s.questions.length < s.targetCount);
+  return {
+    filledQuestions,
+    targetQuestions,
+    totalDurationSeconds,
+    missingSlots,
+    isComplete: targetQuestions > 0 && missingSlots.length === 0,
+  };
+}

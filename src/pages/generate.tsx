@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Settings } from 'lucide-react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { Layers, Settings } from 'lucide-react';
 import { BottomNav } from '../components/clay/BottomNav';
 import { AiSettingsModal } from '../components/generate/AiSettingsModal';
 import { AutoGeneratePanel } from '../components/generate/AutoGeneratePanel';
@@ -12,20 +12,11 @@ import { db, initAndSeedDb } from '../db/database';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { TopicProgressRecord } from '../types/study';
 import { generatePackageWithGemini } from '../utils/gemini-client';
-import {
-  copyTextWithFallback,
-  type GeminiAttachment,
-  type GeminiFailure,
-  type GeminiStage,
-} from '../utils/gemini-helpers';
-import {
-  buildSnbtGeneratorPrompt,
-  createInitialGeneratorConfig,
-  createSeedSuffix,
-  type GeneratorConfig,
-} from '../utils/snbt-blueprint';
+import { copyTextWithFallback, type GeminiAttachment, type GeminiFailure, type GeminiStage } from '../utils/gemini-helpers';
+import { buildSnbtGeneratorPrompt, createInitialGeneratorConfig, createSeedSuffix, type GeneratorConfig } from '../utils/snbt-blueprint';
 
 export default function GeneratePage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const topicIdParam = searchParams.get('topicId');
 
@@ -65,14 +56,10 @@ export default function GeneratePage() {
         setUnmasteredErrorCount(errors.filter((e) => !e.mastered).length);
         setAiSettings(loadedAi);
 
-        const freshSeed = createSeedSuffix();
         setConfig((prev) => ({
           ...prev,
-          customNotes:
-            prev.sourceType === 'topic' && !prev.customNotes.trim()
-              ? (map[prev.topicId]?.personalNotes ?? '')
-              : prev.customNotes,
-          seedSuffix: freshSeed,
+          customNotes: prev.sourceType === 'topic' && !prev.customNotes.trim() ? (map[prev.topicId]?.personalNotes ?? '') : prev.customNotes,
+          seedSuffix: createSeedSuffix(),
         }));
       })
       .catch(() => {});
@@ -194,8 +181,16 @@ export default function GeneratePage() {
             </button>
           </div>
           <p className="text-xs leading-relaxed text-white/90">
-            Buat paket soal UTBK-SNBT otomatis via Gemini API (Topik, YouTube, PDF/Foto) atau gunakan Mode Gratis salin-tempel tanpa kuota.
+            Buat paket soal UTBK-SNBT otomatis via Gemini API atau Mode Gratis salin-tempel tanpa kuota.
           </p>
+          <button
+            type="button"
+            onClick={() => navigate('/tryout-builder')}
+            className="clay-btn-hero w-full py-2.5 px-3.5 text-xs font-semibold text-white flex items-center justify-center gap-1.5"
+          >
+            <Layers size={14} strokeWidth={2} />
+            Rakit Try Out 195 Menit (160 Soal)
+          </button>
         </section>
 
         <GeneratorForm

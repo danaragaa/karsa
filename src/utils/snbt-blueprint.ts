@@ -13,11 +13,12 @@ export interface GeneratorConfig {
   sourceText: string;
   fileName?: string;
   subtests: SubtestCode[];
-  questionCount: QuestionCountOption;
+  questionCount: number;
   difficulty: GeneratorDifficulty;
   includeMixedTypes: boolean;
   randomizeAngle: boolean;
   seedSuffix: string;
+  subBlockFocus?: string;
 }
 
 const SUBTEST_BLUEPRINTS: Record<
@@ -179,11 +180,16 @@ export function buildSnbtGeneratorPrompt(config: GeneratorConfig): string {
     ? `Wajib acak sudut pandang, konteks cerita, dan himpunan angka (gunakan seed variasi "${cleanSeed}") agar soal segar dan tidak mengulang template buku latihan standar.`
     : 'Susun variasi konteks yang jelas dan tidak berulang antarsoal.';
 
+  const subBlockLine = config.subBlockFocus?.trim()
+    ? [`Fokus Sub-Blok Wajib: ${config.subBlockFocus.trim()} (seluruh soal dalam batch ini wajib menguji sub-blok tersebut secara mendalam).`]
+    : [];
+
   return [
     'Bertindaklah sebagai penyusun soal senior UTBK-SNBT (SNPMB). Buatkan 1 paket soal JSON terkalibrasi penuh untuk aplikasi latihan offline Karsa.',
     '',
     '=== SPESIFIKASI PAKET ===',
     `Total Soal: tepat ${config.questionCount} soal (bagi merata ke subtes target jika lebih dari 1 subtes).`,
+    ...subBlockLine,
     `Level Kesulitan: ${diff.label} — ${diff.rules}`,
     `Format Soal: ${formatRule}`,
     `Variasi: ${randomRule}`,

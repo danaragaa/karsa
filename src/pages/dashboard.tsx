@@ -1,10 +1,12 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, RotateCcw, Timer } from 'lucide-react';
+import { RotateCcw, Timer } from 'lucide-react';
 import { BottomNav } from '../components/clay/BottomNav';
+import { DashboardHeroCard } from '../components/clay/DashboardHeroCard';
 import { PackageManagerBar } from '../components/clay/PackageManagerBar';
 import { ResumeSimulationCard } from '../components/clay/ResumeSimulationCard';
 import { SubtestBentoCard } from '../components/clay/SubtestBentoCard';
+import { TryoutPromoBanner } from '../components/clay/TryoutPromoBanner';
 import { db, deletePackageSafely, initAndSeedDb } from '../db/database';
 import { clearActiveSimulationDraft, getActiveSimulationDraft } from '../db/simulation-drafts';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
@@ -152,37 +154,16 @@ export default function DashboardPage() {
             />
           )}
 
-          <section
-            className="col-span-2 clay-accent rounded-[26px] p-5 text-white flex flex-col gap-4"
-            aria-label="Ringkasan latihan"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <h1 className="text-xl font-semibold tracking-tight text-white">Karsa</h1>
-              <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium text-white tabular-nums shrink-0">
-                {packages.length} paket · {totalQuestions} soal
-              </span>
-            </div>
+          <DashboardHeroCard
+            packageCount={packages.length}
+            totalQuestions={totalQuestions}
+            activeTitle={activePackage.title}
+            availableSubtests={availableSubtests}
+            coveragePct={coveragePct}
+            onStartPractice={() => handleOpenQuiz()}
+          />
 
-            <div className="flex flex-col gap-2">
-              <p className="text-sm font-medium text-white/95 truncate">{activePackage.title}</p>
-              <div className="flex items-center justify-between text-xs text-white/85 tabular-nums">
-                <span>Cakupan subtes</span>
-                <span>{availableSubtests} dari 7 terisi</span>
-              </div>
-              <div className="bg-white/25 h-2 w-full rounded-full overflow-hidden">
-                <div className="bg-white h-full rounded-full" style={{ width: `${Math.max(8, coveragePct)}%` }} />
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => handleOpenQuiz()}
-              className="clay-btn-hero w-full py-3 px-4 text-sm font-semibold text-white flex items-center justify-center gap-2"
-            >
-              Mulai Latihan
-              <ArrowRight size={18} strokeWidth={1.75} />
-            </button>
-          </section>
+          <TryoutPromoBanner onOpen={() => navigate('/tryout-builder')} />
 
           {packages.length > 1 && (
             <PackageManagerBar
