@@ -47,7 +47,7 @@ src/
 
 ## 3. Aturan Desain: Bento Grid + Selective Claymorphism
 - **Mobile-first only:** Target layar 360px–430px. Bungkus root app dengan `max-w-md mx-auto min-h-dvh` dan hormati `env(safe-area-inset-top)` / `env(safe-area-inset-bottom)`.
-- **Gunakan kelas utilitas CSS di `src/index.css`:** Wajib gunakan `.clay-card`, `.clay-card-dark`, `.clay-btn`, `.clay-btn-active`, `.clay-inset`, dan `.clay-accent`. DILARANG menulis arbitrary `shadow-[...]` panjang secara manual di JSX.
+- **Gunakan kelas utilitas CSS di `src/index.css`:** Wajib gunakan `.clay-card`, `.clay-btn`, `.clay-btn-hero`, `.clay-inset`, dan `.clay-accent`. DILARANG menulis arbitrary `shadow-[...]` panjang secara manual di JSX.
 - **Selective Claymorphism (Aturan Keterbacaan):**
   - Gunakan efek clay penuh pada Dashboard Bento, header/navigasi, tombol aksi, dan opsi jawaban.
   - Pada area bacaan panjang (LBI/LBE), prompt soal, dan pembahasan, gunakan permukaan bersih (`#F8FAFF`), font minimal `15px` (`leading-relaxed`), dan minim bayangan.

@@ -28,7 +28,7 @@ export function BottomNav({
             type="button"
             aria-current="page"
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="py-1.5 flex flex-col items-center gap-1 text-[#5D6BFF]"
+            className="py-2 flex flex-col items-center gap-1 text-[#5D6BFF]"
           >
             <LayoutGrid size={18} strokeWidth={1.75} />
             <span className="text-[11px] font-semibold">Beranda</span>
@@ -39,9 +39,9 @@ export function BottomNav({
               type="button"
               onClick={() => navigate(quizHref)}
               aria-label="Mulai Latihan"
-              className="clay-accent w-13 h-13 rounded-[20px] flex items-center justify-center text-white"
+              className="clay-accent w-12 h-12 rounded-2xl flex items-center justify-center text-white"
             >
-              <Play size={20} strokeWidth={2} />
+              <Play size={18} strokeWidth={1.75} />
             </button>
             <span className="mt-1 text-[11px] font-semibold text-[#1D2042]">
               Latihan
@@ -50,15 +50,13 @@ export function BottomNav({
 
           <button
             type="button"
-            onClick={() =>
-              onPlaceholderClick('Error Bank segera hadir di pembaruan berikutnya')
-            }
-            className="py-1.5 flex flex-col items-center gap-1 text-[#7B84A6] relative"
+            onClick={() => onPlaceholderClick('Error Bank segera hadir')}
+            className="py-2 flex flex-col items-center gap-1 text-[#7B84A6] relative"
           >
             <span className="relative inline-flex">
               <RotateCcw size={18} strokeWidth={1.75} />
               {errorCount > 0 && (
-                <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-[#DC2626] text-[10px] font-semibold text-white flex items-center justify-center tabular-nums">
+                <span className="absolute -top-2 -right-2 min-w-4 h-4 px-1 rounded-full bg-[#DC2626] text-[10px] font-semibold text-white flex items-center justify-center tabular-nums">
                   {errorCount}
                 </span>
               )}

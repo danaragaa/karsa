@@ -19,15 +19,6 @@ body {
     inset -4px -4px 10px rgba(163, 174, 212, 0.22);
 }
 
-.clay-card-dark {
-  background: linear-gradient(145deg, #272a57, #161836);
-  border-radius: 28px;
-  box-shadow:
-    12px 14px 28px rgba(22, 24, 54, 0.38),
-    inset 2px 2px 6px rgba(255, 255, 255, 0.14),
-    inset -4px -4px 12px rgba(9, 10, 26, 0.6);
-}
-
 .clay-btn {
   background: linear-gradient(145deg, #f7f9ff, #e5eaf8);
   border-radius: 20px;
@@ -39,8 +30,7 @@ body {
   transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
-.clay-btn:active:not(:disabled),
-.clay-btn-active {
+.clay-btn:active:not(:disabled) {
   transform: scale(0.98);
   box-shadow:
     inset 5px 5px 10px rgba(140, 152, 190, 0.35),

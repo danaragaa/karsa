@@ -29,7 +29,7 @@ export default function DashboardPage() {
       })
       .catch((err) => {
         if (!active) return;
-        setLoadError(err instanceof Error ? err.message : 'Gagal memuat data lokal.');
+        setLoadError(err instanceof Error ? err.message : 'Gagal memuat data lokal');
         setLoading(false);
       });
     return () => {
@@ -50,7 +50,7 @@ export default function DashboardPage() {
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex items-center justify-center">
         <div className="clay-card p-6 w-full text-center">
           <p className={`text-sm font-medium ${loadError ? 'text-[#DC2626]' : 'text-[#7B84A6]'}`}>
-            {loadError ?? (loading ? 'Memuat dashboard latihan...' : 'Belum ada paket soal di penyimpanan lokal.')}
+            {loadError ?? (loading ? 'Memuat dashboard latihan' : 'Belum ada paket soal')}
           </p>
         </div>
       </main>
@@ -77,7 +77,7 @@ export default function DashboardPage() {
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
         {notice && (
-          <div role="status" className="reading-surface px-3.5 py-2.5 text-xs font-medium text-[#1D2042]">
+          <div role="status" className="reading-surface px-4 py-3 text-xs font-medium text-[#1D2042]">
             {notice}
           </div>
         )}
@@ -87,26 +87,20 @@ export default function DashboardPage() {
             className="col-span-2 clay-accent rounded-[26px] p-5 text-white flex flex-col gap-4"
             aria-label="Ringkasan latihan"
           >
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h1 className="text-xl font-semibold tracking-tight text-white">Karsa</h1>
-                <p className="text-xs text-white/80">Latihan UTBK-SNBT Offline</p>
-              </div>
+            <div className="flex items-center justify-between gap-2">
+              <h1 className="text-xl font-semibold tracking-tight text-white">Karsa</h1>
               <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium text-white tabular-nums shrink-0">
                 {packages.length} paket · {totalQuestions} soal
               </span>
             </div>
 
-            <p className="text-sm font-medium text-white/95 truncate">{activePackage.title}</p>
-
-            <div className="flex flex-col gap-1.5">
+            <div className="flex flex-col gap-2">
+              <p className="text-sm font-medium text-white/95 truncate">{activePackage.title}</p>
               <div className="flex items-center justify-between text-xs text-white/85 tabular-nums">
-                <span>Cakupan subtes paket</span>
-                <span>
-                  {availableSubtests} / 7 subtes ({coveragePct}%)
-                </span>
+                <span>Cakupan subtes</span>
+                <span>{availableSubtests} dari 7 terisi</span>
               </div>
-              <div className="bg-white/25 h-2.5 w-full rounded-full overflow-hidden">
+              <div className="bg-white/25 h-2 w-full rounded-full overflow-hidden">
                 <div
                   className="bg-white h-full rounded-full"
                   style={{ width: `${Math.max(8, coveragePct)}%` }}
@@ -120,14 +114,14 @@ export default function DashboardPage() {
               className="clay-btn-hero w-full py-3 px-4 text-sm font-semibold text-white flex items-center justify-center gap-2"
             >
               Mulai Latihan
-              <ArrowRight size={16} strokeWidth={2} />
+              <ArrowRight size={18} strokeWidth={1.75} />
             </button>
           </section>
 
           {packages.length > 1 && (
-            <section className="col-span-2 clay-card p-3.5 flex flex-col gap-2" aria-label="Pilih paket aktif">
+            <section className="col-span-2 clay-card p-4 flex flex-col gap-2" aria-label="Pilih paket aktif">
               <span className="text-xs font-semibold text-[#7B84A6]">Paket Aktif</span>
-              <div className="flex items-center gap-2 overflow-x-auto py-0.5">
+              <div className="flex items-center gap-2 overflow-x-auto py-1">
                 {packages.map((item) => {
                   const isSelected = item.id === activePackage.id;
                   return (
@@ -135,7 +129,7 @@ export default function DashboardPage() {
                       key={item.id}
                       type="button"
                       onClick={() => setSelectedPackageId(item.id)}
-                      className={`px-3.5 py-2 rounded-[16px] text-xs font-semibold shrink-0 ${
+                      className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 ${
                         isSelected ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
                       }`}
                     >
@@ -149,18 +143,15 @@ export default function DashboardPage() {
 
           <button
             type="button"
-            onClick={() => setNotice('Mode Simulasi UTBK segera hadir')}
+            onClick={() => setNotice('Simulasi UTBK segera hadir')}
             className="col-span-1 clay-card p-4 flex flex-col justify-between gap-3 text-left transition-transform active:scale-98"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="clay-inset w-10 h-10 flex items-center justify-center text-[#5D6BFF]">
-                <Timer size={18} strokeWidth={1.75} />
-              </span>
-              <span className="text-[11px] font-medium text-[#7B84A6]">Segera</span>
-            </div>
+            <span className="clay-inset w-10 h-10 rounded-xl flex items-center justify-center text-[#1D2042]">
+              <Timer size={18} strokeWidth={1.75} />
+            </span>
             <div>
               <h2 className="text-sm font-semibold text-[#1D2042]">Simulasi UTBK</h2>
-              <p className="mt-0.5 text-xs text-[#7B84A6] tabular-nums">
+              <p className="mt-1 text-xs text-[#7B84A6] tabular-nums">
                 {totalMinutes} mnt · {simSessionCount} sesi
               </p>
             </div>
@@ -168,19 +159,16 @@ export default function DashboardPage() {
 
           <button
             type="button"
-            onClick={() => setNotice('Mode Drill Error Bank segera hadir')}
+            onClick={() => setNotice('Error Bank segera hadir')}
             className="col-span-1 clay-card p-4 flex flex-col justify-between gap-3 text-left transition-transform active:scale-98"
           >
-            <div className="flex items-center justify-between gap-2">
-              <span className="clay-inset w-10 h-10 flex items-center justify-center text-[#5D6BFF]">
-                <RotateCcw size={18} strokeWidth={1.75} />
-              </span>
-              <span className="text-xs font-semibold text-[#7B84A6] tabular-nums">{unmasteredErrorCount}</span>
-            </div>
+            <span className="clay-inset w-10 h-10 rounded-xl flex items-center justify-center text-[#1D2042]">
+              <RotateCcw size={18} strokeWidth={1.75} />
+            </span>
             <div>
               <h2 className="text-sm font-semibold text-[#1D2042]">Error Bank</h2>
-              <p className="mt-0.5 text-xs text-[#7B84A6] tabular-nums">
-                {unmasteredErrorCount} soal belum tuntas
+              <p className="mt-1 text-xs text-[#7B84A6] tabular-nums">
+                {unmasteredErrorCount} perlu diulang
               </p>
             </div>
           </button>
@@ -188,7 +176,7 @@ export default function DashboardPage() {
           <SubtestBentoCard
             pkg={activePackage}
             onSelectSubtest={(code) => handleOpenQuiz(code)}
-            onImportClick={() => setNotice('Fitur impor paket JSON segera hadir')}
+            onImportClick={() => setNotice('Impor JSON segera hadir')}
           />
         </div>
       </main>

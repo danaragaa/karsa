@@ -35,7 +35,7 @@ export function QuizHeader({
           >
             <ArrowLeft size={18} strokeWidth={1.75} />
           </button>
-          <span className="clay-inset px-2.5 py-1 text-xs font-semibold text-[#5D6BFF] shrink-0">
+          <span className="clay-inset px-3 py-1 text-xs font-semibold text-[#5D6BFF] shrink-0">
             {subtestCode}
           </span>
           <h1 className="text-sm font-semibold text-[#1D2042] truncate">
@@ -49,7 +49,7 @@ export function QuizHeader({
 
       <nav
         aria-label="Navigasi nomor soal"
-        className="flex items-center gap-2 overflow-x-auto py-0.5"
+        className="flex items-center gap-2 overflow-x-auto py-1"
       >
         {items.map((item, idx) => {
           const isActive = idx === currentIndex;

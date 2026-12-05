@@ -37,16 +37,13 @@ export function SubtestBentoCard({
   onImportClick,
 }: SubtestBentoCardProps) {
   const countMap = new Map<SubtestCode, number>();
-  pkg.subtests.forEach((section) => {
-    countMap.set(
-      section.code,
-      (countMap.get(section.code) ?? 0) + section.questions.length,
-    );
-  });
+  let totalQuestions = 0;
 
-  const activeCount = SUBTEST_META.filter(
-    ({ code }) => (countMap.get(code) ?? 0) > 0,
-  ).length;
+  pkg.subtests.forEach((section) => {
+    const count = section.questions.length;
+    totalQuestions += count;
+    countMap.set(section.code, (countMap.get(section.code) ?? 0) + count);
+  });
 
   return (
     <section
@@ -56,11 +53,11 @@ export function SubtestBentoCard({
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-[#1D2042]">Pilih Subtes</h2>
         <span className="text-xs font-medium text-[#7B84A6] tabular-nums">
-          {activeCount} / 7 tersedia
+          {totalQuestions} soal
         </span>
       </div>
 
-      <div className="grid grid-cols-4 gap-2.5">
+      <div className="grid grid-cols-4 gap-2">
         {SUBTEST_META.map(({ code, label, Icon }) => {
           const count = countMap.get(code) ?? 0;
           const isAvailable = count > 0;
@@ -73,7 +70,7 @@ export function SubtestBentoCard({
               title={label}
               aria-label={`${label}, ${count} soal`}
               onClick={() => onSelectSubtest(code)}
-              className={`rounded-[20px] p-2.5 min-h-[84px] flex flex-col items-center justify-between gap-1 ${
+              className={`rounded-2xl p-3 min-h-[84px] flex flex-col items-center justify-between gap-1 ${
                 isAvailable
                   ? 'clay-btn text-[#1D2042]'
                   : 'clay-inset opacity-50 cursor-not-allowed text-[#7B84A6]'
@@ -82,16 +79,10 @@ export function SubtestBentoCard({
               <Icon
                 size={18}
                 strokeWidth={1.75}
-                className={isAvailable ? 'text-[#5D6BFF]' : 'text-[#7B84A6]'}
+                className={isAvailable ? 'text-[#1D2042]' : 'text-[#7B84A6]'}
               />
               <span className="text-xs font-semibold">{code}</span>
-              <span
-                className={`text-[11px] tabular-nums ${
-                  isAvailable
-                    ? 'clay-inset px-2 py-0.5 font-semibold text-[#5D6BFF]'
-                    : 'font-medium text-[#7B84A6]'
-                }`}
-              >
+              <span className="text-[11px] font-medium text-[#7B84A6] tabular-nums">
                 {count}
               </span>
             </button>
@@ -102,10 +93,10 @@ export function SubtestBentoCard({
           type="button"
           onClick={onImportClick}
           aria-label="Impor paket JSON"
-          className="clay-inset rounded-[20px] p-2.5 min-h-[84px] flex flex-col items-center justify-center gap-1.5 text-[#5D6BFF] transition-transform active:scale-98"
+          className="clay-inset rounded-2xl p-3 min-h-[84px] flex flex-col items-center justify-center gap-1 text-[#1D2042] transition-transform active:scale-98"
         >
-          <Plus size={18} strokeWidth={2} />
-          <span className="text-xs font-semibold">+ Impor</span>
+          <Plus size={18} strokeWidth={1.75} />
+          <span className="text-xs font-semibold">Impor</span>
         </button>
       </div>
     </section>
