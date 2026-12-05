@@ -205,11 +205,7 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      <BottomNav
-        activeTab="home"
-        activePackageId={activePackage.id}
-        errorCount={unmasteredErrorCount}
-      />
+      <BottomNav activeTab="home" errorCount={unmasteredErrorCount} />
 
       {importOpen && (
         <Suspense fallback={null}>

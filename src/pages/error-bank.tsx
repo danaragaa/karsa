@@ -218,7 +218,7 @@ export default function ErrorBankPage() {
         )}
       </main>
 
-      <BottomNav activeTab="error-bank" activePackageId={packages[0]?.id} errorCount={activeEntries.length} />
+      <BottomNav activeTab="error-bank" errorCount={activeEntries.length} />
     </div>
   );
 }

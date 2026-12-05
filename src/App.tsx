@@ -6,6 +6,7 @@ import DashboardPage from './pages/dashboard';
 const QuizPage = lazy(() => import('./pages/quiz'));
 const ResultPage = lazy(() => import('./pages/result'));
 const ErrorBankPage = lazy(() => import('./pages/error-bank'));
+const MateriPage = lazy(() => import('./pages/materi'));
 
 function RouteFallback({ label }: { label: string }) {
   return (
@@ -46,6 +47,14 @@ function AppRoutes() {
         element={
           <Suspense fallback={<RouteFallback label="Memuat Error Bank" />}>
             <ErrorBankPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/materi"
+        element={
+          <Suspense fallback={<RouteFallback label="Memuat peta materi" />}>
+            <MateriPage />
           </Suspense>
         }
       />

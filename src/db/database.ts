@@ -5,11 +5,14 @@ import type {
   QuestionPackage,
   QuizSessionRecord,
 } from '../types/snbt';
+import type { AppSettingRecord, TopicProgressRecord } from '../types/study';
 
 class KarsaDatabase extends Dexie {
   packages!: EntityTable<QuestionPackage, 'id'>;
   sessions!: EntityTable<QuizSessionRecord, 'id'>;
   errorBank!: EntityTable<ErrorBankItem, 'questionId'>;
+  topicProgress!: EntityTable<TopicProgressRecord, 'topicId'>;
+  settings!: EntityTable<AppSettingRecord, 'key'>;
 
   constructor() {
     super('karsa-snbt-db');
@@ -17,6 +20,13 @@ class KarsaDatabase extends Dexie {
       packages: 'id, createdAt',
       sessions: '++id, packageId, mode, subtest, completedAt',
       errorBank: 'questionId, packageId, subtest, mastered',
+    });
+    this.version(2).stores({
+      packages: 'id, createdAt',
+      sessions: '++id, packageId, mode, subtest, completedAt',
+      errorBank: 'questionId, packageId, subtest, mastered',
+      topicProgress: 'topicId, status, updatedAt',
+      settings: 'key',
     });
   }
 }
@@ -68,5 +78,22 @@ export async function deletePackageSafely(packageId: string): Promise<boolean> {
     await db.packages.delete(packageId);
     await db.errorBank.where('packageId').equals(packageId).delete();
     return true;
+  });
+}
+
+export async function saveTopicProgress(
+  topicId: string,
+  patch: Partial<Pick<TopicProgressRecord, 'status' | 'personalNotes'>>,
+): Promise<TopicProgressRecord> {
+  return db.transaction('rw', db.topicProgress, async () => {
+    const existing = await db.topicProgress.get(topicId);
+    const next: TopicProgressRecord = {
+      topicId,
+      status: patch.status ?? existing?.status ?? 'belum',
+      personalNotes: patch.personalNotes ?? existing?.personalNotes ?? '',
+      updatedAt: new Date().toISOString(),
+    };
+    await db.topicProgress.put(next);
+    return next;
   });
 }

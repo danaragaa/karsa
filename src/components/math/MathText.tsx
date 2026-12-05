@@ -8,7 +8,7 @@ interface MathTextProps {
   className?: string;
 }
 
-const INLINE_TOKEN_RE = /(\$[^$\n]+\$|\*\*[^*\n]+\*\*|\*[^*\n]+\*)/g;
+const INLINE_TOKEN_RE = /(\$[^$\n]+\$|\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/g;
 const BLOCK_MATH_RE = /(\$\$[\s\S]+?\$\$)/g;
 
 function renderInline(segment: string, keyPrefix: string): ReactNode[] {
@@ -30,6 +30,16 @@ function renderInline(segment: string, keyPrefix: string): ReactNode[] {
     }
     if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
       return <em key={key}>{token.slice(1, -1)}</em>;
+    }
+    if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+      return (
+        <span
+          key={key}
+          className="font-medium text-[#1D2042] bg-[#E4E9F7]/70 px-1 rounded"
+        >
+          {token.slice(1, -1)}
+        </span>
+      );
     }
     return token;
   });
