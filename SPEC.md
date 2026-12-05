@@ -40,7 +40,7 @@ Aplikasi mobile pribadi (single-user, offline-first) untuk latihan 7 subtes UTBK
 
 \- \*\*Dashboard Bento Grid:\*\*
 
-&#x20; - \*Dark Hero Card\* (`col-span-2`): Total soal dikerjakan minggu ini, persentase akurasi, dan tombol cepat lanjut latihan.
+&#x20; - \*Indigo Accent Hero Card\* (`.clay-accent`, `col-span-2`): Total soal dikerjakan minggu ini, persentase akurasi, dan tombol cepat lanjut latihan (`.clay-btn-hero`).
 
 &#x20; - Kartu \*Simulasi UTBK\* (`col-span-1`) \& kartu \*Error Bank\* (`col-span-1`, menampilkan jumlah soal salah yang belum tuntas).
 
