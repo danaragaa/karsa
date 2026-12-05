@@ -1,26 +1,17 @@
-import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BookOpen, LayoutGrid, RotateCcw, Sparkles } from 'lucide-react';
 
 interface BottomNavProps {
-  activeTab: 'home' | 'materi' | 'error-bank';
+  activeTab: 'home' | 'materi' | 'generate' | 'error-bank';
   errorCount: number;
 }
 
 export function BottomNav({ activeTab, errorCount }: BottomNavProps) {
   const navigate = useNavigate();
-  const [generatorNoticeVisible, setGeneratorNoticeVisible] = useState(false);
-
-  useEffect(() => {
-    if (!generatorNoticeVisible) return;
-    const timerId = window.setTimeout(() => {
-      setGeneratorNoticeVisible(false);
-    }, 2500);
-    return () => window.clearTimeout(timerId);
-  }, [generatorNoticeVisible]);
 
   const isHome = activeTab === 'home';
   const isMateri = activeTab === 'materi';
+  const isGenerate = activeTab === 'generate';
   const isErrorBank = activeTab === 'error-bank';
   const labelClass =
     'text-[10.5px] sm:text-[11px] font-semibold whitespace-nowrap leading-tight tracking-tight';
@@ -38,16 +29,7 @@ export function BottomNav({ activeTab, errorCount }: BottomNavProps) {
       aria-label="Navigasi utama"
       className="fixed inset-x-0 bottom-0 z-30 pointer-events-none"
     >
-      <div className="max-w-md mx-auto px-3 sm:px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-2">
-        {generatorNoticeVisible && (
-          <div
-            role="status"
-            className="reading-surface px-3.5 py-2 text-center text-xs font-medium text-[#1D2042] pointer-events-auto"
-          >
-            Generator soal hadir di tahap berikutnya
-          </div>
-        )}
-
+      <div className="max-w-md mx-auto px-3 sm:px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <div className="clay-card px-2 py-2 grid grid-cols-4 gap-1 items-center pointer-events-auto">
           <button
             type="button"
@@ -79,9 +61,11 @@ export function BottomNav({ activeTab, errorCount }: BottomNavProps) {
 
           <button
             type="button"
-            onClick={() => setGeneratorNoticeVisible(true)}
-            aria-label="Buat Soal"
-            className="py-1.5 flex flex-col items-center justify-center gap-1 min-w-0 text-[#1D2042]"
+            aria-current={isGenerate ? 'page' : undefined}
+            onClick={() => handleNavClick(isGenerate, '/generate')}
+            className={`py-1.5 flex flex-col items-center justify-center gap-1 min-w-0 ${
+              isGenerate ? 'text-[#5D6BFF]' : 'text-[#1D2042]'
+            }`}
           >
             <span className="clay-pill-accent w-7 h-7 rounded-xl flex items-center justify-center text-white">
               <Sparkles size={15} strokeWidth={1.75} />

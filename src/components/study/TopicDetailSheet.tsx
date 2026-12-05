@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react';
-import { AlertTriangle, BookOpen, CheckCircle2, StickyNote, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { CheckCircle2, Sparkles, StickyNote, X } from 'lucide-react';
 import { TIER_META } from '../../data/syllabus';
 import type {
   SyllabusTopic,
   TopicMasteryStatus,
   TopicProgressRecord,
 } from '../../types/study';
-import { MathText } from '../math/MathText';
+import { TopicContentBlocks } from './TopicContentBlocks';
 
 interface TopicDetailSheetProps {
   topic: SyllabusTopic;
@@ -16,10 +17,7 @@ interface TopicDetailSheetProps {
   onClose: () => void;
 }
 
-const STATUS_OPTIONS: readonly {
-  value: TopicMasteryStatus;
-  label: string;
-}[] = [
+const STATUS_OPTIONS: readonly { value: TopicMasteryStatus; label: string }[] = [
   { value: 'belum', label: 'Belum' },
   { value: 'paham', label: 'Paham' },
   { value: 'lulus', label: 'Lulus' },
@@ -32,6 +30,7 @@ export function TopicDetailSheet({
   onSaveNotes,
   onClose,
 }: TopicDetailSheetProps) {
+  const navigate = useNavigate();
   const initialNotes = progress?.personalNotes ?? '';
   const currentStatus: TopicMasteryStatus = progress?.status ?? 'belum';
   const [notes, setNotes] = useState(initialNotes);
@@ -66,7 +65,7 @@ export function TopicDetailSheet({
     };
   }, []);
 
-  const flushNotes = () => {
+  const flushNotes = async (): Promise<void> => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
@@ -74,11 +73,10 @@ export function TopicDetailSheet({
     if (!dirtyRef.current) return;
     dirtyRef.current = false;
     setSaveState('saving');
-    void onSaveNotesRef.current(topicIdRef.current, notesRef.current).then(() => {
-      if (mountedRef.current && !dirtyRef.current) {
-        setSaveState('saved');
-      }
-    });
+    await onSaveNotesRef.current(topicIdRef.current, notesRef.current);
+    if (mountedRef.current && !dirtyRef.current) {
+      setSaveState('saved');
+    }
   };
 
   const handleNotesChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
@@ -104,8 +102,13 @@ export function TopicDetailSheet({
   };
 
   const handleRequestClose = () => {
-    flushNotes();
+    void flushNotes();
     onClose();
+  };
+
+  const handleGenerateTopic = async () => {
+    await flushNotes();
+    navigate(`/generate?topicId=${encodeURIComponent(topic.id)}`);
   };
 
   const getStatusClass = (value: TopicMasteryStatus) => {
@@ -173,46 +176,16 @@ export function TopicDetailSheet({
             </div>
           </section>
 
-          <section className="reading-surface p-4 flex flex-col gap-2" aria-label="Ringkasan konsep">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5D6BFF] flex items-center gap-1.5">
-              <BookOpen size={14} strokeWidth={2} />
-              Konsep Inti
-            </h3>
-            <MathText text={topic.summary} className="text-[#1D2042]" />
-          </section>
-
-          <section className="reading-surface p-4 flex flex-col gap-2.5" aria-label="Rumus dan pola kunci">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#1D2042]">
-              Rumus & Pola Kunci
-            </h3>
-            <ul className="flex flex-col gap-2.5">
-              {topic.keyFormulas.map((formula, idx) => (
-                <li
-                  key={idx}
-                  className="border-l-2 border-[#5D6BFF]/40 pl-3 text-[#1D2042]"
-                >
-                  <MathText text={formula} />
-                </li>
-              ))}
-            </ul>
-          </section>
-
-          <section
-            className="clay-feedback-doubt rounded-2xl p-4 flex flex-col gap-2"
-            aria-label="Jebakan umum UTBK"
+          <button
+            type="button"
+            onClick={() => void handleGenerateTopic()}
+            className="clay-accent w-full py-3 px-4 text-sm font-semibold text-white flex items-center justify-center gap-2"
           >
-            <h3 className="text-xs font-semibold uppercase tracking-wide flex items-center gap-1.5">
-              <AlertTriangle size={14} strokeWidth={2} />
-              Jebakan Umum UTBK
-            </h3>
-            <ul className="list-disc pl-4 flex flex-col gap-2">
-              {topic.commonTraps.map((trap, idx) => (
-                <li key={idx}>
-                  <MathText text={trap} />
-                </li>
-              ))}
-            </ul>
-          </section>
+            <Sparkles size={16} strokeWidth={1.75} />
+            Buat Soal Topik Ini
+          </button>
+
+          <TopicContentBlocks topic={topic} />
 
           <section className="flex flex-col gap-2" aria-label="Catatan pribadi">
             <div className="flex items-center justify-between gap-2">
@@ -234,7 +207,7 @@ export function TopicDetailSheet({
               rows={4}
               value={notes}
               onChange={handleNotesChange}
-              onBlur={flushNotes}
+              onBlur={() => void flushNotes()}
               onFocus={(e) =>
                 e.currentTarget.scrollIntoView({ block: 'center', behavior: 'smooth' })
               }

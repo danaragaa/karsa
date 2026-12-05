@@ -113,10 +113,10 @@ export function QuestionView({
           </div>
 
           <div className="reading-surface p-4">
-            <h2 className="mb-2 text-sm font-semibold text-[#1D2042]">
+            <h2 className="mb-3 text-sm font-semibold text-[#1D2042]">
               Pembahasan
             </h2>
-            <MathText text={question.explanation} className="text-[#1D2042]" />
+            <MathText text={question.explanation} spaced className="text-[#1D2042]" />
           </div>
         </section>
       )}
