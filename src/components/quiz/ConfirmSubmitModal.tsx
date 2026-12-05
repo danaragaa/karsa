@@ -8,6 +8,7 @@ interface ConfirmSubmitModalProps {
   unansweredCount: number;
   doubtfulCount: number;
   onConfirm: () => void;
+  onSaveAndExit?: () => void;
   onCancel: () => void;
 }
 
@@ -17,6 +18,7 @@ export function ConfirmSubmitModal({
   unansweredCount,
   doubtfulCount,
   onConfirm,
+  onSaveAndExit,
   onCancel,
 }: ConfirmSubmitModalProps) {
   const isExit = action === 'exit_exam';
@@ -28,7 +30,7 @@ export function ConfirmSubmitModal({
         : 'Keluar dari simulasi?';
 
   const description = isExit
-    ? 'Progres simulasi yang sedang berlangsung tidak akan disimpan.'
+    ? 'Kamu bisa menyimpan progres untuk dilanjutkan nanti, atau menghentikan simulasi dan membuang draft ini.'
     : action === 'next_section'
       ? `Subtes ${subtestCode} akan dikunci dan tidak dapat dibuka kembali.`
       : 'Semua jawaban akan dinilai dan ditampilkan di halaman hasil.';
@@ -38,7 +40,7 @@ export function ConfirmSubmitModal({
       ? 'Ya, Lanjutkan'
       : action === 'finish_exam'
         ? 'Ya, Kumpulkan'
-        : 'Keluar';
+        : 'Hentikan & Buang';
 
   return (
     <div
@@ -54,9 +56,7 @@ export function ConfirmSubmitModal({
       >
         <div className="flex flex-col gap-2">
           <h2 className="text-base font-semibold text-[#1D2042]">{title}</h2>
-          <p className="text-sm leading-relaxed text-[#7B84A6]">
-            {description}
-          </p>
+          <p className="text-sm leading-relaxed text-[#7B84A6]">{description}</p>
         </div>
 
         {!isExit && (
@@ -76,24 +76,52 @@ export function ConfirmSubmitModal({
           </div>
         )}
 
-        <div className="grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={onCancel}
-            className="clay-btn py-3 px-4 text-sm font-semibold text-[#1D2042]"
-          >
-            Batal
-          </button>
-          <button
-            type="button"
-            onClick={onConfirm}
-            className={`py-3 px-4 text-sm font-semibold text-white rounded-[20px] ${
-              isExit ? 'bg-[#DC2626]' : 'clay-accent'
-            }`}
-          >
-            {confirmLabel}
-          </button>
-        </div>
+        {isExit ? (
+          <div className="flex flex-col gap-2.5">
+            {onSaveAndExit && (
+              <button
+                type="button"
+                onClick={onSaveAndExit}
+                className="clay-accent w-full py-3 px-4 text-sm font-semibold text-white"
+              >
+                Simpan & Keluar
+              </button>
+            )}
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={onCancel}
+                className="clay-btn py-3 px-3 text-xs font-semibold text-[#1D2042]"
+              >
+                Lanjut Ujian
+              </button>
+              <button
+                type="button"
+                onClick={onConfirm}
+                className="bg-[#DC2626] py-3 px-3 text-xs font-semibold text-white rounded-[20px]"
+              >
+                {confirmLabel}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onClick={onCancel}
+              className="clay-btn py-3 px-4 text-sm font-semibold text-[#1D2042]"
+            >
+              Batal
+            </button>
+            <button
+              type="button"
+              onClick={onConfirm}
+              className="clay-accent py-3 px-4 text-sm font-semibold text-white rounded-[20px]"
+            >
+              {confirmLabel}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

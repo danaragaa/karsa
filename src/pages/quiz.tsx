@@ -1,16 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ConfirmSubmitModal, type ConfirmAction } from '../components/quiz/ConfirmSubmitModal';
-import { QuestionNavDrawer } from '../components/quiz/QuestionNavDrawer';
+import type { ConfirmAction } from '../components/quiz/ConfirmSubmitModal';
 import { QuestionView } from '../components/quiz/QuestionView';
 import { QuizActionFooter } from '../components/quiz/QuizActionFooter';
 import { QuizHeader } from '../components/quiz/QuizHeader';
+import { QuizOverlays } from '../components/quiz/QuizOverlays';
+import { QuizStatusScreen } from '../components/quiz/QuizStatusScreen';
 import { saveSessionAndSyncErrorBank } from '../db/error-bank';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
+import { useQuizSessionLoader, type QuizHydratedState } from '../hooks/useQuizSessionLoader';
 import { useQuizTimer } from '../hooks/useQuizTimer';
+import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
+import { useAppBackgrounded, useSimulationDraft } from '../hooks/useSimulationDraft';
 import type { Question, SubtestCode, UserAnswer } from '../types/snbt';
 import { evaluateQuestionAnswer, isAnswerComplete } from '../utils/quiz-evaluator';
-import { loadQuizBundle, parseQuizParams, type LoadedQuizBundle } from '../utils/quiz-loader';
+import { parseQuizParams, type LoadedQuizBundle } from '../utils/quiz-loader';
 import { buildSessionRecord } from '../utils/session-stats';
 
 interface QuizItem {
@@ -23,12 +27,11 @@ export default function QuizPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const parsed = useMemo(() => parseQuizParams(searchParams), [searchParams]);
-  const { mode, packageId, subtest } = parsed;
+  const { mode, subtest } = parsed;
   const isSimulation = mode === 'simulation';
   const exitPath = mode === 'error_bank' ? '/error-bank' : '/';
 
   const [bundle, setBundle] = useState<LoadedQuizBundle | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [sectionIndex, setSectionIndex] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, UserAnswer>>({});
@@ -36,37 +39,38 @@ export default function QuizPage() {
   const [doubtful, setDoubtful] = useState<Record<string, boolean>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
-
-  const startedAtRef = useRef<string | null>(null);
+  const [hydration, setHydration] = useState<{
+    startedAt: string;
+    key: string;
+    timeSpent?: Record<string, number>;
+    sectionRemaining: { key: string; seconds: number } | null;
+  }>({ startedAt: '', key: '', sectionRemaining: null });
   const answersRef = useRef<Record<string, UserAnswer>>({});
   const isSubmittingRef = useRef(false);
 
-  useEffect(() => {
-    if (!startedAtRef.current) startedAtRef.current = new Date().toISOString();
-    let active = true;
-    loadQuizBundle({ mode, packageId, subtest })
-      .then((loaded) => {
-        if (active) setBundle(loaded);
-      })
-      .catch((err) => {
-        if (active) setLoadError(err instanceof Error ? err.message : 'Gagal memuat database lokal');
-      });
-    return () => {
-      active = false;
-    };
-  }, [mode, packageId, subtest]);
+  const handleHydrated = useCallback((state: QuizHydratedState) => {
+    answersRef.current = state.answers;
+    setAnswers(state.answers);
+    setDoubtful(state.doubtful);
+    setSectionIndex(state.sectionIndex);
+    setCurrentIndex(state.currentIndex);
+    setHydration({
+      startedAt: state.startedAt,
+      key: state.hydrationKey,
+      timeSpent: state.initialTimeSpent,
+      sectionRemaining: state.initialSectionRemaining,
+    });
+    setBundle(state.bundle);
+  }, []);
 
+  const { loadError } = useQuizSessionLoader(parsed, handleHydrated);
   const activeSections = useMemo(() => bundle?.sections ?? [], [bundle]);
   const activeSection = activeSections[sectionIndex] ?? null;
 
   const items = useMemo<QuizItem[]>(() => {
     const sections = isSimulation ? (activeSection ? [activeSection] : []) : activeSections;
     return sections.flatMap((section) =>
-      section.questions.map((question) => ({
-        question,
-        subtestCode: section.code,
-        subtestName: section.name,
-      })),
+      section.questions.map((question) => ({ question, subtestCode: section.code, subtestName: section.name })),
     );
   }, [isSimulation, activeSection, activeSections]);
 
@@ -74,6 +78,9 @@ export default function QuizPage() {
   const currentQuestionId = currentItem?.question.id ?? null;
   const isCurrentChecked = currentQuestionId ? Boolean(checked[currentQuestionId]) : false;
   const isLastSection = sectionIndex >= activeSections.length - 1;
+  const isBackgrounded = useAppBackgrounded(isSimulation && Boolean(bundle));
+
+  useScreenWakeLock(isSimulation && Boolean(bundle));
 
   const finalizeSession = async () => {
     if (!bundle || isSubmittingRef.current) return;
@@ -83,12 +90,13 @@ export default function QuizPage() {
       pkg: bundle.pkg,
       mode,
       subtest: subtest ?? 'ALL',
-      startedAt: startedAtRef.current ?? new Date().toISOString(),
+      startedAt: hydration.startedAt || new Date().toISOString(),
       questions: activeSections.flatMap((s) => s.questions),
       answers: answersRef.current,
       timeSpent: finalTimeSpent,
     });
     const sessionId = await saveSessionAndSyncErrorBank(record, bundle.questionPackageMap);
+    if (isSimulation) await completeDraftNow();
     navigate(`/result/${sessionId}`, { replace: true });
   };
 
@@ -108,9 +116,27 @@ export default function QuizPage() {
     activeQuestionId: currentQuestionId,
     isQuestionPaused: !isSimulation ? isCurrentChecked : false,
     isSimulation,
+    isPaused: isSimulation && isBackgrounded,
     sectionKey: isSimulation && activeSection ? `${activeSection.code}-${sectionIndex}` : '',
     sectionDurationSeconds: activeSection?.durationSeconds ?? 0,
+    hydrationKey: hydration.key,
+    initialTimeSpent: hydration.timeSpent,
+    initialSectionRemaining: hydration.sectionRemaining,
     onSectionExpire: advanceOrSubmitSimulation,
+  });
+
+  const { flushDraftNow, completeDraftNow, discardDraftNow } = useSimulationDraft({
+    enabled: isSimulation && Boolean(bundle),
+    isBackgrounded,
+    bundle,
+    subtestFilter: subtest,
+    sectionIndex,
+    currentIndex,
+    remainingSeconds,
+    answers,
+    doubtful,
+    timeSpent,
+    startedAt: hydration.startedAt,
   });
 
   useHardwareBackHandler(isSimulation, () => {
@@ -120,30 +146,11 @@ export default function QuizPage() {
   });
 
   if (loadError || !bundle || !currentItem) {
-    const isReadyEmpty = Boolean(bundle && !loadError);
-    const emptyText =
-      mode === 'error_bank'
-        ? 'Tidak ada soal Error Bank yang perlu diulang'
-        : `Belum ada soal untuk subtes ${subtest ?? 'pilihan ini'}`;
-    const statusText = loadError ?? (isReadyEmpty ? emptyText : 'Memuat paket latihan');
-
     return (
-      <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex items-center justify-center">
-        <div className="clay-card p-6 w-full flex flex-col items-center gap-4 text-center">
-          <p className={`text-sm font-medium ${loadError ? 'text-[#DC2626]' : isReadyEmpty ? 'text-[#1D2042]' : 'text-[#7B84A6]'}`}>
-            {statusText}
-          </p>
-          {(loadError || isReadyEmpty) && (
-            <button
-              type="button"
-              onClick={() => navigate(exitPath)}
-              className={isReadyEmpty ? 'clay-accent px-5 py-3 text-sm font-semibold text-white' : 'clay-btn px-5 py-3 text-sm font-semibold text-[#1D2042]'}
-            >
-              {mode === 'error_bank' ? 'Kembali ke Error Bank' : 'Kembali ke Dashboard'}
-            </button>
-          )}
-        </div>
-      </main>
+      <QuizStatusScreen
+        mode={mode} subtest={subtest} loadError={loadError}
+        isReadyEmpty={Boolean(bundle && !loadError)} onExit={() => navigate(exitPath)}
+      />
     );
   }
 
@@ -179,7 +186,6 @@ export default function QuizPage() {
         onOpenDrawer={() => setDrawerOpen(true)}
         onBack={() => (isSimulation ? setConfirmAction('exit_exam') : navigate(exitPath))}
       />
-
       <QuestionView
         question={question}
         passage={passage}
@@ -189,7 +195,6 @@ export default function QuizPage() {
         timeSpentSeconds={timeSpent[question.id] ?? 0}
         onAnswerChange={handleAnswerChange}
       />
-
       <QuizActionFooter
         mode={mode}
         isFirst={currentIndex === 0}
@@ -207,33 +212,34 @@ export default function QuizPage() {
           else void finalizeSession();
         }}
       />
-
-      {isSimulation && drawerOpen && activeSection && (
-        <QuestionNavDrawer
-          subtestCode={activeSection.code}
-          subtestName={activeSection.name}
-          sectionStepLabel={sectionStepLabel}
-          questions={activeSection.questions}
-          currentIndex={currentIndex}
-          answers={answers}
-          doubtful={doubtful}
-          isLastSection={isLastSection}
-          onSelectIndex={setCurrentIndex}
-          onRequestAdvance={requestAdvance}
-          onClose={() => setDrawerOpen(false)}
-        />
-      )}
-
-      {confirmAction && (
-        <ConfirmSubmitModal
-          action={confirmAction}
-          subtestCode={subtestCode}
-          unansweredCount={unansweredInSection}
-          doubtfulCount={doubtfulInSection}
-          onCancel={() => setConfirmAction(null)}
-          onConfirm={() => (confirmAction === 'exit_exam' ? navigate('/') : advanceOrSubmitSimulation())}
-        />
-      )}
+      <QuizOverlays
+        isSimulation={isSimulation}
+        drawerOpen={drawerOpen}
+        activeSection={activeSection}
+        sectionStepLabel={sectionStepLabel}
+        currentIndex={currentIndex}
+        answers={answers}
+        doubtful={doubtful}
+        isLastSection={isLastSection}
+        confirmAction={confirmAction}
+        subtestCode={subtestCode}
+        unansweredCount={unansweredInSection}
+        doubtfulCount={doubtfulInSection}
+        onSelectIndex={setCurrentIndex}
+        onRequestAdvance={requestAdvance}
+        onCloseDrawer={() => setDrawerOpen(false)}
+        onCancelConfirm={() => setConfirmAction(null)}
+        onSaveAndExit={() => {
+          setConfirmAction(null);
+          flushQuestionTime();
+          void flushDraftNow().then(() => navigate('/'));
+        }}
+        onDiscardAndExit={() => {
+          setConfirmAction(null);
+          void discardDraftNow().then(() => navigate('/'));
+        }}
+        onAdvanceSimulation={advanceOrSubmitSimulation}
+      />
     </main>
   );
 }

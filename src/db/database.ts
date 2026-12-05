@@ -1,11 +1,15 @@
 import Dexie, { type EntityTable } from 'dexie';
-import samplePaketJson from '../data/sample-paket.json';
+import samplePaketJson from '../data/sample-paket.json' with { type: 'json' };
 import type {
   ErrorBankItem,
   QuestionPackage,
   QuizSessionRecord,
 } from '../types/snbt';
 import type { AppSettingRecord, TopicProgressRecord } from '../types/study';
+import type {
+  SimulationDraftRecord,
+  TryoutWorkspaceRecord,
+} from '../types/tryout';
 
 class KarsaDatabase extends Dexie {
   packages!: EntityTable<QuestionPackage, 'id'>;
@@ -13,6 +17,8 @@ class KarsaDatabase extends Dexie {
   errorBank!: EntityTable<ErrorBankItem, 'questionId'>;
   topicProgress!: EntityTable<TopicProgressRecord, 'topicId'>;
   settings!: EntityTable<AppSettingRecord, 'key'>;
+  activeDrafts!: EntityTable<SimulationDraftRecord, 'id'>;
+  tryoutWorkspaces!: EntityTable<TryoutWorkspaceRecord, 'id'>;
 
   constructor() {
     super('karsa-snbt-db');
@@ -27,6 +33,15 @@ class KarsaDatabase extends Dexie {
       errorBank: 'questionId, packageId, subtest, mastered',
       topicProgress: 'topicId, status, updatedAt',
       settings: 'key',
+    });
+    this.version(3).stores({
+      packages: 'id, createdAt',
+      sessions: '++id, packageId, mode, subtest, completedAt',
+      errorBank: 'questionId, packageId, subtest, mastered',
+      topicProgress: 'topicId, status, updatedAt',
+      settings: 'key',
+      activeDrafts: 'id, packageId, updatedAt',
+      tryoutWorkspaces: 'id, updatedAt',
     });
   }
 }
@@ -72,13 +87,20 @@ export async function upsertPackageSafely(pkg: QuestionPackage): Promise<void> {
 }
 
 export async function deletePackageSafely(packageId: string): Promise<boolean> {
-  return db.transaction('rw', db.packages, db.errorBank, async () => {
-    const count = await db.packages.count();
-    if (count <= 1) return false;
-    await db.packages.delete(packageId);
-    await db.errorBank.where('packageId').equals(packageId).delete();
-    return true;
-  });
+  return db.transaction(
+    'rw',
+    db.packages,
+    db.errorBank,
+    db.activeDrafts,
+    async () => {
+      const count = await db.packages.count();
+      if (count <= 1) return false;
+      await db.packages.delete(packageId);
+      await db.errorBank.where('packageId').equals(packageId).delete();
+      await db.activeDrafts.where('packageId').equals(packageId).delete();
+      return true;
+    },
+  );
 }
 
 export async function saveTopicProgress(

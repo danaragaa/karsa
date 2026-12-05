@@ -1,4 +1,10 @@
 import { db, initAndSeedDb } from '../db/database';
+import {
+  clearActiveSimulationDraft,
+  getActiveSimulationDraft,
+  resolveResumableDraft,
+  type ResolvedSimulationDraft,
+} from '../db/simulation-drafts';
 import type {
   Passage,
   Question,
@@ -22,6 +28,7 @@ export interface ParsedQuizParams {
   mode: QuizSessionRecord['mode'];
   packageId: string | null;
   subtest: SubtestCode | null;
+  resume: boolean;
 }
 
 export interface LoadedQuizBundle {
@@ -29,6 +36,7 @@ export interface LoadedQuizBundle {
   sections: SubtestSection[];
   passageMap: Map<string, Passage>;
   questionPackageMap: Record<string, string>;
+  resumedDraft?: ResolvedSimulationDraft | null;
 }
 
 export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams {
@@ -46,6 +54,7 @@ export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams
     mode,
     packageId: searchParams.get('packageId'),
     subtest,
+    resume: searchParams.get('resume') === '1',
   };
 }
 
@@ -134,5 +143,20 @@ export async function loadQuizBundle(
     });
   });
 
-  return { pkg, sections, passageMap, questionPackageMap };
+  let resumedDraft: ResolvedSimulationDraft | null = null;
+  if (params.mode === 'simulation') {
+    if (params.resume) {
+      const savedDraft = await getActiveSimulationDraft();
+      const valid = resolveResumableDraft(savedDraft, pkg, sections);
+      if (valid) {
+        resumedDraft = valid;
+      } else if (savedDraft) {
+        await clearActiveSimulationDraft();
+      }
+    } else {
+      await clearActiveSimulationDraft();
+    }
+  }
+
+  return { pkg, sections, passageMap, questionPackageMap, resumedDraft };
 }

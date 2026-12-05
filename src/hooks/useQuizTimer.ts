@@ -4,8 +4,12 @@ interface UseQuizTimerParams {
   activeQuestionId: string | null;
   isQuestionPaused: boolean;
   isSimulation: boolean;
+  isPaused?: boolean;
   sectionKey: string;
   sectionDurationSeconds: number;
+  hydrationKey?: string;
+  initialTimeSpent?: Record<string, number>;
+  initialSectionRemaining?: { key: string; seconds: number } | null;
   onSectionExpire: () => void;
 }
 
@@ -13,12 +17,18 @@ export function useQuizTimer({
   activeQuestionId,
   isQuestionPaused,
   isSimulation,
+  isPaused = false,
   sectionKey,
   sectionDurationSeconds,
+  hydrationKey = '',
+  initialTimeSpent,
+  initialSectionRemaining = null,
   onSectionExpire,
 }: UseQuizTimerParams) {
   const accumulatedMsRef = useRef<Record<string, number>>({});
+  const seededKeyRef = useRef('');
   const activeSliceRef = useRef<{ id: string; startedAt: number } | null>(null);
+  const remainingMsMapRef = useRef<Record<string, number>>({});
   const onExpireRef = useRef(onSectionExpire);
   const expiredKeyRef = useRef<string | null>(null);
 
@@ -31,6 +41,20 @@ export function useQuizTimer({
   useEffect(() => {
     onExpireRef.current = onSectionExpire;
   });
+
+  useEffect(() => {
+    if (!hydrationKey || seededKeyRef.current === hydrationKey) return;
+    seededKeyRef.current = hydrationKey;
+    const seeded: Record<string, number> = {};
+    if (initialTimeSpent) {
+      for (const [qId, sec] of Object.entries(initialTimeSpent)) {
+        if (Number.isFinite(sec) && sec > 0) seeded[qId] = sec * 1000;
+      }
+    }
+    accumulatedMsRef.current = seeded;
+    remainingMsMapRef.current = {};
+    expiredKeyRef.current = null;
+  }, [hydrationKey, initialTimeSpent]);
 
   const snapshotMsRef = useCallback((): Record<string, number> => {
     const now = Date.now();
@@ -55,11 +79,13 @@ export function useQuizTimer({
     return snapshot;
   }, [snapshotMsRef]);
 
+  const effectiveQuestionPaused = isQuestionPaused || isPaused;
+
   useEffect(() => {
     snapshotMsRef();
     activeSliceRef.current = null;
 
-    if (!activeQuestionId || isQuestionPaused) return;
+    if (!activeQuestionId || effectiveQuestionPaused) return;
     activeSliceRef.current = { id: activeQuestionId, startedAt: Date.now() };
 
     const intervalId = window.setInterval(() => {
@@ -71,15 +97,33 @@ export function useQuizTimer({
       snapshotMsRef();
       activeSliceRef.current = null;
     };
-  }, [activeQuestionId, isQuestionPaused, snapshotMsRef]);
+  }, [activeQuestionId, effectiveQuestionPaused, snapshotMsRef]);
 
   useEffect(() => {
     if (!isSimulation || !sectionKey || sectionDurationSeconds <= 0) return;
 
-    const deadline = Date.now() + sectionDurationSeconds * 1000;
+    if (remainingMsMapRef.current[sectionKey] === undefined) {
+      const startSeconds =
+        initialSectionRemaining && initialSectionRemaining.key === sectionKey
+          ? initialSectionRemaining.seconds
+          : sectionDurationSeconds;
+      remainingMsMapRef.current[sectionKey] = Math.max(1, startSeconds) * 1000;
+    }
+
+    if (isPaused) return;
+
+    // Reset tick anchor before interval starts so background time is never deducted.
+    let lastTickAt = Date.now();
     const intervalId = window.setInterval(() => {
-      const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      const now = Date.now();
+      const delta = Math.max(0, now - lastTickAt);
+      lastTickAt = now;
+
+      const nextMs = Math.max(0, (remainingMsMapRef.current[sectionKey] ?? 0) - delta);
+      remainingMsMapRef.current[sectionKey] = nextMs;
+      const left = Math.max(0, Math.ceil(nextMs / 1000));
       setCountdown({ key: sectionKey, seconds: left });
+
       if (left <= 0 && expiredKeyRef.current !== sectionKey) {
         expiredKeyRef.current = sectionKey;
         window.clearInterval(intervalId);
@@ -87,11 +131,35 @@ export function useQuizTimer({
       }
     }, 250);
 
-    return () => window.clearInterval(intervalId);
-  }, [isSimulation, sectionKey, sectionDurationSeconds]);
+    return () => {
+      window.clearInterval(intervalId);
+      const now = Date.now();
+      const delta = Math.max(0, now - lastTickAt);
+      remainingMsMapRef.current[sectionKey] = Math.max(
+        0,
+        (remainingMsMapRef.current[sectionKey] ?? 0) - delta,
+      );
+    };
+  }, [
+    isSimulation,
+    isPaused,
+    sectionKey,
+    sectionDurationSeconds,
+    initialSectionRemaining,
+  ]);
+
+  const defaultRemaining =
+    initialSectionRemaining && initialSectionRemaining.key === sectionKey
+      ? initialSectionRemaining.seconds
+      : sectionDurationSeconds;
 
   const remainingSeconds =
-    countdown.key === sectionKey ? countdown.seconds : sectionDurationSeconds;
+    countdown.key === sectionKey ? countdown.seconds : defaultRemaining;
 
-  return { timeSpent, remainingSeconds, flushQuestionTime };
+  const effectiveTimeSpent =
+    Object.keys(timeSpent).length === 0 && initialTimeSpent
+      ? initialTimeSpent
+      : timeSpent;
+
+  return { timeSpent: effectiveTimeSpent, remainingSeconds, flushQuestionTime };
 }

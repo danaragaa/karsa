@@ -3,12 +3,33 @@ import { useNavigate } from 'react-router-dom';
 import { ArrowRight, RotateCcw, Timer } from 'lucide-react';
 import { BottomNav } from '../components/clay/BottomNav';
 import { PackageManagerBar } from '../components/clay/PackageManagerBar';
+import { ResumeSimulationCard } from '../components/clay/ResumeSimulationCard';
 import { SubtestBentoCard } from '../components/clay/SubtestBentoCard';
 import { db, deletePackageSafely, initAndSeedDb } from '../db/database';
+import { clearActiveSimulationDraft, getActiveSimulationDraft } from '../db/simulation-drafts';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { QuestionPackage, SubtestCode } from '../types/snbt';
+import type { SimulationDraftRecord } from '../types/tryout';
 
 const ImportPackageModal = lazy(() => import('../components/clay/ImportPackageModal'));
+
+async function fetchDashboardSnapshot() {
+  await initAndSeedDb();
+  const [pkgs, sessions, errors, draft] = await Promise.all([
+    db.packages.toArray(),
+    db.sessions.toArray(),
+    db.errorBank.toArray(),
+    getActiveSimulationDraft(),
+  ]);
+  const validDraft = draft && pkgs.some((p) => p.id === draft.packageId) ? draft : null;
+  if (draft && !validDraft) await clearActiveSimulationDraft();
+  return {
+    pkgs,
+    simCount: sessions.filter((s) => s.mode === 'simulation').length,
+    errorCount: errors.filter((e) => !e.mastered).length,
+    validDraft,
+  };
+}
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -16,6 +37,7 @@ export default function DashboardPage() {
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const [simSessionCount, setSimSessionCount] = useState(0);
   const [unmasteredErrorCount, setUnmasteredErrorCount] = useState(0);
+  const [activeDraft, setActiveDraft] = useState<SimulationDraftRecord | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -27,27 +49,23 @@ export default function DashboardPage() {
     else setPackageSheetOpen(false);
   });
 
-  const refreshData = useCallback(async () => {
-    await initAndSeedDb();
-    const [pkgs, sessions, errors] = await Promise.all([
-      db.packages.toArray(),
-      db.sessions.toArray(),
-      db.errorBank.toArray(),
-    ]);
-    setPackages(pkgs);
-    setSimSessionCount(sessions.filter((s) => s.mode === 'simulation').length);
-    setUnmasteredErrorCount(errors.filter((e) => !e.mastered).length);
+  const applySnapshot = useCallback((snap: Awaited<ReturnType<typeof fetchDashboardSnapshot>>) => {
+    setPackages(snap.pkgs);
+    setSimSessionCount(snap.simCount);
+    setUnmasteredErrorCount(snap.errorCount);
+    setActiveDraft(snap.validDraft);
   }, []);
+
+  const refreshData = useCallback(async () => {
+    applySnapshot(await fetchDashboardSnapshot());
+  }, [applySnapshot]);
 
   useEffect(() => {
     let active = true;
-    initAndSeedDb()
-      .then(() => Promise.all([db.packages.toArray(), db.sessions.toArray(), db.errorBank.toArray()]))
-      .then(([pkgs, sessions, errors]) => {
+    fetchDashboardSnapshot()
+      .then((snap) => {
         if (!active) return;
-        setPackages(pkgs);
-        setSimSessionCount(sessions.filter((s) => s.mode === 'simulation').length);
-        setUnmasteredErrorCount(errors.filter((e) => !e.mastered).length);
+        applySnapshot(snap);
         setLoading(false);
       })
       .catch((err) => {
@@ -58,7 +76,7 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [applySnapshot]);
 
   useEffect(() => {
     if (!notice) return;
@@ -81,14 +99,9 @@ export default function DashboardPage() {
   }
 
   const totalQuestions = activePackage.subtests.reduce((sum, s) => sum + s.questions.length, 0);
-  const availableSubtests = new Set(
-    activePackage.subtests.filter((s) => s.questions.length > 0).map((s) => s.code),
-  ).size;
+  const availableSubtests = new Set(activePackage.subtests.filter((s) => s.questions.length > 0).map((s) => s.code)).size;
   const coveragePct = Math.round((availableSubtests / 7) * 100);
-  const totalMinutes = Math.max(
-    1,
-    Math.round(activePackage.subtests.reduce((sum, s) => sum + s.durationSeconds, 0) / 60),
-  );
+  const totalMinutes = Math.max(1, Math.round(activePackage.subtests.reduce((sum, s) => sum + s.durationSeconds, 0) / 60));
 
   const handleOpenQuiz = (subtest?: SubtestCode, mode?: 'simulation') => {
     const params = new URLSearchParams({ packageId: activePackage.id });
@@ -115,6 +128,12 @@ export default function DashboardPage() {
     setNotice('Paket berhasil dihapus');
   };
 
+  const handleDiscardDraft = async () => {
+    await clearActiveSimulationDraft();
+    setActiveDraft(null);
+    setNotice('Draft simulasi dibuang');
+  };
+
   return (
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
@@ -125,6 +144,14 @@ export default function DashboardPage() {
         )}
 
         <div className="grid grid-cols-2 gap-4">
+          {activeDraft && (
+            <ResumeSimulationCard
+              draft={activeDraft}
+              onResume={(href) => navigate(href)}
+              onDiscard={() => void handleDiscardDraft()}
+            />
+          )}
+
           <section
             className="col-span-2 clay-accent rounded-[26px] p-5 text-white flex flex-col gap-4"
             aria-label="Ringkasan latihan"
@@ -143,10 +170,7 @@ export default function DashboardPage() {
                 <span>{availableSubtests} dari 7 terisi</span>
               </div>
               <div className="bg-white/25 h-2 w-full rounded-full overflow-hidden">
-                <div
-                  className="bg-white h-full rounded-full"
-                  style={{ width: `${Math.max(8, coveragePct)}%` }}
-                />
+                <div className="bg-white h-full rounded-full" style={{ width: `${Math.max(8, coveragePct)}%` }} />
               </div>
             </div>
 
@@ -182,9 +206,7 @@ export default function DashboardPage() {
             </span>
             <div>
               <h2 className="text-sm font-semibold text-[#1D2042]">Simulasi UTBK</h2>
-              <p className="mt-1 text-xs text-[#7B84A6] tabular-nums">
-                {totalMinutes} mnt · {simSessionCount} sesi
-              </p>
+              <p className="mt-1 text-xs text-[#7B84A6] tabular-nums">{totalMinutes} mnt · {simSessionCount} sesi</p>
             </div>
           </button>
 
@@ -198,9 +220,7 @@ export default function DashboardPage() {
             </span>
             <div>
               <h2 className="text-sm font-semibold text-[#1D2042]">Error Bank</h2>
-              <p className="mt-1 text-xs text-[#7B84A6] tabular-nums">
-                {unmasteredErrorCount} perlu diulang
-              </p>
+              <p className="mt-1 text-xs text-[#7B84A6] tabular-nums">{unmasteredErrorCount} perlu diulang</p>
             </div>
           </button>
 
