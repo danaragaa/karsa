@@ -20,8 +20,12 @@ export default function DashboardPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [packageSheetOpen, setPackageSheetOpen] = useState(false);
 
-  useHardwareBackHandler(importOpen, () => setImportOpen(false));
+  useHardwareBackHandler(importOpen || packageSheetOpen, () => {
+    if (importOpen) setImportOpen(false);
+    else setPackageSheetOpen(false);
+  });
 
   const refreshData = useCallback(async () => {
     await initAndSeedDb();
@@ -160,6 +164,9 @@ export default function DashboardPage() {
             <PackageManagerBar
               packages={packages}
               activePackage={activePackage}
+              isOpen={packageSheetOpen}
+              onOpen={() => setPackageSheetOpen(true)}
+              onClose={() => setPackageSheetOpen(false)}
               onSelect={setSelectedPackageId}
               onDelete={(id) => void handleDeletePackage(id)}
             />

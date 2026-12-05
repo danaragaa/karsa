@@ -1,7 +1,7 @@
 import { SYLLABUS_TOPICS } from '../data/syllabus/index.ts';
 import type { SubtestCode } from '../types/snbt';
 
-export type GeneratorSourceType = 'topic' | 'youtube_url' | 'text';
+export type GeneratorSourceType = 'topic' | 'youtube_url' | 'text' | 'file';
 export type QuestionCountOption = 5 | 10 | 15 | 20;
 export type GeneratorDifficulty = 'fondasi' | 'utbk' | 'hots';
 
@@ -11,6 +11,7 @@ export interface GeneratorConfig {
   customNotes: string;
   youtubeUrl: string;
   sourceText: string;
+  fileName?: string;
   subtests: SubtestCode[];
   questionCount: QuestionCountOption;
   difficulty: GeneratorDifficulty;
@@ -91,6 +92,32 @@ export function createSeedSuffix(): string {
   return `${timePart}${randPart}`;
 }
 
+export function createInitialGeneratorConfig(topicIdParam: string | null): GeneratorConfig {
+  const matched =
+    (topicIdParam && SYLLABUS_TOPICS.find((t) => t.id === topicIdParam)) ||
+    SYLLABUS_TOPICS[0];
+  const difficulty: GeneratorDifficulty = !topicIdParam
+    ? 'utbk'
+    : matched.tier === 'fondasi'
+      ? 'fondasi'
+      : matched.tier === 'hots'
+        ? 'hots'
+        : 'utbk';
+  return {
+    sourceType: 'topic',
+    topicId: matched.id,
+    customNotes: '',
+    youtubeUrl: '',
+    sourceText: '',
+    subtests: [matched.subtest],
+    questionCount: 5,
+    difficulty,
+    includeMixedTypes: true,
+    randomizeAngle: true,
+    seedSuffix: 's101',
+  };
+}
+
 function buildSourceBlock(config: GeneratorConfig): string {
   if (config.sourceType === 'topic') {
     const topic =
@@ -112,6 +139,14 @@ function buildSourceBlock(config: GeneratorConfig): string {
       ? `\nRangkuman/Transkrip Video dari Pengguna:\n${config.customNotes.trim()}`
       : '\nCatatan: Jika kamu memiliki akses analisis URL video YouTube publik di atas, ekstrak konsep intinya; jika tidak bisa mengakses tautan langsung, beri tahu fokus materi berdasarkan judul/konteks subtes target secara autentik.';
     return `Sumber Materi: Video YouTube Publik\nURL: ${url}${notes}`;
+  }
+
+  if (config.sourceType === 'file') {
+    const name = config.fileName?.trim() || 'dokumen/foto materi terlampir';
+    const focus = config.customNotes.trim()
+      ? `\nCatatan Fokus Pengguna: ${config.customNotes.trim()}`
+      : '';
+    return `Sumber Materi: Lampiran PDF/Foto ("${name}")\nInstruksi: Baca isi dokumen atau foto catatan yang dilampirkan bersama prompt ini secara teliti, lalu jadikan konsep dan data di dalamnya sebagai bahan utama penyusunan soal SNBT.${focus}`;
   }
 
   const text = config.sourceText.trim();

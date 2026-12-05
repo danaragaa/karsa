@@ -105,7 +105,7 @@ export function QuizHeader({
 
       <nav
         aria-label="Navigasi nomor soal"
-        className="flex items-center gap-2 overflow-x-auto py-4 px-3 -my-4 -mx-3"
+        className="flex items-center gap-2 overflow-x-auto no-scrollbar py-4 px-3 -my-4 -mx-3"
       >
         {items.map((item, idx) => {
           const isActive = idx === currentIndex;

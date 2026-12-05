@@ -32,7 +32,7 @@ export function ComplexTable({
 
   return (
     <div className="reading-surface overflow-hidden">
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto no-scrollbar">
         <table className="w-full border-collapse text-left">
           <thead>
             <tr className="bg-[#EEF2FC] border-b border-[#7B84A6]/20 text-xs font-semibold text-[#1D2042]">

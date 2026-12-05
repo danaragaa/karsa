@@ -105,7 +105,11 @@ export function MathText({
       nodes.push(
         <div
           key={`bm-${chunkIdx}`}
-          className={spaced ? 'my-3 overflow-x-auto py-1.5' : 'my-2.5 overflow-x-auto py-1'}
+          className={
+            spaced
+              ? 'my-3 overflow-x-auto no-scrollbar py-1.5'
+              : 'my-2.5 overflow-x-auto no-scrollbar py-1'
+          }
         >
           <div
             className="w-fit min-w-full text-center"

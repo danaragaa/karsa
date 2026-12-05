@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AlertCircle,
@@ -16,6 +16,8 @@ interface ManualImportPanelProps {
   onRawJsonChange: (value: string) => void;
   existingPackageIds: string[];
   onPackageSaved: (packageId: string) => void;
+  autoScrollSummaryTick: number;
+  autoScrollPanelTick: number;
 }
 
 export function ManualImportPanel({
@@ -23,8 +25,12 @@ export function ManualImportPanel({
   onRawJsonChange,
   existingPackageIds,
   onPackageSaved,
+  autoScrollSummaryTick,
+  autoScrollPanelTick,
 }: ManualImportPanelProps) {
   const navigate = useNavigate();
+  const panelRef = useRef<HTMLElement | null>(null);
+  const validSummaryRef = useRef<HTMLDivElement | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const [pasteHint, setPasteHint] = useState<string | null>(null);
   const [savingMode, setSavingMode] = useState<'practice' | 'simulation' | null>(null);
@@ -33,6 +39,22 @@ export function ManualImportPanel({
     () => (rawJson.trim() ? extractJsonFromAiOutput(rawJson) : null),
     [rawJson],
   );
+
+  useEffect(() => {
+    if (autoScrollSummaryTick === 0) return;
+    const id = window.requestAnimationFrame(() => {
+      validSummaryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [autoScrollSummaryTick]);
+
+  useEffect(() => {
+    if (autoScrollPanelTick === 0) return;
+    const id = window.requestAnimationFrame(() => {
+      panelRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [autoScrollPanelTick]);
 
   const willOverwrite =
     validation?.ok === true && existingPackageIds.includes(validation.pkg.id);
@@ -82,12 +104,13 @@ export function ManualImportPanel({
 
   return (
     <section
+      ref={panelRef}
       className="clay-card p-4 flex flex-col gap-3"
-      aria-label="Langkah 2 tempel dan impor JSON"
+      aria-label="Hasil paket dan tempel JSON"
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-[#1D2042]">
-          Langkah 2 · Tempel Hasil JSON
+          Hasil Paket · Tempel / Cek JSON
         </h2>
         {rawJson.trim().length > 0 && (
           <button
@@ -122,13 +145,13 @@ export function ManualImportPanel({
 
       <textarea
         ref={textareaRef}
-        rows={5}
+        rows={4}
         value={rawJson}
         onChange={(e) => {
           onRawJsonChange(e.target.value);
           if (pasteHint) setPasteHint(null);
         }}
-        placeholder="Tempel seluruh balasan AI di sini (teks pengantar atau blok ```json akan dibersihkan otomatis)..."
+        placeholder="Tempel seluruh balasan AI di sini (atau otomatis terisi saat Jalur A selesai)..."
         className="clay-inset w-full p-3.5 text-xs leading-relaxed text-[#1D2042] placeholder:text-[#7B84A6] focus:outline-none focus:ring-2 focus:ring-[#5D6BFF]/40"
       />
 
@@ -149,7 +172,7 @@ export function ManualImportPanel({
       )}
 
       {validation && validation.ok && (
-        <div className="flex flex-col gap-3">
+        <div ref={validSummaryRef} className="flex flex-col gap-3">
           <div className="reading-surface p-4 flex flex-col gap-1.5">
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A34A]">
               <CheckCircle2 size={14} strokeWidth={2} />

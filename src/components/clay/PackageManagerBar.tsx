@@ -1,10 +1,13 @@
-import { useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { Layers } from 'lucide-react';
 import type { QuestionPackage } from '../../types/snbt';
+import { PackageManagerSheet } from './PackageManagerSheet';
 
 interface PackageManagerBarProps {
   packages: QuestionPackage[];
   activePackage: QuestionPackage;
+  isOpen: boolean;
+  onOpen: () => void;
+  onClose: () => void;
   onSelect: (packageId: string) => void;
   onDelete: (packageId: string) => void;
 }
@@ -12,89 +15,49 @@ interface PackageManagerBarProps {
 export function PackageManagerBar({
   packages,
   activePackage,
+  isOpen,
+  onOpen,
+  onClose,
   onSelect,
   onDelete,
 }: PackageManagerBarProps) {
-  const [confirmingId, setConfirmingId] = useState<string | null>(null);
-  const canDelete = packages.length > 1;
-  const isConfirming = canDelete && confirmingId === activePackage.id;
-
   return (
-    <section
-      className="col-span-2 clay-card p-4 flex flex-col gap-3"
-      aria-label="Kelola paket soal"
-    >
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold text-[#7B84A6] tabular-nums">
-          Paket Aktif ({packages.length})
-        </span>
+    <>
+      <section
+        className="col-span-2 clay-card px-4 py-3.5 flex items-center justify-between gap-3"
+        aria-label="Kelola paket soal"
+      >
+        <div className="min-w-0 flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-[#7B84A6]">Paket Aktif</span>
+            <span className="clay-inset px-2 py-0.5 text-[11px] font-semibold text-[#5D6BFF] tabular-nums">
+              {packages.length} paket
+            </span>
+          </div>
+          <p className="text-sm font-semibold text-[#1D2042] truncate">
+            {activePackage.title}
+          </p>
+        </div>
+
         <button
           type="button"
-          disabled={!canDelete}
-          title={
-            canDelete
-              ? 'Hapus paket aktif'
-              : 'Minimal 1 paket harus tetap tersimpan'
-          }
-          aria-label="Hapus paket aktif"
-          onClick={() =>
-            setConfirmingId((prev) =>
-              prev === activePackage.id ? null : activePackage.id,
-            )
-          }
-          className="clay-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#DC2626] disabled:opacity-35 disabled:pointer-events-none"
+          onClick={onOpen}
+          className="clay-pill px-3 py-2 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap"
         >
-          <Trash2 size={16} strokeWidth={1.75} />
+          <Layers size={14} strokeWidth={1.75} className="text-[#5D6BFF]" />
+          Ganti / Kelola
         </button>
-      </div>
+      </section>
 
-      <div className="flex items-center gap-2 overflow-x-auto py-4 px-3 -my-4 -mx-3">
-        {packages.map((item) => {
-          const isSelected = item.id === activePackage.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                setConfirmingId(null);
-                onSelect(item.id);
-              }}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 ${
-                isSelected ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
-              }`}
-            >
-              {item.title}
-            </button>
-          );
-        })}
-      </div>
-
-      {isConfirming && (
-        <div className="clay-feedback-wrong rounded-2xl p-3 flex items-center justify-between gap-2">
-          <span className="text-xs font-medium truncate">
-            Hapus &ldquo;{activePackage.title}&rdquo;?
-          </span>
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setConfirmingId(null)}
-              className="clay-btn px-3 py-1 text-xs font-semibold text-[#1D2042]"
-            >
-              Batal
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setConfirmingId(null);
-                onDelete(activePackage.id);
-              }}
-              className="bg-[#DC2626] px-3 py-1 rounded-xl text-xs font-semibold text-white"
-            >
-              Hapus
-            </button>
-          </div>
-        </div>
+      {isOpen && (
+        <PackageManagerSheet
+          packages={packages}
+          activePackageId={activePackage.id}
+          onSelect={onSelect}
+          onDelete={onDelete}
+          onClose={onClose}
+        />
       )}
-    </section>
+    </>
   );
 }

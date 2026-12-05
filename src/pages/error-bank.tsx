@@ -139,7 +139,7 @@ export default function ErrorBankPage() {
         </section>
 
         {subtestsWithErrors.length > 1 && (
-          <div className="flex items-center gap-2 overflow-x-auto py-4 px-3 -my-4 -mx-3" role="tablist" aria-label="Filter subtes Error Bank">
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-4 px-3 -my-4 -mx-3" role="tablist" aria-label="Filter subtes Error Bank">
             <button
               type="button"
               onClick={() => setSelectedSubtest('ALL')}

@@ -1,90 +1,60 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { Check, ChevronDown, ChevronUp, Copy, Sparkles } from 'lucide-react';
+import { Settings } from 'lucide-react';
 import { BottomNav } from '../components/clay/BottomNav';
+import { AiSettingsModal } from '../components/generate/AiSettingsModal';
+import { AutoGeneratePanel } from '../components/generate/AutoGeneratePanel';
 import { GeneratorForm } from '../components/generate/GeneratorForm';
 import { ManualImportPanel } from '../components/generate/ManualImportPanel';
 import { SYLLABUS_TOPICS } from '../data/syllabus';
+import { DEFAULT_GEMINI_MODEL, getAiSettings, type AiSettings } from '../db/ai-settings';
 import { db, initAndSeedDb } from '../db/database';
+import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { TopicProgressRecord } from '../types/study';
+import { generatePackageWithGemini } from '../utils/gemini-client';
+import {
+  copyTextWithFallback,
+  type GeminiAttachment,
+  type GeminiFailure,
+  type GeminiStage,
+} from '../utils/gemini-helpers';
 import {
   buildSnbtGeneratorPrompt,
+  createInitialGeneratorConfig,
   createSeedSuffix,
   type GeneratorConfig,
-  type GeneratorDifficulty,
 } from '../utils/snbt-blueprint';
-
-function mapTierToDifficulty(tier: 'fondasi' | 'inti' | 'hots'): GeneratorDifficulty {
-  if (tier === 'fondasi') return 'fondasi';
-  if (tier === 'hots') return 'hots';
-  return 'utbk';
-}
-
-function createInitialConfig(topicIdParam: string | null): GeneratorConfig {
-  const matched =
-    (topicIdParam && SYLLABUS_TOPICS.find((t) => t.id === topicIdParam)) ||
-    SYLLABUS_TOPICS[0];
-  return {
-    sourceType: 'topic',
-    topicId: matched.id,
-    customNotes: '',
-    youtubeUrl: '',
-    sourceText: '',
-    subtests: [matched.subtest],
-    questionCount: 5,
-    difficulty: topicIdParam ? mapTierToDifficulty(matched.tier) : 'utbk',
-    includeMixedTypes: true,
-    randomizeAngle: true,
-    seedSuffix: 's101',
-  };
-}
-
-async function copyTextWithFallback(text: string): Promise<boolean> {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(text);
-      return true;
-    } catch {
-      // Fall through to legacy textarea copy for Android WebView compatibility.
-    }
-  }
-  const helper = document.createElement('textarea');
-  helper.value = text;
-  helper.setAttribute('readonly', '');
-  helper.style.position = 'fixed';
-  helper.style.opacity = '0';
-  document.body.appendChild(helper);
-  helper.select();
-  const ok = document.execCommand('copy');
-  document.body.removeChild(helper);
-  return ok;
-}
 
 export default function GeneratePage() {
   const [searchParams] = useSearchParams();
   const topicIdParam = searchParams.get('topicId');
 
-  const [config, setConfig] = useState<GeneratorConfig>(() =>
-    createInitialConfig(topicIdParam),
-  );
+  const [config, setConfig] = useState<GeneratorConfig>(() => createInitialGeneratorConfig(topicIdParam));
+  const [attachment, setAttachment] = useState<GeminiAttachment | null>(null);
+  const [aiSettings, setAiSettings] = useState<AiSettings>({ apiKey: '', modelId: DEFAULT_GEMINI_MODEL });
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [progressMap, setProgressMap] = useState<Record<string, TopicProgressRecord>>({});
   const [existingPackageIds, setExistingPackageIds] = useState<string[]>([]);
   const [unmasteredErrorCount, setUnmasteredErrorCount] = useState(0);
   const [showPreview, setShowPreview] = useState(false);
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
   const [rawJson, setRawJson] = useState('');
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [stage, setStage] = useState<GeminiStage | null>(null);
+  const [apiError, setApiError] = useState<GeminiFailure | null>(null);
+  const [apiSuccessNote, setApiSuccessNote] = useState<string | null>(null);
+  const [scrollTicks, setScrollTicks] = useState({ summary: 0, panel: 0 });
+
+  const abortRef = useRef<AbortController | null>(null);
+  useHardwareBackHandler(settingsOpen, () => setSettingsOpen(false));
 
   useEffect(() => {
     let active = true;
     initAndSeedDb()
       .then(() =>
-        Promise.all([
-          db.topicProgress.toArray(),
-          db.packages.toArray(),
-          db.errorBank.toArray(),
-        ]),
+        Promise.all([db.topicProgress.toArray(), db.packages.toArray(), db.errorBank.toArray(), getAiSettings()]),
       )
-      .then(([records, pkgs, errors]) => {
+      .then(([records, pkgs, errors, loadedAi]) => {
         if (!active) return;
         const map: Record<string, TopicProgressRecord> = {};
         records.forEach((rec) => {
@@ -93,19 +63,22 @@ export default function GeneratePage() {
         setProgressMap(map);
         setExistingPackageIds(pkgs.map((p) => p.id));
         setUnmasteredErrorCount(errors.filter((e) => !e.mastered).length);
+        setAiSettings(loadedAi);
 
         const freshSeed = createSeedSuffix();
-        setConfig((prev) => {
-          const initialNotes =
+        setConfig((prev) => ({
+          ...prev,
+          customNotes:
             prev.sourceType === 'topic' && !prev.customNotes.trim()
               ? (map[prev.topicId]?.personalNotes ?? '')
-              : prev.customNotes;
-          return { ...prev, customNotes: initialNotes, seedSuffix: freshSeed };
-        });
+              : prev.customNotes,
+          seedSuffix: freshSeed,
+        }));
       })
       .catch(() => {});
     return () => {
       active = false;
+      abortRef.current?.abort();
     };
   }, []);
 
@@ -119,6 +92,11 @@ export default function GeneratePage() {
 
   const handleConfigPatch = useCallback((patch: Partial<GeneratorConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));
+  }, []);
+
+  const handleAttachmentChange = useCallback((next: GeminiAttachment | null) => {
+    setAttachment(next);
+    setConfig((prev) => ({ ...prev, fileName: next?.fileName }));
   }, []);
 
   const handleTopicSelect = useCallback(
@@ -135,7 +113,7 @@ export default function GeneratePage() {
     [progressMap],
   );
 
-  const handleCopyPrompt = async () => {
+  const copyPromptAndRotate = async () => {
     const ok = await copyTextWithFallback(builtPrompt);
     if (ok) {
       setCopyNotice('Prompt tersalin! Tempel ke ChatGPT, Gemini, atau Claude.');
@@ -146,6 +124,55 @@ export default function GeneratePage() {
     }
   };
 
+  const handleGenerateAuto = async () => {
+    if (!aiSettings.apiKey.trim()) {
+      setSettingsOpen(true);
+      return;
+    }
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setIsGenerating(true);
+    setStage('generating');
+    setApiError(null);
+    setApiSuccessNote(null);
+
+    try {
+      const outcome = await generatePackageWithGemini({
+        apiKey: aiSettings.apiKey,
+        modelId: aiSettings.modelId,
+        config,
+        prompt: builtPrompt,
+        attachment,
+        signal: controller.signal,
+        onStage: setStage,
+      });
+
+      if (outcome.ok) {
+        setRawJson(outcome.data.extractedJson);
+        setApiSuccessNote(
+          outcome.repaired
+            ? 'Paket soal siap (format JSON diperbaiki otomatis).'
+            : 'Paket soal berhasil dibuat! Ketuk Simpan & Latihan di bawah.',
+        );
+        setConfig((prev) => ({ ...prev, seedSuffix: createSeedSuffix() }));
+        setScrollTicks((prev) => ({ ...prev, summary: prev.summary + 1 }));
+      } else {
+        setApiError(outcome);
+        if (outcome.rawOutput) setRawJson(outcome.rawOutput);
+      }
+    } finally {
+      if (abortRef.current === controller) abortRef.current = null;
+      setIsGenerating(false);
+      setStage(null);
+    }
+  };
+
+  const handleFallbackToManual = async () => {
+    await copyPromptAndRotate();
+    setScrollTicks((prev) => ({ ...prev, panel: prev.panel + 1 }));
+  };
+
   const handlePackageSaved = useCallback((savedId: string) => {
     setExistingPackageIds((prev) => (prev.includes(savedId) ? prev : [...prev, savedId]));
     setConfig((prev) => ({ ...prev, seedSuffix: createSeedSuffix() }));
@@ -154,84 +181,64 @@ export default function GeneratePage() {
   return (
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
-        <section
-          className="clay-accent rounded-[26px] p-5 text-white flex flex-col gap-2"
-          aria-label="Header generator soal"
-        >
+        <section className="clay-accent rounded-[26px] p-5 text-white flex flex-col gap-3" aria-label="Header generator soal">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl font-semibold tracking-tight text-white">
-              Generator Soal
-            </h1>
-            <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium text-white shrink-0">
-              Mode Gratis
-            </span>
+            <h1 className="text-xl font-semibold tracking-tight text-white">Generator Soal</h1>
+            <button
+              type="button"
+              onClick={() => setSettingsOpen(true)}
+              className="clay-btn-hero px-3 py-1.5 text-xs font-semibold text-white inline-flex items-center gap-1.5 shrink-0"
+            >
+              <Settings size={14} strokeWidth={2} />
+              {aiSettings.apiKey.trim() ? 'API Siap' : 'Atur API Key'}
+            </button>
           </div>
           <p className="text-xs leading-relaxed text-white/90">
-            Susun prompt berpola UTBK-SNBT asli, jalankan di AI favoritmu tanpa API key,
-            lalu tempel hasil JSON-nya langsung jadi paket latihan.
+            Buat paket soal UTBK-SNBT otomatis via Gemini API (Topik, YouTube, PDF/Foto) atau gunakan Mode Gratis salin-tempel tanpa kuota.
           </p>
         </section>
 
         <GeneratorForm
           config={config}
+          attachment={attachment}
           onChange={handleConfigPatch}
           onTopicSelect={handleTopicSelect}
+          onAttachmentChange={handleAttachmentChange}
         />
 
-        <section
-          className="clay-card p-4 flex flex-col gap-3"
-          aria-label="Langkah 1 salin prompt"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-sm font-semibold text-[#1D2042]">
-              Langkah 1 · Salin Prompt
-            </h2>
-            <button
-              type="button"
-              onClick={() => setShowPreview((prev) => !prev)}
-              className="clay-pill px-2.5 py-1 text-[11px] font-semibold text-[#1D2042] inline-flex items-center gap-1"
-            >
-              {showPreview ? 'Tutup' : 'Pratinjau'}
-              {showPreview ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-            </button>
-          </div>
-
-          <button
-            type="button"
-            onClick={() => void handleCopyPrompt()}
-            className="clay-accent w-full py-3 px-4 text-sm font-semibold text-white flex items-center justify-center gap-2"
-          >
-            {copyNotice ? <Check size={17} strokeWidth={2} /> : <Copy size={17} strokeWidth={1.75} />}
-            Salin Prompt Terkalibrasi
-          </button>
-
-          {copyNotice && (
-            <p role="status" className="reading-surface px-3.5 py-2.5 text-xs font-medium text-[#1D2042]">
-              {copyNotice}
-            </p>
-          )}
-
-          {showPreview && (
-            <pre className="reading-surface p-3.5 max-h-56 overflow-y-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-[#1D2042] font-sans">
-              {builtPrompt}
-            </pre>
-          )}
-
-          <div className="clay-inset px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#7B84A6]">
-            <Sparkles size={14} strokeWidth={1.75} className="text-[#5D6BFF] shrink-0" />
-            <span>Mode Otomatis via Gemini API hadir di tahap berikutnya.</span>
-          </div>
-        </section>
+        <AutoGeneratePanel
+          aiSettings={aiSettings}
+          builtPrompt={builtPrompt}
+          attachedFileName={config.sourceType === 'file' ? attachment?.fileName : undefined}
+          isGenerating={isGenerating}
+          stage={stage}
+          apiError={apiError}
+          apiSuccessNote={apiSuccessNote}
+          copyNotice={copyNotice}
+          showPreview={showPreview}
+          onTogglePreview={() => setShowPreview((prev) => !prev)}
+          onGenerateAuto={() => void handleGenerateAuto()}
+          onCancelAuto={() => abortRef.current?.abort()}
+          onOpenSettings={() => setSettingsOpen(true)}
+          onCopyPrompt={() => void copyPromptAndRotate()}
+          onFallbackToManual={() => void handleFallbackToManual()}
+        />
 
         <ManualImportPanel
           rawJson={rawJson}
           onRawJsonChange={setRawJson}
           existingPackageIds={existingPackageIds}
           onPackageSaved={handlePackageSaved}
+          autoScrollSummaryTick={scrollTicks.summary}
+          autoScrollPanelTick={scrollTicks.panel}
         />
       </main>
 
       <BottomNav activeTab="generate" errorCount={unmasteredErrorCount} />
+
+      {settingsOpen && (
+        <AiSettingsModal settings={aiSettings} onSaved={setAiSettings} onClose={() => setSettingsOpen(false)} />
+      )}
     </div>
   );
 }
