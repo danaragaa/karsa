@@ -1,12 +1,14 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, RotateCcw, Timer } from 'lucide-react';
 import { BottomNav } from '../components/clay/BottomNav';
-import { ImportPackageModal } from '../components/clay/ImportPackageModal';
 import { PackageManagerBar } from '../components/clay/PackageManagerBar';
 import { SubtestBentoCard } from '../components/clay/SubtestBentoCard';
 import { db, deletePackageSafely, initAndSeedDb } from '../db/database';
+import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { QuestionPackage, SubtestCode } from '../types/snbt';
+
+const ImportPackageModal = lazy(() => import('../components/clay/ImportPackageModal'));
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -18,6 +20,8 @@ export default function DashboardPage() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
+
+  useHardwareBackHandler(importOpen, () => setImportOpen(false));
 
   const refreshData = useCallback(async () => {
     await initAndSeedDb();
@@ -206,11 +210,13 @@ export default function DashboardPage() {
       />
 
       {importOpen && (
-        <ImportPackageModal
-          existingPackageIds={packages.map((p) => p.id)}
-          onImported={(pkg) => void handleImported(pkg)}
-          onClose={() => setImportOpen(false)}
-        />
+        <Suspense fallback={null}>
+          <ImportPackageModal
+            existingPackageIds={packages.map((p) => p.id)}
+            onImported={(pkg) => void handleImported(pkg)}
+            onClose={() => setImportOpen(false)}
+          />
+        </Suspense>
       )}
     </div>
   );

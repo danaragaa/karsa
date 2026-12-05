@@ -1,5 +1,6 @@
 import { Suspense, lazy } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useAndroidBridge } from './hooks/useAndroidBridge';
 import DashboardPage from './pages/dashboard';
 
 const QuizPage = lazy(() => import('./pages/quiz'));
@@ -25,30 +26,38 @@ function QuizRouteWrapper() {
   );
 }
 
+function AppRoutes() {
+  useAndroidBridge();
+
+  return (
+    <Routes>
+      <Route path="/" element={<DashboardPage />} />
+      <Route path="/quiz" element={<QuizRouteWrapper />} />
+      <Route
+        path="/result/:sessionId"
+        element={
+          <Suspense fallback={<RouteFallback label="Memuat hasil evaluasi" />}>
+            <ResultPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/error-bank"
+        element={
+          <Suspense fallback={<RouteFallback label="Memuat Error Bank" />}>
+            <ErrorBankPage />
+          </Suspense>
+        }
+      />
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
 export default function App() {
   return (
     <HashRouter>
-      <Routes>
-        <Route path="/" element={<DashboardPage />} />
-        <Route path="/quiz" element={<QuizRouteWrapper />} />
-        <Route
-          path="/result/:sessionId"
-          element={
-            <Suspense fallback={<RouteFallback label="Memuat hasil evaluasi" />}>
-              <ResultPage />
-            </Suspense>
-          }
-        />
-        <Route
-          path="/error-bank"
-          element={
-            <Suspense fallback={<RouteFallback label="Memuat Error Bank" />}>
-              <ErrorBankPage />
-            </Suspense>
-          }
-        />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <AppRoutes />
     </HashRouter>
   );
 }

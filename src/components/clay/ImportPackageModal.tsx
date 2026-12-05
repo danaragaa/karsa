@@ -13,7 +13,7 @@ interface ImportPackageModalProps {
   onClose: () => void;
 }
 
-export function ImportPackageModal({
+export default function ImportPackageModal({
   existingPackageIds,
   onImported,
   onClose,

@@ -6,6 +6,7 @@ import { QuestionView } from '../components/quiz/QuestionView';
 import { QuizActionFooter } from '../components/quiz/QuizActionFooter';
 import { QuizHeader } from '../components/quiz/QuizHeader';
 import { saveSessionAndSyncErrorBank } from '../db/error-bank';
+import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import { useQuizTimer } from '../hooks/useQuizTimer';
 import type { Question, SubtestCode, UserAnswer } from '../types/snbt';
 import { evaluateQuestionAnswer, isAnswerComplete } from '../utils/quiz-evaluator';
@@ -110,6 +111,12 @@ export default function QuizPage() {
     sectionKey: isSimulation && activeSection ? `${activeSection.code}-${sectionIndex}` : '',
     sectionDurationSeconds: activeSection?.durationSeconds ?? 0,
     onSectionExpire: advanceOrSubmitSimulation,
+  });
+
+  useHardwareBackHandler(isSimulation, () => {
+    if (confirmAction) setConfirmAction(null);
+    else if (drawerOpen) setDrawerOpen(false);
+    else setConfirmAction('exit_exam');
   });
 
   if (loadError || !bundle || !currentItem) {
