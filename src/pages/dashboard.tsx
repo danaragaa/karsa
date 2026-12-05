@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, RotateCcw, Timer } from 'lucide-react';
 import { BottomNav } from '../components/clay/BottomNav';
+import { ImportPackageModal } from '../components/clay/ImportPackageModal';
+import { PackageManagerBar } from '../components/clay/PackageManagerBar';
 import { SubtestBentoCard } from '../components/clay/SubtestBentoCard';
-import { db, initAndSeedDb } from '../db/database';
+import { db, deletePackageSafely, initAndSeedDb } from '../db/database';
 import type { QuestionPackage, SubtestCode } from '../types/snbt';
 
 export default function DashboardPage() {
@@ -15,6 +17,19 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [importOpen, setImportOpen] = useState(false);
+
+  const refreshData = useCallback(async () => {
+    await initAndSeedDb();
+    const [pkgs, sessions, errors] = await Promise.all([
+      db.packages.toArray(),
+      db.sessions.toArray(),
+      db.errorBank.toArray(),
+    ]);
+    setPackages(pkgs);
+    setSimSessionCount(sessions.filter((s) => s.mode === 'simulation').length);
+    setUnmasteredErrorCount(errors.filter((e) => !e.mastered).length);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -74,6 +89,24 @@ export default function DashboardPage() {
     navigate(`/quiz?${params.toString()}`);
   };
 
+  const handleImported = async (importedPkg: QuestionPackage) => {
+    setImportOpen(false);
+    await refreshData();
+    setSelectedPackageId(importedPkg.id);
+    setNotice(`Paket "${importedPkg.title}" berhasil diimpor`);
+  };
+
+  const handleDeletePackage = async (packageId: string) => {
+    const deleted = await deletePackageSafely(packageId);
+    if (!deleted) {
+      setNotice('Minimal 1 paket harus tetap tersimpan');
+      return;
+    }
+    await refreshData();
+    setSelectedPackageId(null);
+    setNotice('Paket berhasil dihapus');
+  };
+
   return (
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
@@ -119,28 +152,12 @@ export default function DashboardPage() {
             </button>
           </section>
 
-          {packages.length > 1 && (
-            <section className="col-span-2 clay-card p-4 flex flex-col gap-2" aria-label="Pilih paket aktif">
-              <span className="text-xs font-semibold text-[#7B84A6]">Paket Aktif</span>
-              <div className="flex items-center gap-2 overflow-x-auto py-1">
-                {packages.map((item) => {
-                  const isSelected = item.id === activePackage.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setSelectedPackageId(item.id)}
-                      className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 ${
-                        isSelected ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
-                      }`}
-                    >
-                      {item.title}
-                    </button>
-                  );
-                })}
-              </div>
-            </section>
-          )}
+          <PackageManagerBar
+            packages={packages}
+            activePackage={activePackage}
+            onSelect={setSelectedPackageId}
+            onDelete={(id) => void handleDeletePackage(id)}
+          />
 
           <button
             type="button"
@@ -160,7 +177,7 @@ export default function DashboardPage() {
 
           <button
             type="button"
-            onClick={() => setNotice('Error Bank segera hadir')}
+            onClick={() => navigate('/error-bank')}
             className="col-span-1 clay-card p-4 flex flex-col justify-between gap-3 text-left transition-transform active:scale-98"
           >
             <span className="clay-inset w-10 h-10 rounded-xl flex items-center justify-center text-[#1D2042]">
@@ -177,16 +194,24 @@ export default function DashboardPage() {
           <SubtestBentoCard
             pkg={activePackage}
             onSelectSubtest={(code) => handleOpenQuiz(code)}
-            onImportClick={() => setNotice('Impor JSON segera hadir')}
+            onImportClick={() => setImportOpen(true)}
           />
         </div>
       </main>
 
       <BottomNav
+        activeTab="home"
         activePackageId={activePackage.id}
         errorCount={unmasteredErrorCount}
-        onPlaceholderClick={setNotice}
       />
+
+      {importOpen && (
+        <ImportPackageModal
+          existingPackageIds={packages.map((p) => p.id)}
+          onImported={(pkg) => void handleImported(pkg)}
+          onClose={() => setImportOpen(false)}
+        />
+      )}
     </div>
   );
 }

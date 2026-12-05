@@ -1,7 +1,8 @@
 import { ChevronLeft, ChevronRight, Flag } from 'lucide-react';
+import type { QuizSessionRecord } from '../../types/snbt';
 
 interface QuizActionFooterProps {
-  mode: 'practice' | 'simulation';
+  mode: QuizSessionRecord['mode'];
   isFirst: boolean;
   isLastItem: boolean;
   isLastSection: boolean;
@@ -27,8 +28,9 @@ export function QuizActionFooter({
   onPrev,
   onNext,
 }: QuizActionFooterProps) {
+  const isSimulation = mode === 'simulation';
   const nextLabel = isLastItem
-    ? mode === 'simulation'
+    ? isSimulation
       ? isLastSection
         ? 'Kumpulkan'
         : 'Subtes Berikutnya'
@@ -36,12 +38,11 @@ export function QuizActionFooter({
     : 'Soal Berikutnya';
 
   const highlightNext =
-    (mode === 'practice' && isCurrentChecked) ||
-    (mode === 'simulation' && isLastItem);
+    (!isSimulation && isCurrentChecked) || (isSimulation && isLastItem);
 
   return (
     <>
-      {mode === 'practice' ? (
+      {!isSimulation ? (
         !isCurrentChecked && (
           <button
             type="button"
@@ -78,7 +79,7 @@ export function QuizActionFooter({
         </button>
         <button
           type="button"
-          disabled={mode === 'practice' && isLastItem && !isCurrentChecked}
+          disabled={!isSimulation && isLastItem && !isCurrentChecked}
           onClick={onNext}
           className={`py-3 px-4 flex items-center justify-center gap-2 text-sm font-semibold disabled:opacity-40 ${
             highlightNext ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'

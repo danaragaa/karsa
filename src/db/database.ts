@@ -40,3 +40,33 @@ export function initAndSeedDb(): Promise<void> {
   }
   return seedPromise;
 }
+
+export async function upsertPackageSafely(pkg: QuestionPackage): Promise<void> {
+  const validQuestionIds = new Set(
+    pkg.subtests.flatMap((section) => section.questions.map((q) => q.id)),
+  );
+
+  await db.transaction('rw', db.packages, db.errorBank, async () => {
+    await db.packages.put(pkg);
+    const existingErrors = await db.errorBank
+      .where('packageId')
+      .equals(pkg.id)
+      .toArray();
+    const orphanIds = existingErrors
+      .filter((item) => !validQuestionIds.has(item.questionId))
+      .map((item) => item.questionId);
+    if (orphanIds.length > 0) {
+      await db.errorBank.bulkDelete(orphanIds);
+    }
+  });
+}
+
+export async function deletePackageSafely(packageId: string): Promise<boolean> {
+  return db.transaction('rw', db.packages, db.errorBank, async () => {
+    const count = await db.packages.count();
+    if (count <= 1) return false;
+    await db.packages.delete(packageId);
+    await db.errorBank.where('packageId').equals(packageId).delete();
+    return true;
+  });
+}

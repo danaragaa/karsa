@@ -34,7 +34,7 @@ export function formatDuration(totalSeconds: number): string {
 
 export function buildSessionRecord(params: {
   pkg: QuestionPackage;
-  mode: 'practice' | 'simulation';
+  mode: QuizSessionRecord['mode'];
   subtest: SubtestCode | 'ALL';
   startedAt: string;
   completedAt?: string;

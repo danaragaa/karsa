@@ -1,5 +1,10 @@
 import { ArrowLeft, Clock, LayoutGrid } from 'lucide-react';
-import type { Question, SubtestCode, UserAnswer } from '../../types/snbt';
+import type {
+  Question,
+  QuizSessionRecord,
+  SubtestCode,
+  UserAnswer,
+} from '../../types/snbt';
 import {
   evaluateQuestionAnswer,
   isAnswerComplete,
@@ -7,7 +12,7 @@ import {
 import { formatTimer } from '../../utils/session-stats';
 
 interface QuizHeaderProps {
-  mode: 'practice' | 'simulation';
+  mode: QuizSessionRecord['mode'];
   subtestCode: SubtestCode;
   subtestName: string;
   currentIndex: number;

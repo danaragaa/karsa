@@ -2,20 +2,22 @@ import { useNavigate } from 'react-router-dom';
 import { LayoutGrid, Play, RotateCcw } from 'lucide-react';
 
 interface BottomNavProps {
+  activeTab: 'home' | 'error-bank';
   activePackageId?: string;
   errorCount: number;
-  onPlaceholderClick: (message: string) => void;
 }
 
 export function BottomNav({
+  activeTab,
   activePackageId,
   errorCount,
-  onPlaceholderClick,
 }: BottomNavProps) {
   const navigate = useNavigate();
   const quizHref = activePackageId
     ? `/quiz?packageId=${encodeURIComponent(activePackageId)}`
     : '/quiz';
+  const isHome = activeTab === 'home';
+  const isErrorBank = activeTab === 'error-bank';
 
   return (
     <nav
@@ -26,9 +28,15 @@ export function BottomNav({
         <div className="clay-card px-4 py-2 grid grid-cols-3 items-center pointer-events-auto">
           <button
             type="button"
-            aria-current="page"
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            className="py-2 flex flex-col items-center gap-1 text-[#5D6BFF]"
+            aria-current={isHome ? 'page' : undefined}
+            onClick={() =>
+              isHome
+                ? window.scrollTo({ top: 0, behavior: 'smooth' })
+                : navigate('/')
+            }
+            className={`py-2 flex flex-col items-center gap-1 ${
+              isHome ? 'text-[#5D6BFF]' : 'text-[#7B84A6]'
+            }`}
           >
             <LayoutGrid size={18} strokeWidth={1.75} />
             <span className="text-[11px] font-semibold">Beranda</span>
@@ -50,8 +58,15 @@ export function BottomNav({
 
           <button
             type="button"
-            onClick={() => onPlaceholderClick('Error Bank segera hadir')}
-            className="py-2 flex flex-col items-center gap-1 text-[#7B84A6] relative"
+            aria-current={isErrorBank ? 'page' : undefined}
+            onClick={() =>
+              isErrorBank
+                ? window.scrollTo({ top: 0, behavior: 'smooth' })
+                : navigate('/error-bank')
+            }
+            className={`py-2 flex flex-col items-center gap-1 relative ${
+              isErrorBank ? 'text-[#5D6BFF]' : 'text-[#7B84A6]'
+            }`}
           >
             <span className="relative inline-flex">
               <RotateCcw size={18} strokeWidth={1.75} />
@@ -61,7 +76,7 @@ export function BottomNav({
                 </span>
               )}
             </span>
-            <span className="text-[11px] font-medium">Error Bank</span>
+            <span className="text-[11px] font-semibold">Error Bank</span>
           </button>
         </div>
       </div>

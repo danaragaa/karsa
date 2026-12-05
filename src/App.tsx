@@ -4,6 +4,7 @@ import DashboardPage from './pages/dashboard';
 
 const QuizPage = lazy(() => import('./pages/quiz'));
 const ResultPage = lazy(() => import('./pages/result'));
+const ErrorBankPage = lazy(() => import('./pages/error-bank'));
 
 function RouteFallback({ label }: { label: string }) {
   return (
@@ -35,6 +36,14 @@ export default function App() {
           element={
             <Suspense fallback={<RouteFallback label="Memuat hasil evaluasi" />}>
               <ResultPage />
+            </Suspense>
+          }
+        />
+        <Route
+          path="/error-bank"
+          element={
+            <Suspense fallback={<RouteFallback label="Memuat Error Bank" />}>
+              <ErrorBankPage />
             </Suspense>
           }
         />

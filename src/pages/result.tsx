@@ -16,7 +16,7 @@ export default function ResultPage() {
   const isValidId = Boolean(sessionId && Number.isInteger(numericId) && numericId > 0);
 
   const [session, setSession] = useState<QuizSessionRecord | null>(null);
-  const [pkg, setPkg] = useState<QuestionPackage | null>(null);
+  const [packages, setPackages] = useState<QuestionPackage[]>([]);
   const [loading, setLoading] = useState(isValidId);
   const [errorText, setErrorText] = useState<string | null>(
     isValidId ? null : 'ID sesi tidak valid',
@@ -36,10 +36,15 @@ export default function ResultPage() {
           setLoading(false);
           return;
         }
-        const foundPkg = await db.packages.get(foundSession.packageId);
+        const foundPackages =
+          foundSession.mode === 'error_bank'
+            ? await db.packages.toArray()
+            : await db.packages
+                .get(foundSession.packageId)
+                .then((p) => (p ? [p] : []));
         if (!active) return;
         setSession(foundSession);
-        setPkg(foundPkg ?? null);
+        setPackages(foundPackages);
         setLoading(false);
       })
       .catch((err) => {
@@ -55,17 +60,19 @@ export default function ResultPage() {
 
   const questionMap = useMemo(() => {
     const map = new Map<string, Question>();
-    pkg?.subtests.forEach((section) =>
-      section.questions.forEach((q) => map.set(q.id, q)),
+    packages.forEach((p) =>
+      p.subtests.forEach((section) =>
+        section.questions.forEach((q) => map.set(q.id, q)),
+      ),
     );
     return map;
-  }, [pkg]);
+  }, [packages]);
 
   const passageMap = useMemo(() => {
     const map = new Map<string, Passage>();
-    pkg?.passages.forEach((p) => map.set(p.id, p));
+    packages.forEach((p) => p.passages.forEach((ps) => map.set(ps.id, ps)));
     return map;
-  }, [pkg]);
+  }, [packages]);
 
   if (loading || errorText || !session) {
     return (
@@ -133,7 +140,7 @@ export default function ResultPage() {
           </button>
         </div>
 
-        {!pkg ? (
+        {packages.length === 0 ? (
           <div className="clay-card p-4 text-center">
             <p className="text-sm text-[#7B84A6]">
               Paket soal asli sudah tidak tersedia untuk menampilkan pembahasan

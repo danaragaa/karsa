@@ -30,7 +30,9 @@ export function ResultOverview({ session }: ResultOverviewProps) {
           <span className="text-xs font-medium text-white/85">
             {session.mode === 'simulation'
               ? 'Hasil Simulasi UTBK'
-              : 'Hasil Latihan'}
+              : session.mode === 'error_bank'
+                ? 'Hasil Drill Error Bank'
+                : 'Hasil Latihan'}
           </span>
           <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold text-white tabular-nums">
             {accuracyPct}%
