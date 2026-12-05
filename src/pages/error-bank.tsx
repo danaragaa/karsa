@@ -139,12 +139,12 @@ export default function ErrorBankPage() {
         </section>
 
         {subtestsWithErrors.length > 1 && (
-          <div className="flex items-center gap-2 overflow-x-auto py-1" role="tablist" aria-label="Filter subtes Error Bank">
+          <div className="flex items-center gap-2 overflow-x-auto py-4 px-3 -my-4 -mx-3" role="tablist" aria-label="Filter subtes Error Bank">
             <button
               type="button"
               onClick={() => setSelectedSubtest('ALL')}
               className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 tabular-nums ${
-                effectiveFilter === 'ALL' ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
+                effectiveFilter === 'ALL' ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
               }`}
             >
               Semua ({activeEntries.length})
@@ -155,7 +155,7 @@ export default function ErrorBankPage() {
                 type="button"
                 onClick={() => setSelectedSubtest(code)}
                 className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 ${
-                  effectiveFilter === code ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
+                  effectiveFilter === code ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
                 }`}
               >
                 {code}

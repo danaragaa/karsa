@@ -79,19 +79,19 @@ export function QuestionNavDrawer({
           </span>
         </div>
 
-        <div className="grid grid-cols-5 gap-2 max-h-56 overflow-y-auto py-1">
+        <div className="grid grid-cols-5 gap-2 max-h-56 overflow-y-auto p-3 -m-3">
           {questions.map((question, idx) => {
             const isActive = idx === currentIndex;
             const isDoubt = Boolean(doubtful[question.id]);
             const isDone = isAnswerComplete(question, answers[question.id] ?? null);
 
             const tileClass = isActive
-              ? 'clay-accent text-white'
+              ? 'clay-pill-accent text-white'
               : isDoubt
                 ? 'clay-feedback-doubt'
                 : isDone
                   ? 'clay-option-selected text-[#1D2042]'
-                  : 'clay-btn text-[#1D2042]';
+                  : 'clay-pill text-[#1D2042]';
 
             return (
               <button

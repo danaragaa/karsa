@@ -156,12 +156,14 @@ export default function DashboardPage() {
             </button>
           </section>
 
-          <PackageManagerBar
-            packages={packages}
-            activePackage={activePackage}
-            onSelect={setSelectedPackageId}
-            onDelete={(id) => void handleDeletePackage(id)}
-          />
+          {packages.length > 1 && (
+            <PackageManagerBar
+              packages={packages}
+              activePackage={activePackage}
+              onSelect={setSelectedPackageId}
+              onDelete={(id) => void handleDeletePackage(id)}
+            />
+          )}
 
           <button
             type="button"

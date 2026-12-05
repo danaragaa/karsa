@@ -48,7 +48,7 @@ export function PackageManagerBar({
         </button>
       </div>
 
-      <div className="flex items-center gap-2 overflow-x-auto py-1">
+      <div className="flex items-center gap-2 overflow-x-auto py-4 px-3 -my-4 -mx-3">
         {packages.map((item) => {
           const isSelected = item.id === activePackage.id;
           return (
@@ -60,7 +60,7 @@ export function PackageManagerBar({
                 onSelect(item.id);
               }}
               className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 ${
-                isSelected ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
+                isSelected ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
               }`}
             >
               {item.title}

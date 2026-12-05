@@ -75,6 +75,38 @@ button.clay-accent:active:not(:disabled) {
   background: rgba(255, 255, 255, 0.28);
 }
 
+.clay-pill {
+  background: linear-gradient(145deg, #f7f9ff, #e5eaf8);
+  border-radius: 12px;
+  box-shadow:
+    3px 3px 8px rgba(140, 152, 190, 0.25),
+    -2px -2px 6px rgba(255, 255, 255, 0.85),
+    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.95),
+    inset -2px -2px 4px rgba(163, 174, 212, 0.22);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.clay-pill:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow:
+    inset 3px 3px 6px rgba(140, 152, 190, 0.32),
+    inset -2px -2px 6px rgba(255, 255, 255, 0.85);
+}
+
+.clay-pill-accent {
+  background: linear-gradient(135deg, #6d7bff, #4b57e8);
+  border-radius: 12px;
+  box-shadow:
+    0 4px 10px rgba(85, 99, 240, 0.32),
+    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.38),
+    inset -2px -2px 5px rgba(42, 48, 150, 0.4);
+  transition: transform 140ms ease, opacity 140ms ease;
+}
+
+button.clay-pill-accent:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
 .reading-surface {
   background-color: #f8faff;
   border: 1px solid rgba(123, 132, 166, 0.22);

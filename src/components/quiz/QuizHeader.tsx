@@ -105,15 +105,15 @@ export function QuizHeader({
 
       <nav
         aria-label="Navigasi nomor soal"
-        className="flex items-center gap-2 overflow-x-auto py-1"
+        className="flex items-center gap-2 overflow-x-auto py-4 px-3 -my-4 -mx-3"
       >
         {items.map((item, idx) => {
           const isActive = idx === currentIndex;
           const qId = item.question.id;
-          let pillClass = 'clay-btn text-[#1D2042]';
+          let pillClass = 'clay-pill text-[#1D2042]';
 
           if (isActive) {
-            pillClass = 'clay-accent text-white';
+            pillClass = 'clay-pill-accent text-white';
           } else if (isSimulation) {
             if (doubtful?.[qId]) {
               pillClass = 'clay-feedback-doubt';
