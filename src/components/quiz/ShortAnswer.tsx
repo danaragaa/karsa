@@ -38,7 +38,11 @@ export function ShortAnswer({
         autoComplete="off"
         disabled={isChecked}
         value={value}
-        placeholder={question.placeholder ?? 'Ketik jawaban singkat'}
+        placeholder={
+          isChecked && value.trim() === ''
+            ? 'Tidak dijawab'
+            : (question.placeholder ?? 'Ketik jawaban singkat')
+        }
         onChange={(e) =>
           onChange({ type: 'short_answer', value: e.target.value })
         }

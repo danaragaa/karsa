@@ -1,5 +1,6 @@
 import { CheckCircle2, XCircle } from 'lucide-react';
 import type { Passage, Question, UserAnswer } from '../../types/snbt';
+import { isAnswerComplete } from '../../utils/quiz-evaluator';
 import { MathText } from '../math/MathText';
 import { ComplexTable } from './ComplexTable';
 import { PassageViewer } from './PassageViewer';
@@ -13,8 +14,11 @@ interface QuestionViewProps {
   isChecked: boolean;
   isCorrect: boolean;
   timeSpentSeconds: number;
-  onAnswerChange: (answer: UserAnswer) => void;
+  defaultPassageExpanded?: boolean;
+  onAnswerChange?: (answer: UserAnswer) => void;
 }
+
+const NOOP = () => {};
 
 export function QuestionView({
   question,
@@ -23,11 +27,24 @@ export function QuestionView({
   isChecked,
   isCorrect,
   timeSpentSeconds,
-  onAnswerChange,
+  defaultPassageExpanded = true,
+  onAnswerChange = NOOP,
 }: QuestionViewProps) {
+  const statusLabel = isCorrect
+    ? 'Jawaban benar'
+    : isAnswerComplete(question, answer)
+      ? 'Jawaban belum tepat'
+      : 'Tidak dijawab';
+
   return (
     <>
-      {passage && <PassageViewer key={passage.id} passage={passage} />}
+      {passage && (
+        <PassageViewer
+          key={passage.id}
+          passage={passage}
+          defaultExpanded={defaultPassageExpanded}
+        />
+      )}
 
       <section className="reading-surface p-4" aria-label="Pertanyaan">
         {question.topic && (
@@ -88,7 +105,7 @@ export function QuestionView({
               ) : (
                 <XCircle size={18} strokeWidth={1.75} />
               )}
-              {isCorrect ? 'Jawaban benar' : 'Jawaban belum tepat'}
+              {statusLabel}
             </span>
             <span className="text-xs font-medium tabular-nums">
               {timeSpentSeconds} dtk

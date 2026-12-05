@@ -5,10 +5,14 @@ import { MathText } from '../math/MathText';
 
 interface PassageViewerProps {
   passage: Passage;
+  defaultExpanded?: boolean;
 }
 
-export function PassageViewer({ passage }: PassageViewerProps) {
-  const [expanded, setExpanded] = useState(true);
+export function PassageViewer({
+  passage,
+  defaultExpanded = true,
+}: PassageViewerProps) {
+  const [expanded, setExpanded] = useState(defaultExpanded);
 
   return (
     <section className="reading-surface p-4" aria-label="Teks bacaan">

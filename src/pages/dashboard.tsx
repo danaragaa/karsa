@@ -67,9 +67,10 @@ export default function DashboardPage() {
     Math.round(activePackage.subtests.reduce((sum, s) => sum + s.durationSeconds, 0) / 60),
   );
 
-  const handleOpenQuiz = (subtest?: SubtestCode) => {
+  const handleOpenQuiz = (subtest?: SubtestCode, mode?: 'simulation') => {
     const params = new URLSearchParams({ packageId: activePackage.id });
     if (subtest) params.set('subtest', subtest);
+    if (mode) params.set('mode', mode);
     navigate(`/quiz?${params.toString()}`);
   };
 
@@ -143,7 +144,7 @@ export default function DashboardPage() {
 
           <button
             type="button"
-            onClick={() => setNotice('Simulasi UTBK segera hadir')}
+            onClick={() => handleOpenQuiz(undefined, 'simulation')}
             className="col-span-1 clay-card p-4 flex flex-col justify-between gap-3 text-left transition-transform active:scale-98"
           >
             <span className="clay-inset w-10 h-10 rounded-xl flex items-center justify-center text-[#1D2042]">

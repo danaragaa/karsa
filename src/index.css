@@ -102,6 +102,12 @@ button.clay-accent:active:not(:disabled) {
   color: #7f1d1d;
 }
 
+.clay-feedback-doubt {
+  background-color: #fef3c7;
+  border: 1.5px solid #d97706;
+  color: #92400e;
+}
+
 .safe-top {
   padding-top: max(1rem, env(safe-area-inset-top));
 }

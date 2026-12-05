@@ -1,11 +1,15 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ConfirmSubmitModal, type ConfirmAction } from '../components/quiz/ConfirmSubmitModal';
+import { QuestionNavDrawer } from '../components/quiz/QuestionNavDrawer';
 import { QuestionView } from '../components/quiz/QuestionView';
+import { QuizActionFooter } from '../components/quiz/QuizActionFooter';
 import { QuizHeader } from '../components/quiz/QuizHeader';
 import { db, initAndSeedDb } from '../db/database';
+import { useQuizTimer } from '../hooks/useQuizTimer';
 import type { Passage, Question, QuestionPackage, SubtestCode, UserAnswer } from '../types/snbt';
 import { evaluateQuestionAnswer, isAnswerComplete } from '../utils/quiz-evaluator';
+import { buildSessionRecord } from '../utils/session-stats';
 
 interface QuizItem {
   question: Question;
@@ -19,17 +23,27 @@ export default function QuizPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const requestedPackageId = searchParams.get('packageId');
+  const mode: 'practice' | 'simulation' =
+    searchParams.get('mode') === 'simulation' ? 'simulation' : 'practice';
   const rawSubtest = searchParams.get('subtest');
   const validSubtest = VALID_SUBTESTS.find((code) => code === rawSubtest) ?? null;
 
   const [pkg, setPkg] = useState<QuestionPackage | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [sectionIndex, setSectionIndex] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, UserAnswer>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
-  const [timeSpent, setTimeSpent] = useState<Record<string, number>>({});
+  const [doubtful, setDoubtful] = useState<Record<string, boolean>>({});
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
+
+  const startedAtRef = useRef<string | null>(null);
+  const answersRef = useRef<Record<string, UserAnswer>>({});
+  const isSubmittingRef = useRef(false);
 
   useEffect(() => {
+    if (!startedAtRef.current) startedAtRef.current = new Date().toISOString();
     let active = true;
     initAndSeedDb()
       .then(() => db.packages.toArray())
@@ -39,9 +53,7 @@ export default function QuizPage() {
           setLoadError('Paket soal tidak ditemukan');
           return;
         }
-        const matched = requestedPackageId
-          ? packages.find((p) => p.id === requestedPackageId)
-          : undefined;
+        const matched = requestedPackageId ? packages.find((p) => p.id === requestedPackageId) : undefined;
         setPkg(matched ?? packages[0]);
       })
       .catch((err) => {
@@ -52,11 +64,15 @@ export default function QuizPage() {
     };
   }, [requestedPackageId]);
 
-  const items = useMemo<QuizItem[]>(() => {
+  const activeSections = useMemo(() => {
     if (!pkg) return [];
-    const sections = validSubtest
-      ? pkg.subtests.filter((section) => section.code === validSubtest)
-      : pkg.subtests;
+    const filtered = validSubtest ? pkg.subtests.filter((s) => s.code === validSubtest) : pkg.subtests;
+    return filtered.filter((s) => s.questions.length > 0);
+  }, [pkg, validSubtest]);
+
+  const activeSection = activeSections[sectionIndex] ?? null;
+  const items = useMemo<QuizItem[]>(() => {
+    const sections = mode === 'simulation' ? (activeSection ? [activeSection] : []) : activeSections;
     return sections.flatMap((section) =>
       section.questions.map((question) => ({
         question,
@@ -64,7 +80,7 @@ export default function QuizPage() {
         subtestName: section.name,
       })),
     );
-  }, [pkg, validSubtest]);
+  }, [mode, activeSection, activeSections]);
 
   const passageMap = useMemo(() => {
     const map = new Map<string, Passage>();
@@ -75,23 +91,50 @@ export default function QuizPage() {
   const currentItem = items[currentIndex] ?? null;
   const currentQuestionId = currentItem?.question.id ?? null;
   const isCurrentChecked = currentQuestionId ? Boolean(checked[currentQuestionId]) : false;
+  const isLastSection = sectionIndex >= activeSections.length - 1;
 
-  useEffect(() => {
-    if (!currentQuestionId || isCurrentChecked) return;
-    const timerId = window.setInterval(() => {
-      setTimeSpent((prev) => ({ ...prev, [currentQuestionId]: (prev[currentQuestionId] ?? 0) + 1 }));
-    }, 1000);
-    return () => window.clearInterval(timerId);
-  }, [currentQuestionId, isCurrentChecked]);
+  const finalizeSession = async () => {
+    if (!pkg || isSubmittingRef.current) return;
+    isSubmittingRef.current = true;
+    const finalTimeSpent = flushQuestionTime();
+    const record = buildSessionRecord({
+      pkg,
+      mode,
+      subtest: validSubtest ?? 'ALL',
+      startedAt: startedAtRef.current ?? new Date().toISOString(),
+      questions: activeSections.flatMap((s) => s.questions),
+      answers: answersRef.current,
+      timeSpent: finalTimeSpent,
+    });
+    const sessionId = await db.sessions.add(record);
+    navigate(`/result/${sessionId}`, { replace: true });
+  };
+
+  const advanceOrSubmitSimulation = () => {
+    setDrawerOpen(false);
+    setConfirmAction(null);
+    flushQuestionTime();
+    if (!isLastSection) {
+      setSectionIndex((prev) => prev + 1);
+      setCurrentIndex(0);
+    } else {
+      void finalizeSession();
+    }
+  };
+
+  const { timeSpent, remainingSeconds, flushQuestionTime } = useQuizTimer({
+    activeQuestionId: currentQuestionId,
+    isQuestionPaused: mode === 'practice' ? isCurrentChecked : false,
+    isSimulation: mode === 'simulation',
+    sectionKey: mode === 'simulation' && activeSection ? `${activeSection.code}-${sectionIndex}` : '',
+    sectionDurationSeconds: activeSection?.durationSeconds ?? 0,
+    onSectionExpire: advanceOrSubmitSimulation,
+  });
 
   if (loadError || !pkg || !currentItem) {
     const isReadyEmpty = Boolean(pkg && !loadError);
     const statusText =
-      loadError ??
-      (isReadyEmpty
-        ? `Belum ada soal untuk subtes ${validSubtest ?? 'pilihan ini'}`
-        : 'Memuat paket latihan');
-
+      loadError ?? (isReadyEmpty ? `Belum ada soal untuk subtes ${validSubtest ?? 'pilihan ini'}` : 'Memuat paket latihan');
     return (
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex items-center justify-center">
         <div className="clay-card p-6 w-full flex flex-col items-center gap-4 text-center">
@@ -102,11 +145,7 @@ export default function QuizPage() {
             <button
               type="button"
               onClick={() => navigate('/')}
-              className={
-                isReadyEmpty
-                  ? 'clay-accent px-5 py-3 text-sm font-semibold text-white'
-                  : 'clay-btn px-5 py-3 text-sm font-semibold text-[#1D2042]'
-              }
+              className={isReadyEmpty ? 'clay-accent px-5 py-3 text-sm font-semibold text-white' : 'clay-btn px-5 py-3 text-sm font-semibold text-[#1D2042]'}
             >
               Kembali ke Dashboard
             </button>
@@ -121,66 +160,88 @@ export default function QuizPage() {
   const currentAnswer = answers[question.id] ?? null;
   const canCheck = isAnswerComplete(question, currentAnswer);
   const isCorrect = isCurrentChecked && evaluateQuestionAnswer(question, currentAnswer);
-  const isLast = currentIndex === items.length - 1;
+  const isLastItem = currentIndex === items.length - 1;
+  const sectionStepLabel = `Subtes ${sectionIndex + 1}/${activeSections.length}`;
+  const unansweredInSection = items.filter((item) => !isAnswerComplete(item.question, answers[item.question.id] ?? null)).length;
+  const doubtfulInSection = items.filter((item) => Boolean(doubtful[item.question.id])).length;
+  const requestAdvance = () => setConfirmAction(isLastSection ? 'finish_exam' : 'next_section');
+  const handleAnswerChange = (nextAnswer: UserAnswer) => {
+    answersRef.current = { ...answersRef.current, [question.id]: nextAnswer };
+    setAnswers((prev) => ({ ...prev, [question.id]: nextAnswer }));
+  };
 
   return (
     <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex flex-col gap-4">
       <QuizHeader
+        mode={mode}
         subtestCode={subtestCode}
         subtestName={subtestName}
         currentIndex={currentIndex}
         items={items}
         answers={answers}
         checked={checked}
+        doubtful={doubtful}
+        sectionStepLabel={sectionStepLabel}
+        remainingSeconds={remainingSeconds}
         onSelectIndex={setCurrentIndex}
-        onBack={() => navigate('/')}
+        onOpenDrawer={() => setDrawerOpen(true)}
+        onBack={() => (mode === 'simulation' ? setConfirmAction('exit_exam') : navigate('/'))}
       />
 
       <QuestionView
         question={question}
         passage={passage}
         answer={currentAnswer}
-        isChecked={isCurrentChecked}
+        isChecked={mode === 'practice' && isCurrentChecked}
         isCorrect={isCorrect}
         timeSpentSeconds={timeSpent[question.id] ?? 0}
-        onAnswerChange={(nextAnswer) => setAnswers((prev) => ({ ...prev, [question.id]: nextAnswer }))}
+        onAnswerChange={handleAnswerChange}
       />
 
-      {!isCurrentChecked && (
-        <button
-          type="button"
-          disabled={!canCheck}
-          onClick={() => canCheck && setChecked((prev) => ({ ...prev, [question.id]: true }))}
-          className="clay-accent w-full py-3 px-5 text-[15px] font-semibold text-white disabled:opacity-45 disabled:pointer-events-none"
-        >
-          Cek Jawaban
-        </button>
+      <QuizActionFooter
+        mode={mode}
+        isFirst={currentIndex === 0}
+        isLastItem={isLastItem}
+        isLastSection={isLastSection}
+        canCheck={canCheck}
+        isCurrentChecked={isCurrentChecked}
+        isDoubtful={Boolean(doubtful[question.id])}
+        onCheck={() => canCheck && setChecked((prev) => ({ ...prev, [question.id]: true }))}
+        onToggleDoubt={() => setDoubtful((prev) => ({ ...prev, [question.id]: !prev[question.id] }))}
+        onPrev={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
+        onNext={() => {
+          if (!isLastItem) setCurrentIndex((prev) => Math.min(items.length - 1, prev + 1));
+          else if (mode === 'simulation') requestAdvance();
+          else void finalizeSession();
+        }}
+      />
+
+      {mode === 'simulation' && drawerOpen && activeSection && (
+        <QuestionNavDrawer
+          subtestCode={activeSection.code}
+          subtestName={activeSection.name}
+          sectionStepLabel={sectionStepLabel}
+          questions={activeSection.questions}
+          currentIndex={currentIndex}
+          answers={answers}
+          doubtful={doubtful}
+          isLastSection={isLastSection}
+          onSelectIndex={setCurrentIndex}
+          onRequestAdvance={requestAdvance}
+          onClose={() => setDrawerOpen(false)}
+        />
       )}
 
-      <footer className="mt-auto pt-2 grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          disabled={currentIndex === 0}
-          onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
-          className="clay-btn py-3 px-4 flex items-center justify-center gap-2 text-sm font-semibold text-[#1D2042] disabled:opacity-40"
-        >
-          <ChevronLeft size={18} strokeWidth={1.75} />
-          Sebelumnya
-        </button>
-        <button
-          type="button"
-          disabled={isLast && !isCurrentChecked}
-          onClick={() =>
-            isLast ? navigate('/') : setCurrentIndex((prev) => Math.min(items.length - 1, prev + 1))
-          }
-          className={`py-3 px-4 flex items-center justify-center gap-2 text-sm font-semibold disabled:opacity-40 ${
-            isCurrentChecked ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
-          }`}
-        >
-          {isLast && isCurrentChecked ? 'Selesai' : 'Soal Berikutnya'}
-          <ChevronRight size={18} strokeWidth={1.75} />
-        </button>
-      </footer>
+      {confirmAction && (
+        <ConfirmSubmitModal
+          action={confirmAction}
+          subtestCode={subtestCode}
+          unansweredCount={unansweredInSection}
+          doubtfulCount={doubtfulInSection}
+          onCancel={() => setConfirmAction(null)}
+          onConfirm={() => (confirmAction === 'exit_exam' ? navigate('/') : advanceOrSubmitSimulation())}
+        />
+      )}
     </main>
   );
 }

@@ -3,19 +3,22 @@ import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-d
 import DashboardPage from './pages/dashboard';
 
 const QuizPage = lazy(() => import('./pages/quiz'));
+const ResultPage = lazy(() => import('./pages/result'));
+
+function RouteFallback({ label }: { label: string }) {
+  return (
+    <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex items-center justify-center">
+      <div className="clay-card p-6 w-full text-center">
+        <p className="text-sm font-medium text-[#7B84A6]">{label}</p>
+      </div>
+    </main>
+  );
+}
 
 function QuizRouteWrapper() {
   const location = useLocation();
   return (
-    <Suspense
-      fallback={
-        <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex items-center justify-center">
-          <div className="clay-card p-6 w-full text-center">
-            <p className="text-sm font-medium text-[#7B84A6]">Memuat soal...</p>
-          </div>
-        </main>
-      }
-    >
+    <Suspense fallback={<RouteFallback label="Memuat soal" />}>
       <QuizPage key={location.search} />
     </Suspense>
   );
@@ -27,6 +30,14 @@ export default function App() {
       <Routes>
         <Route path="/" element={<DashboardPage />} />
         <Route path="/quiz" element={<QuizRouteWrapper />} />
+        <Route
+          path="/result/:sessionId"
+          element={
+            <Suspense fallback={<RouteFallback label="Memuat hasil evaluasi" />}>
+              <ResultPage />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </HashRouter>
