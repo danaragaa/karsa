@@ -84,7 +84,7 @@ export function TryoutSlotCard({
                 type="button"
                 disabled={isAnyBusy}
                 onClick={onGenerateBatchApi}
-                className="clay-btn flex-1 py-2 px-2.5 text-xs font-semibold text-[#5D6BFF] flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="clay-btn flex-1 py-2.5 px-2.5 text-xs font-semibold text-[#5D6BFF] flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 <Sparkles size={13} strokeWidth={2} />
                 + {nextBatch.count} API
@@ -93,7 +93,7 @@ export function TryoutSlotCard({
                 type="button"
                 disabled={isAnyBusy}
                 onClick={onOpenManualModal}
-                className="clay-btn flex-1 py-2 px-2.5 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="clay-btn flex-1 py-2.5 px-2.5 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 <ClipboardPaste size={13} strokeWidth={2} />
                 Mode Gratis
@@ -107,7 +107,7 @@ export function TryoutSlotCard({
               disabled={isAnyBusy}
               onClick={onClearSlot}
               aria-label={`Kosongkan slot ${slot.subtest}`}
-              className="clay-btn p-2 text-[#7B84A6] hover:text-[#DC2626] disabled:opacity-40 shrink-0"
+              className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#7B84A6] active:text-[#DC2626] disabled:opacity-40 shrink-0"
             >
               <Trash2 size={14} />
             </button>

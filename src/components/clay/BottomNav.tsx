@@ -6,15 +6,20 @@ interface BottomNavProps {
   errorCount: number;
 }
 
+const NAV_ITEMS: readonly {
+  id: BottomNavProps['activeTab'];
+  label: string;
+  path: string;
+  icon: typeof LayoutGrid;
+}[] = [
+  { id: 'home', label: 'Beranda', path: '/', icon: LayoutGrid },
+  { id: 'materi', label: 'Materi', path: '/materi', icon: BookOpen },
+  { id: 'generate', label: 'Buat Soal', path: '/generate', icon: Sparkles },
+  { id: 'error-bank', label: 'Error Bank', path: '/error-bank', icon: RotateCcw },
+];
+
 export function BottomNav({ activeTab, errorCount }: BottomNavProps) {
   const navigate = useNavigate();
-
-  const isHome = activeTab === 'home';
-  const isMateri = activeTab === 'materi';
-  const isGenerate = activeTab === 'generate';
-  const isErrorBank = activeTab === 'error-bank';
-  const labelClass =
-    'text-[10.5px] sm:text-[11px] font-semibold whitespace-nowrap leading-tight tracking-tight';
 
   const handleNavClick = (isCurrent: boolean, path: string) => {
     if (isCurrent) {
@@ -27,73 +32,48 @@ export function BottomNav({ activeTab, errorCount }: BottomNavProps) {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-30 pointer-events-none"
+      className="fixed inset-x-0 bottom-0 z-30 nav-clay-surface rounded-t-[24px]"
     >
-      <div className="max-w-md mx-auto px-3 sm:px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="clay-card px-2 py-2 grid grid-cols-4 gap-1 items-center pointer-events-auto">
-          <button
-            type="button"
-            aria-current={isHome ? 'page' : undefined}
-            onClick={() => handleNavClick(isHome, '/')}
-            className={`py-1.5 flex flex-col items-center justify-center gap-1 min-w-0 ${
-              isHome ? 'text-[#5D6BFF]' : 'text-[#7B84A6]'
-            }`}
-          >
-            <span className="h-7 flex items-center justify-center">
-              <LayoutGrid size={18} strokeWidth={1.75} />
-            </span>
-            <span className={labelClass}>Beranda</span>
-          </button>
-
-          <button
-            type="button"
-            aria-current={isMateri ? 'page' : undefined}
-            onClick={() => handleNavClick(isMateri, '/materi')}
-            className={`py-1.5 flex flex-col items-center justify-center gap-1 min-w-0 ${
-              isMateri ? 'text-[#5D6BFF]' : 'text-[#7B84A6]'
-            }`}
-          >
-            <span className="h-7 flex items-center justify-center">
-              <BookOpen size={18} strokeWidth={1.75} />
-            </span>
-            <span className={labelClass}>Materi</span>
-          </button>
-
-          <button
-            type="button"
-            aria-current={isGenerate ? 'page' : undefined}
-            onClick={() => handleNavClick(isGenerate, '/generate')}
-            className={`py-1.5 flex flex-col items-center justify-center gap-1 min-w-0 ${
-              isGenerate ? 'text-[#5D6BFF]' : 'text-[#1D2042]'
-            }`}
-          >
-            <span className="clay-pill-accent w-7 h-7 rounded-xl flex items-center justify-center text-white">
-              <Sparkles size={15} strokeWidth={1.75} />
-            </span>
-            <span className={labelClass}>Buat Soal</span>
-          </button>
-
-          <button
-            type="button"
-            aria-current={isErrorBank ? 'page' : undefined}
-            onClick={() => handleNavClick(isErrorBank, '/error-bank')}
-            className={`py-1.5 flex flex-col items-center justify-center gap-1 min-w-0 relative ${
-              isErrorBank ? 'text-[#5D6BFF]' : 'text-[#7B84A6]'
-            }`}
-          >
-            <span className="h-7 flex items-center justify-center">
-              <span className="relative inline-flex">
-                <RotateCcw size={18} strokeWidth={1.75} />
-                {errorCount > 0 && (
-                  <span className="absolute -top-2 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-[#DC2626] text-[10px] font-semibold text-white flex items-center justify-center tabular-nums">
-                    {errorCount}
-                  </span>
-                )}
+      <div className="max-w-md mx-auto grid grid-cols-4 px-2 pb-[env(safe-area-inset-bottom)]">
+        {NAV_ITEMS.map(({ id, label, path, icon: Icon }) => {
+          const isActive = activeTab === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => handleNavClick(isActive, path)}
+              className="min-h-[64px] py-2 flex flex-col items-center justify-center gap-1 min-w-0 active:scale-95 transition-transform"
+            >
+              <span
+                className={`w-14 h-8 rounded-2xl flex items-center justify-center transition-all ${
+                  isActive ? 'clay-pill-accent text-white' : 'text-[#7B84A6]'
+                }`}
+              >
+                <span className="relative inline-flex">
+                  <Icon
+                    size={19}
+                    strokeWidth={isActive ? 2.15 : 1.8}
+                  />
+                  {id === 'error-bank' && errorCount > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 min-w-4 h-4 px-1 rounded-full bg-[#DC2626] text-[10px] font-semibold text-white flex items-center justify-center tabular-nums">
+                      {errorCount}
+                    </span>
+                  )}
+                </span>
               </span>
-            </span>
-            <span className={labelClass}>Error Bank</span>
-          </button>
-        </div>
+              <span
+                className={`text-[11px] whitespace-nowrap leading-none ${
+                  isActive
+                    ? 'font-bold text-[#1D2042]'
+                    : 'font-medium text-[#7B84A6]'
+                }`}
+              >
+                {label}
+              </span>
+            </button>
+          );
+        })}
       </div>
     </nav>
   );

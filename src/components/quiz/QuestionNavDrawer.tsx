@@ -1,6 +1,6 @@
-import { X } from 'lucide-react';
 import type { Question, SubtestCode, UserAnswer } from '../../types/snbt';
 import { isAnswerComplete } from '../../utils/quiz-evaluator';
+import { BottomSheet } from '../clay/BottomSheet';
 
 interface QuestionNavDrawerProps {
   subtestCode: SubtestCode;
@@ -30,35 +30,12 @@ export function QuestionNavDrawer({
   onClose,
 }: QuestionNavDrawerProps) {
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Navigasi nomor soal"
-      onClick={onClose}
-      className="fixed inset-0 z-40 bg-[#1D2042]/40 flex items-end justify-center p-4"
+    <BottomSheet
+      ariaLabel="Navigasi nomor soal"
+      title={`${subtestCode} · ${subtestName}`}
+      subtitle={sectionStepLabel}
+      onClose={onClose}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="clay-card w-full max-w-md p-5 flex flex-col gap-4"
-      >
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <p className="text-xs font-medium text-[#7B84A6] tabular-nums">
-              {sectionStepLabel}
-            </p>
-            <h2 className="text-sm font-semibold text-[#1D2042] truncate">
-              {subtestCode} · {subtestName}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup navigasi soal"
-            className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
-          >
-            <X size={18} strokeWidth={1.75} />
-          </button>
-        </div>
 
         <div className="grid grid-cols-2 gap-2 text-xs text-[#7B84A6]">
           <span className="inline-flex items-center gap-2">
@@ -120,7 +97,6 @@ export function QuestionNavDrawer({
         >
           {isLastSection ? 'Kumpulkan Simulasi' : 'Lanjut Subtes Berikutnya'}
         </button>
-      </div>
-    </div>
+    </BottomSheet>
   );
 }

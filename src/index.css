@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
-@import "@fontsource/space-grotesk/latin-700.css";
+@import "@fontsource/outfit/latin-700.css";
 @import "./styles/themes.css";
 
 html,
@@ -14,13 +14,18 @@ body {
   -webkit-user-select: none;
   user-select: none;
   overflow-x: clip;
+  overscroll-behavior-y: none;
   max-width: 100%;
   touch-action: pan-y;
 }
 
+main {
+  animation: karsa-page-in 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+
 .font-brand {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
-  letter-spacing: -0.03em;
+  font-family: 'Outfit', system-ui, -apple-system, sans-serif;
+  letter-spacing: -0.025em;
 }
 
 input,
@@ -44,8 +49,17 @@ textarea,
 
 .clay-card {
   background: var(--clay-card-bg);
-  border-radius: 26px;
+  border-radius: 24px;
   box-shadow: var(--clay-card-shadow);
+}
+
+button.clay-card {
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+button.clay-card:active:not(:disabled) {
+  transform: scale(0.985);
+  box-shadow: var(--clay-btn-active-shadow);
 }
 
 .clay-btn {
@@ -70,14 +84,17 @@ textarea,
   background: linear-gradient(135deg, #6d7bff, #4b57e8);
   border-radius: 20px;
   box-shadow:
-    0 10px 22px rgba(85, 99, 240, 0.38),
-    inset 2px 2px 5px rgba(255, 255, 255, 0.4),
-    inset -3px -3px 8px rgba(42, 48, 150, 0.45);
-  transition: transform 140ms ease, opacity 140ms ease;
+    0 8px 18px rgba(85, 99, 240, 0.34),
+    inset 2px 2px 4px rgba(255, 255, 255, 0.38),
+    inset -2.5px -2.5px 7px rgba(42, 48, 150, 0.42);
+  transition: transform 140ms ease, box-shadow 140ms ease, opacity 140ms ease;
 }
 
 button.clay-accent:active:not(:disabled) {
   transform: scale(0.98);
+  box-shadow:
+    0 4px 10px rgba(85, 99, 240, 0.28),
+    inset 2px 2px 6px rgba(42, 48, 150, 0.36);
 }
 
 .clay-btn-hero {
@@ -85,7 +102,7 @@ button.clay-accent:active:not(:disabled) {
   border: 1px solid rgba(255, 255, 255, 0.28);
   border-radius: 18px;
   box-shadow:
-    0 8px 16px rgba(32, 38, 128, 0.22),
+    0 6px 14px rgba(32, 38, 128, 0.2),
     inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.35),
     inset -2px -2px 5px rgba(42, 48, 150, 0.2);
   transition: transform 140ms ease, background-color 140ms ease;
@@ -112,9 +129,9 @@ button.clay-accent:active:not(:disabled) {
   background: linear-gradient(135deg, #6d7bff, #4b57e8);
   border-radius: 12px;
   box-shadow:
-    0 4px 10px rgba(85, 99, 240, 0.32),
+    0 3px 9px rgba(85, 99, 240, 0.3),
     inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.38),
-    inset -2px -2px 5px rgba(42, 48, 150, 0.4);
+    inset -2px -2px 4px rgba(42, 48, 150, 0.38);
   transition: transform 140ms ease, opacity 140ms ease;
 }
 
@@ -129,9 +146,19 @@ button.clay-pill-accent:active:not(:disabled) {
   box-shadow: var(--shadow-reading);
 }
 
+.sheet-surface {
+  background: var(--clay-sheet-bg);
+  box-shadow: var(--clay-sheet-shadow);
+}
+
+.nav-clay-surface {
+  background: var(--clay-nav-bg);
+  box-shadow: var(--clay-nav-shadow);
+}
+
 .passage-pinned {
   border-color: var(--accent-primary);
-  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16);
 }
 
 .clay-option-selected {
@@ -166,5 +193,56 @@ button.clay-pill-accent:active:not(:disabled) {
 }
 
 .safe-bottom-nav {
-  padding-bottom: calc(6.5rem + env(safe-area-inset-bottom));
+  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+}
+
+@keyframes karsa-page-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes karsa-scrim-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes karsa-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+@keyframes karsa-dialog-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes karsa-snackbar-in {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.karsa-scrim {
+  animation: karsa-scrim-in 160ms ease-out;
+}
+
+.karsa-sheet {
+  animation: karsa-sheet-up 220ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.karsa-dialog {
+  animation: karsa-dialog-in 170ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.karsa-snackbar {
+  animation: karsa-snackbar-in 180ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main,
+  .karsa-scrim,
+  .karsa-sheet,
+  .karsa-dialog,
+  .karsa-snackbar {
+    animation: none;
+  }
 }

@@ -2,7 +2,7 @@
 
 **Offline-first UTBK-SNBT exam simulator, structured syllabus roadmap, and hybrid multimodal AI question generator for Android & Web.**
 
-![Version](https://img.shields.io/badge/version-1.4.0-4F46E5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.5.0-4F46E5?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -18,7 +18,7 @@
 ### Key Highlights
 
 * **Zero-to-HOTS Offline Syllabus Roadmap (38 Topics) & Global Search:** Complete 38-topic curriculum across all 7 SNBT subtests (*Fondasi → Inti → HOTS*) with instant cross-subtest search across titles, concepts, formulas, traps, and **Active Recall Worked Examples**, plus mastery tracking and auto-saved personal notes.
-* **Adaptive Reading Comfort & Exam UX Tools (`v1.4.0`):** Offline Space Grotesk brand mark, 3 eye-friendly reading themes (**Terang**, **Sepia**, **Gelap**) synced with the native Android status bar, **S / M / L** reading font scaling accessible mid-exam, **Option Elimination** (cross-out distractors), **Sticky Split-View Passage Pinning** (*Kunci Bacaan*), and **1-Click "Masih Bingung? Jelaskan Ulang"** AI tutor (BYOK Gemini + Free Prompt Copy fallback) across Practice, Results, and Error Bank.
+* **Native Android Craft × Soft Claymorphism (`v1.5.0`):** Calibrated tactile Soft Claymorphism across 3 reading themes (**Terang**, **Sepia**, **Gelap**) synced with the Android status bar, **S / M / L** font scaling accessible mid-exam, docked clay `BottomNav` with dimensional active pills, unified **44dp `AppTopBar`**, animated **`BottomSheet`** dialogs with drag handles, custom searchable **`TopicPickerSheet`**, floating **`Snackbar`** notifications, zero sticky-hover web artifacts, **Option Elimination**, **Sticky Split-View Passage Pinning** (*Kunci Bacaan*), and **1-Click "Masih Bingung? Jelaskan Ulang"** AI tutor across Practice, Results, and Error Bank.
 * **Hybrid AI Question Generator (SNPMB 2026/2027 Calibrated):**
   * **Path A (BYOK Gemini REST API):** Direct client-side multimodal `fetch` supporting **YouTube URLs**, **PDF/photo notes (`<= 12 MB`)**, and syllabus topics with configurable model IDs (default `gemini-4-hydrogen`), thinking-part filtering, and **1× automatic Zod schema repair**.
   * **Path B (Free Mode — 1-Click Copy/Paste):** Shares the same 2026/2027 `snbt-blueprint` calibration engine (Data Sufficiency edge cases, `P` vs `Q`, 3-pillar PBM, scientific LBI, Formulating→Employing→Interpreting PM, anti-longest-option guardrails, plus optional **Few-Shot Real Exam / FR Style Reference**) with a string-aware JSON extractor and automatic `429` fallback.

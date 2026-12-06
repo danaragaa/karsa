@@ -1,6 +1,7 @@
-import { ArrowLeft, Database, RotateCcw, Settings, Sparkles, Square } from 'lucide-react';
+import { Database, RotateCcw, Settings, Sparkles, Square } from 'lucide-react';
 import type { TryoutDifficulty, TryoutPresetId, TryoutWorkspaceRecord } from '../../types/tryout';
 import { TRYOUT_PRESETS } from '../../utils/tryout-presets';
+import { AppTopBar } from '../clay/AppTopBar';
 
 interface TryoutHeaderControlsProps {
   workspace: TryoutWorkspaceRecord;
@@ -54,28 +55,25 @@ export function TryoutHeaderControls({
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="clay-btn px-3 py-2 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5"
-        >
-          <ArrowLeft size={15} strokeWidth={2} />
-          Kembali
-        </button>
-        <button
-          type="button"
-          onClick={onOpenSettings}
-          className="clay-btn px-3 py-2 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5"
-        >
-          <Settings size={14} strokeWidth={2} />
-          {hasApiKey ? 'API Siap' : 'Atur API Key'}
-        </button>
-      </div>
+      <AppTopBar
+        title="Perakit Try Out"
+        subtitle="Susun simulasi 160 atau 80 soal"
+        onBack={onBack}
+        trailing={
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            className="clay-btn px-3 py-2 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5"
+          >
+            <Settings size={14} strokeWidth={2} className="text-[#5D6BFF]" />
+            {hasApiKey ? 'API Siap' : 'Atur API'}
+          </button>
+        }
+      />
 
-      <section className="clay-accent rounded-[26px] p-5 text-white flex flex-col gap-3" aria-label="Ringkasan perakitan">
+      <section className="clay-accent rounded-[24px] p-5 text-white flex flex-col gap-3" aria-label="Ringkasan perakitan">
         <div className="flex items-center justify-between gap-2">
-          <h1 className="text-lg font-semibold tracking-tight text-white">Perakit Try Out</h1>
+          <span className="text-sm font-semibold text-white/95">Progres Perakitan</span>
           <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold text-white tabular-nums shrink-0">
             {formatTotalMinutes(totalDurationSeconds)}
           </span>
@@ -227,7 +225,7 @@ export function TryoutHeaderControls({
           type="button"
           disabled={isBusy || filledQuestions === 0}
           onClick={onResetWorkspace}
-          className="text-xs font-medium text-[#7B84A6] hover:text-[#DC2626] inline-flex items-center justify-center gap-1.5 py-1 disabled:opacity-40"
+          className="text-xs font-medium text-[#7B84A6] active:text-[#DC2626] inline-flex items-center justify-center gap-1.5 py-2 disabled:opacity-40"
         >
           <RotateCcw size={13} />
           Kosongkan Semua Slot

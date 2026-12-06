@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { AppTopBar } from '../components/clay/AppTopBar';
 import { BottomNav } from '../components/clay/BottomNav';
 import { SyllabusSearchBar } from '../components/study/SyllabusSearchBar';
 import { SyllabusTopicCard } from '../components/study/SyllabusTopicCard';
@@ -23,6 +24,7 @@ const STATUS_BADGE: Record<TopicMasteryStatus, { label: string; className: strin
 };
 
 export default function MateriPage() {
+  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const initialSubtest = SUBTEST_FILTER_LIST.find((s) => s.code === searchParams.get('subtest'))?.code ?? 'ALL';
   const [progressMap, setProgressMap] = useState<Record<string, TopicProgressRecord>>({});
@@ -112,23 +114,28 @@ export default function MateriPage() {
   return (
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
+        <AppTopBar
+          title="Peta Materi"
+          subtitle="Belajar bertahap dari 0 hingga HOTS"
+          onBack={() => navigate('/')}
+        />
+
         <section
-          className="clay-accent rounded-[26px] p-5 text-white flex flex-col gap-4"
+          className="clay-accent rounded-[24px] p-5 text-white flex flex-col gap-3"
           aria-label="Ringkasan progres materi"
         >
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl font-semibold tracking-tight text-white">Peta Materi</h1>
+            <p className="text-2xl font-semibold tracking-tight tabular-nums">
+              {stats.mastered} / {stats.total} topik
+            </p>
             <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium text-white tabular-nums shrink-0">
               {stats.pct}% selesai
             </span>
           </div>
 
           <div className="flex flex-col gap-2">
-            <p className="text-2xl font-semibold tracking-tight tabular-nums">
-              {stats.mastered} / {stats.total} topik
-            </p>
             <div className="flex items-center justify-between text-xs text-white/85 tabular-nums">
-              <span>Belajar bertahap dari 0 hingga HOTS</span>
+              <span>Progres penguasaan</span>
               <span>{stats.lulus} lulus · {stats.paham} paham</span>
             </div>
             <div className="bg-white/25 h-2 w-full rounded-full overflow-hidden">

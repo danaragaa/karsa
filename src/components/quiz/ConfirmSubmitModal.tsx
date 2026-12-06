@@ -48,11 +48,11 @@ export function ConfirmSubmitModal({
       aria-modal="true"
       aria-label={title}
       onClick={onCancel}
-      className="fixed inset-0 z-50 bg-[#1D2042]/45 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 bg-black/50 karsa-scrim flex items-center justify-center p-5"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="clay-card w-full max-w-md p-5 flex flex-col gap-4"
+        className="clay-card karsa-dialog rounded-[28px] w-full max-w-md p-5 flex flex-col gap-4"
       >
         <div className="flex flex-col gap-2">
           <h2 className="text-base font-semibold text-[#1D2042]">{title}</h2>

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Layers, Settings } from 'lucide-react';
+import { AppTopBar } from '../components/clay/AppTopBar';
 import { BottomNav } from '../components/clay/BottomNav';
 import { AiSettingsModal } from '../components/generate/AiSettingsModal';
 import { AutoGeneratePanel } from '../components/generate/AutoGeneratePanel';
@@ -168,20 +169,25 @@ export default function GeneratePage() {
   return (
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
-        <section className="clay-accent rounded-[26px] p-5 text-white flex flex-col gap-3" aria-label="Header generator soal">
-          <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl font-semibold tracking-tight text-white">Generator Soal</h1>
+        <AppTopBar
+          title="Generator Soal"
+          subtitle="Gemini API & Mode Gratis"
+          onBack={() => navigate('/')}
+          trailing={
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
-              className="clay-btn-hero px-3 py-1.5 text-xs font-semibold text-white inline-flex items-center gap-1.5 shrink-0"
+              className="clay-btn px-3 py-2 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5 shrink-0"
             >
-              <Settings size={14} strokeWidth={2} />
-              {aiSettings.apiKey.trim() ? 'API Siap' : 'Atur API Key'}
+              <Settings size={14} strokeWidth={2} className="text-[#5D6BFF]" />
+              {aiSettings.apiKey.trim() ? 'API Siap' : 'Atur API'}
             </button>
-          </div>
-          <p className="text-xs leading-relaxed text-white/90">
-            Buat paket soal UTBK-SNBT otomatis via Gemini API atau Mode Gratis salin-tempel tanpa kuota.
+          }
+        />
+
+        <section className="clay-accent rounded-[24px] p-4 text-white flex flex-col gap-3" aria-label="Pintasan perakit Try Out">
+          <p className="text-xs leading-relaxed text-white/95">
+            Buat paket soal UTBK-SNBT terkalibrasi otomatis via Gemini API atau Mode Gratis salin-tempel tanpa kuota.
           </p>
           <button
             type="button"

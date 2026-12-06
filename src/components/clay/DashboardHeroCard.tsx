@@ -37,17 +37,17 @@ export function DashboardHeroCard({
               type="button"
               onClick={() => setAppearanceOpen(true)}
               aria-label="Pengaturan Tampilan Baca"
-              className="clay-btn-hero w-8 h-8 rounded-xl flex items-center justify-center text-white"
+              className="clay-btn-hero w-9 h-9 rounded-full flex items-center justify-center text-white"
             >
-              <Palette size={15} strokeWidth={2} />
+              <Palette size={16} strokeWidth={2} />
             </button>
             <button
               type="button"
               onClick={onOpenBackup}
               aria-label="Backup dan Pulihkan Data"
-              className="clay-btn-hero w-8 h-8 rounded-xl flex items-center justify-center text-white"
+              className="clay-btn-hero w-9 h-9 rounded-full flex items-center justify-center text-white"
             >
-              <HardDriveDownload size={15} strokeWidth={2} />
+              <HardDriveDownload size={16} strokeWidth={2} />
             </button>
           </div>
         </div>

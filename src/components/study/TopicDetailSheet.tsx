@@ -125,13 +125,17 @@ export function TopicDetailSheet({
       aria-modal="true"
       aria-label={`Detail materi ${topic.title}`}
       onClick={handleRequestClose}
-      className="fixed inset-0 z-50 bg-[#1D2042]/45 flex items-end justify-center"
+      className="fixed inset-0 z-50 bg-black/50 karsa-scrim flex items-end justify-center"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="clay-card rounded-b-none w-full max-w-md max-h-[88dvh] flex flex-col"
+        className="sheet-surface karsa-sheet rounded-t-[28px] w-full max-w-md max-h-[90dvh] flex flex-col"
       >
-        <header className="px-5 pt-5 pb-3 flex items-start justify-between gap-3 shrink-0">
+        <div
+          aria-hidden="true"
+          className="w-9 h-1 rounded-full bg-[#7B84A6]/35 mx-auto mt-3 mb-1 shrink-0"
+        />
+        <header className="px-5 pt-2 pb-3 flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0 flex flex-col gap-1.5">
             <div className="flex items-center gap-2">
               <span className="clay-inset px-2.5 py-0.5 text-xs font-semibold text-[#1D2042]">
@@ -150,7 +154,7 @@ export function TopicDetailSheet({
             type="button"
             onClick={handleRequestClose}
             aria-label="Tutup detail materi"
-            className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+            className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
           >
             <X size={18} strokeWidth={1.75} />
           </button>

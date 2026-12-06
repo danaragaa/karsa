@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { CheckCircle2, Eye, EyeOff, KeyRound, Trash2, Wifi, X } from 'lucide-react';
+import { CheckCircle2, Eye, EyeOff, KeyRound, Trash2, Wifi } from 'lucide-react';
 import {
   clearApiKey,
   GEMINI_MODEL_PRESETS,
@@ -8,6 +8,7 @@ import {
   type AiSettings,
 } from '../../db/ai-settings';
 import { testGeminiConnection } from '../../utils/gemini-client';
+import { BottomSheet } from '../clay/BottomSheet';
 
 interface AiSettingsModalProps {
   settings: AiSettings;
@@ -68,33 +69,16 @@ export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalP
   const activePreset = GEMINI_MODEL_PRESETS.find((p) => p.id === normalizedDraft);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Pengaturan AI Gemini"
-      onClick={onClose}
-      className="fixed inset-0 z-50 bg-[#1D2042]/45 flex items-center justify-center p-4"
+    <BottomSheet
+      ariaLabel="Pengaturan AI Gemini"
+      title="Pengaturan Gemini AI"
+      leading={
+        <span className="clay-inset w-9 h-9 rounded-xl flex items-center justify-center text-[#5D6BFF] shrink-0">
+          <KeyRound size={17} strokeWidth={1.75} />
+        </span>
+      }
+      onClose={onClose}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="clay-card w-full max-w-md p-5 flex flex-col gap-4 max-h-[88dvh] overflow-y-auto"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="clay-inset w-9 h-9 rounded-xl flex items-center justify-center text-[#5D6BFF]">
-              <KeyRound size={17} strokeWidth={1.75} />
-            </span>
-            <h2 className="text-base font-semibold text-[#1D2042]">Pengaturan Gemini AI</h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup pengaturan AI"
-            className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042]"
-          >
-            <X size={18} strokeWidth={1.75} />
-          </button>
-        </div>
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="gemini-api-key-input" className="text-xs font-semibold text-[#1D2042]">
@@ -215,7 +199,6 @@ export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalP
             {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
           </button>
         </div>
-      </div>
-    </div>
+    </BottomSheet>
   );
 }

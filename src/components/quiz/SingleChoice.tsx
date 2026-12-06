@@ -112,10 +112,10 @@ export function SingleChoice({
                     : `Coret opsi ${opt.key}`
                 }
                 aria-pressed={isEliminated}
-                className={`w-7 h-7 rounded-xl flex items-center justify-center shrink-0 transition-opacity ${
+                className={`w-9 h-9 -mr-1 -my-0.5 rounded-full flex items-center justify-center shrink-0 transition-opacity ${
                   isEliminated
                     ? 'clay-inset text-[#5D6BFF] opacity-100'
-                    : 'text-[#7B84A6]/75 hover:text-[#1D2042]'
+                    : 'text-[#7B84A6]/80 active:text-[#1D2042]'
                 }`}
               >
                 {isEliminated ? (

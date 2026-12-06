@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
+import { AppTopBar } from '../components/clay/AppTopBar';
 import { PacingAnalysisCard } from '../components/quiz/PacingAnalysisCard';
 import { QuestionView } from '../components/quiz/QuestionView';
 import { ResultOverview } from '../components/quiz/ResultOverview';
@@ -111,19 +111,12 @@ export default function ResultPage() {
 
   return (
     <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex flex-col gap-4">
-      <header className="clay-card p-4 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => navigate(backTarget)}
-          aria-label={fromHistory ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard'}
-          className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
-        >
-          <ArrowLeft size={18} strokeWidth={1.75} />
-        </button>
-        <h1 className="text-sm font-semibold text-[#1D2042]">
-          Evaluasi &amp; Pembahasan
-        </h1>
-      </header>
+      <AppTopBar
+        title="Evaluasi & Pembahasan"
+        subtitle={session.packageTitle}
+        backLabel={fromHistory ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard'}
+        onBack={() => navigate(backTarget)}
+      />
 
       <ResultOverview session={session} />
       <PacingAnalysisCard session={session} />

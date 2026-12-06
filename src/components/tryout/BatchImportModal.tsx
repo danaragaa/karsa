@@ -1,11 +1,12 @@
 import { useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, Copy, PlusCircle, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Copy, PlusCircle } from 'lucide-react';
 import type { Passage, Question } from '../../types/snbt';
 import type { TryoutDifficulty, TryoutSlot } from '../../types/tryout';
 import { copyTextWithFallback } from '../../utils/gemini-helpers';
 import { extractJsonFromAiOutput } from '../../utils/json-extractor';
 import { buildSnbtGeneratorPrompt, createSeedSuffix } from '../../utils/snbt-blueprint';
 import { computeNextSlotBatch, type SlotBatchSizeMode } from '../../utils/tryout-presets';
+import { BottomSheet } from '../clay/BottomSheet';
 import { CopyRepairPromptButton } from '../generate/CopyRepairPromptButton';
 
 interface BatchImportModalProps {
@@ -93,29 +94,12 @@ export function BatchImportModal({
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-[#1D2042]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label={`Impor batch ${slot.subtest}`}
+    <BottomSheet
+      ariaLabel={`Impor batch ${slot.subtest}`}
+      title={`Mode Gratis · ${slot.subtest} (+${batchCount} soal)`}
+      subtitle={slot.name}
+      onClose={onClose}
     >
-      <div className="clay-card w-full max-w-md max-h-[88dvh] overflow-y-auto p-5 flex flex-col gap-3.5">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="text-base font-semibold text-[#1D2042]">
-              Mode Gratis · {slot.subtest} (+{batchCount} soal)
-            </h2>
-            <p className="text-xs text-[#7B84A6] mt-0.5">{slot.name}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup modal"
-            className="clay-btn p-2 text-[#1D2042]"
-          >
-            <X size={16} />
-          </button>
-        </div>
 
         {remaining > 10 && (
           <div className="grid grid-cols-2 gap-2">
@@ -225,7 +209,6 @@ export function BatchImportModal({
           <PlusCircle size={15} strokeWidth={2} />
           Tambahkan ke Slot {slot.subtest}
         </button>
-      </div>
-    </div>
+    </BottomSheet>
   );
 }

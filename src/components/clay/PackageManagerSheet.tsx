@@ -49,13 +49,17 @@ export function PackageManagerSheet({
       aria-modal="true"
       aria-label="Pilih atau kelola paket soal"
       onClick={onClose}
-      className="fixed inset-0 z-50 bg-[#1D2042]/45 flex items-end justify-center"
+      className="fixed inset-0 z-50 bg-black/50 karsa-scrim flex items-end justify-center"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="clay-card rounded-b-none w-full max-w-md max-h-[85dvh] flex flex-col"
+        className="sheet-surface karsa-sheet rounded-t-[28px] w-full max-w-md max-h-[88dvh] flex flex-col"
       >
-        <header className="px-5 pt-5 pb-3 flex items-center justify-between gap-3 shrink-0">
+        <div
+          aria-hidden="true"
+          className="w-9 h-1 rounded-full bg-[#7B84A6]/35 mx-auto mt-3 mb-1 shrink-0"
+        />
+        <header className="px-5 pt-2 pb-3 flex items-center justify-between gap-3 shrink-0">
           <div>
             <h2 className="text-base font-semibold text-[#1D2042]">Daftar Paket Soal</h2>
             <p className="text-xs text-[#7B84A6] tabular-nums">
@@ -66,7 +70,7 @@ export function PackageManagerSheet({
             type="button"
             onClick={onClose}
             aria-label="Tutup daftar paket"
-            className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+            className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
           >
             <X size={18} strokeWidth={1.75} />
           </button>
@@ -91,7 +95,7 @@ export function PackageManagerSheet({
           </div>
         )}
 
-        <div className="px-5 pt-1 pb-[calc(1.75rem+env(safe-area-inset-bottom))] overflow-y-auto flex flex-col gap-3">
+        <div className="px-5 pt-1.5 pb-[calc(1.75rem+env(safe-area-inset-bottom))] overflow-y-auto flex flex-col gap-3">
           {filteredPackages.length === 0 ? (
             <p className="reading-surface p-4 text-center text-xs text-[#7B84A6]">
               Tidak ada paket yang cocok dengan pencarianmu.

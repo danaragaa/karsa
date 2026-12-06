@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent } from 'react';
-import { AlertCircle, CheckCircle2, Copy, Download, ShieldCheck, Upload, X } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Copy, Download, ShieldCheck, Upload } from 'lucide-react';
 import { exportKarsaBackup, restoreKarsaBackup, validateBackupJson, type BackupSummary, type KarsaBackupPayload } from '../../utils/backup-restore';
 import { copyTextWithFallback } from '../../utils/gemini-helpers';
+import { BottomSheet } from './BottomSheet';
 
 interface BackupRestoreModalProps {
   onRestored: (message: string) => Promise<void> | void;
@@ -115,24 +116,13 @@ export default function BackupRestoreModal({ onRestored, onClose }: BackupRestor
   };
 
   return (
-    <div
-      className="fixed inset-0 z-50 bg-[#1D2042]/45 backdrop-blur-xs flex items-end sm:items-center justify-center p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Backup dan Pulihkan Data"
+    <BottomSheet
+      ariaLabel="Backup dan Pulihkan Data"
+      title="Backup & Pulihkan Data"
+      subtitle="Simpan paket soal, riwayat sesi, Error Bank, & progres materi."
+      closeDisabled={busy}
+      onClose={onClose}
     >
-      <div className="clay-card w-full max-w-md max-h-[88dvh] overflow-y-auto p-5 flex flex-col gap-4">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <h2 className="text-base font-semibold text-[#1D2042]">Backup &amp; Pulihkan Data</h2>
-            <p className="text-xs text-[#7B84A6] mt-0.5">
-              Simpan paket soal, riwayat sesi, Error Bank, &amp; progres materi.
-            </p>
-          </div>
-          <button type="button" disabled={busy} onClick={onClose} aria-label="Tutup" className="clay-btn p-2 text-[#1D2042] disabled:opacity-40">
-            <X size={16} />
-          </button>
-        </div>
 
         <div className="reading-surface px-3.5 py-2.5 flex items-center gap-2 text-xs text-[#16A34A] font-medium">
           <ShieldCheck size={16} className="shrink-0" />
@@ -230,7 +220,6 @@ export default function BackupRestoreModal({ onRestored, onClose }: BackupRestor
             <span>{errorMsg}</span>
           </div>
         )}
-      </div>
-    </div>
+    </BottomSheet>
   );
 }

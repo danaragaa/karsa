@@ -1,0 +1,79 @@
+import type { ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { X } from 'lucide-react';
+
+interface BottomSheetProps {
+  ariaLabel: string;
+  title?: string;
+  subtitle?: string;
+  leading?: ReactNode;
+  closeDisabled?: boolean;
+  onClose: () => void;
+  children: ReactNode;
+}
+
+export function BottomSheet({
+  ariaLabel,
+  title,
+  subtitle,
+  leading,
+  closeDisabled = false,
+  onClose,
+  children,
+}: BottomSheetProps) {
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={ariaLabel}
+      onClick={() => {
+        if (!closeDisabled) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-black/50 karsa-scrim flex items-end justify-center"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="sheet-surface karsa-sheet w-full max-w-md rounded-t-[28px] max-h-[90dvh] flex flex-col"
+      >
+        <div
+          aria-hidden="true"
+          className="w-9 h-1 rounded-full bg-[#7B84A6]/35 mx-auto mt-3 mb-1 shrink-0"
+        />
+
+        {title && (
+          <header className="px-5 pt-2 pb-2.5 flex items-start justify-between gap-3 shrink-0">
+            <div className="flex items-start gap-2.5 min-w-0">
+              {leading}
+              <div className="min-w-0">
+                <h2 className="text-base font-semibold text-[#1D2042] leading-snug">
+                  {title}
+                </h2>
+                {subtitle && (
+                  <p className="text-xs text-[#7B84A6] mt-0.5 leading-relaxed">
+                    {subtitle}
+                  </p>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              disabled={closeDisabled}
+              onClick={onClose}
+              aria-label={`Tutup ${ariaLabel}`}
+              className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0 disabled:opacity-40"
+            >
+              <X size={17} strokeWidth={2} />
+            </button>
+          </header>
+        )}
+
+        <div className="px-5 pt-1.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto flex flex-col gap-4">
+          {children}
+        </div>
+      </div>
+    </div>,
+    document.body,
+  );
+}

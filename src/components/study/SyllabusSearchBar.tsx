@@ -38,7 +38,7 @@ export function SyllabusSearchBar({
             type="button"
             onClick={() => onQueryChange('')}
             aria-label="Bersihkan pencarian"
-            className="clay-pill w-6 h-6 rounded-lg flex items-center justify-center text-[#7B84A6] shrink-0"
+            className="clay-pill w-8 h-8 -mr-1 rounded-full flex items-center justify-center text-[#7B84A6] shrink-0"
           >
             <X size={13} strokeWidth={2.25} />
           </button>

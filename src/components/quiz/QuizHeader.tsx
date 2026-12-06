@@ -67,9 +67,9 @@ export function QuizHeader({
             type="button"
             onClick={onBack}
             aria-label={isSimulation ? 'Keluar simulasi' : 'Kembali ke Dashboard'}
-            className="clay-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+            className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
           >
-            <ArrowLeft size={16} strokeWidth={1.75} />
+            <ArrowLeft size={17} strokeWidth={1.85} />
           </button>
           <span className="clay-inset px-2 py-1 text-[11px] font-semibold text-[#5D6BFF] shrink-0">
             {subtestCode}
@@ -98,18 +98,18 @@ export function QuizHeader({
                 type="button"
                 onClick={() => setAppearanceOpen(true)}
                 aria-label="Pengaturan tampilan baca"
-                className="clay-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+                className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
               >
-                <Palette size={15} strokeWidth={1.75} />
+                <Palette size={16} strokeWidth={1.85} />
               </button>
               {onOpenDrawer && (
                 <button
                   type="button"
                   onClick={onOpenDrawer}
                   aria-label="Daftar nomor soal"
-                  className="clay-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+                  className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
                 >
-                  <LayoutGrid size={15} strokeWidth={1.75} />
+                  <LayoutGrid size={16} strokeWidth={1.85} />
                 </button>
               )}
             </>
@@ -126,9 +126,9 @@ export function QuizHeader({
                 type="button"
                 onClick={() => setAppearanceOpen(true)}
                 aria-label="Pengaturan tampilan baca"
-                className="clay-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+                className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
               >
-                <Palette size={15} strokeWidth={1.75} />
+                <Palette size={16} strokeWidth={1.85} />
               </button>
             </>
           )}
@@ -166,7 +166,7 @@ export function QuizHeader({
               type="button"
               aria-current={isActive ? 'step' : undefined}
               onClick={() => onSelectIndex(idx)}
-              className={`w-9 h-9 rounded-xl text-sm font-semibold tabular-nums shrink-0 ${pillClass}`}
+              className={`w-10 h-10 rounded-xl text-sm font-semibold tabular-nums shrink-0 ${pillClass}`}
             >
               {idx + 1}
             </button>

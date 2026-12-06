@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AlertCircle, ClipboardPaste, Play } from 'lucide-react';
+import { Snackbar } from '../components/clay/Snackbar';
 import { AiSettingsModal } from '../components/generate/AiSettingsModal';
 import { BatchImportModal } from '../components/tryout/BatchImportModal';
 import { TryoutHeaderControls } from '../components/tryout/TryoutHeaderControls';
@@ -140,12 +141,6 @@ export default function TryoutBuilderPage() {
   return (
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom pb-8 flex flex-col gap-4">
-        {notice && (
-          <div role="status" className="reading-surface px-4 py-3 text-xs font-medium text-[#1D2042]">
-            {notice}
-          </div>
-        )}
-
         <TryoutHeaderControls
           workspace={workspace}
           filledQuestions={progress.filledQuestions}
@@ -230,6 +225,7 @@ export default function TryoutBuilderPage() {
       {settingsOpen && (
         <AiSettingsModal settings={aiSettings} onSaved={setAiSettings} onClose={() => setSettingsOpen(false)} />
       )}
+      <Snackbar message={notice} />
     </div>
   );
 }

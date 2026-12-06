@@ -1,8 +1,9 @@
 import { useState, type ChangeEvent } from 'react';
-import { FileUp, Paperclip, Trash2 } from 'lucide-react';
+import { ChevronDown, FileUp, Paperclip, Trash2 } from 'lucide-react';
 import { SYLLABUS_TOPICS, TIER_META } from '../../data/syllabus';
 import type { GeminiAttachment } from '../../utils/gemini-helpers';
 import type { GeneratorConfig, GeneratorSourceType } from '../../utils/snbt-blueprint';
+import { TopicPickerSheet } from './TopicPickerSheet';
 
 interface SourceInputSectionProps {
   config: GeneratorConfig;
@@ -58,6 +59,9 @@ export function SourceInputSection({
   onAttachmentChange,
 }: SourceInputSectionProps) {
   const [fileError, setFileError] = useState<string | null>(null);
+  const [topicPickerOpen, setTopicPickerOpen] = useState(false);
+  const selectedTopic =
+    SYLLABUS_TOPICS.find((t) => t.id === config.topicId) ?? SYLLABUS_TOPICS[0];
 
   const handleFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -108,20 +112,32 @@ export function SourceInputSection({
 
       {config.sourceType === 'topic' && (
         <div className="flex flex-col gap-3">
-          <label className="flex flex-col gap-1.5">
+          <div className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-[#1D2042]">Pilih Topik Peta Materi</span>
-            <select
-              value={config.topicId}
-              onChange={(e) => onTopicSelect(e.target.value)}
-              className="reading-surface w-full px-3.5 py-2.5 text-sm font-medium text-[#1D2042] focus:outline-none focus:ring-2 focus:ring-[#5D6BFF]/40"
+            <button
+              type="button"
+              onClick={() => setTopicPickerOpen(true)}
+              aria-label="Pilih topik dari Peta Materi"
+              className="clay-btn w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-left"
             >
-              {SYLLABUS_TOPICS.map((topic) => (
-                <option key={topic.id} value={topic.id}>
-                  [{topic.subtest} · {TIER_META[topic.tier].badge}] {topic.title}
-                </option>
-              ))}
-            </select>
-          </label>
+              <div className="min-w-0 flex-1 flex flex-col gap-0.5">
+                <span className="text-[11px] font-semibold text-[#5D6BFF]">
+                  {selectedTopic.subtest} · {TIER_META[selectedTopic.tier].badge}
+                </span>
+                <span className="text-sm font-semibold text-[#1D2042] truncate">
+                  {selectedTopic.title}
+                </span>
+              </div>
+              <ChevronDown size={18} strokeWidth={2} className="text-[#7B84A6] shrink-0" />
+            </button>
+          </div>
+          {topicPickerOpen && (
+            <TopicPickerSheet
+              selectedTopicId={config.topicId}
+              onSelect={onTopicSelect}
+              onClose={() => setTopicPickerOpen(false)}
+            />
+          )}
           <label className="flex flex-col gap-1.5">
             <span className="text-xs font-semibold text-[#1D2042]">Catatan / Fokus Tambahan (Opsional)</span>
             <textarea

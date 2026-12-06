@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { AppTopBar } from '../components/clay/AppTopBar';
 import { BottomNav } from '../components/clay/BottomNav';
 import { ErrorBankItemCard } from '../components/quiz/ErrorBankItemCard';
 import { db, initAndSeedDb } from '../db/database';
@@ -115,19 +116,20 @@ export default function ErrorBankPage() {
   return (
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
-        <section className="clay-accent rounded-[26px] p-5 text-white flex flex-col gap-4" aria-label="Ringkasan Error Bank">
+        <AppTopBar
+          title="Error Bank"
+          subtitle="Latih ulang soal salah & lambat"
+          onBack={() => navigate('/')}
+        />
+
+        <section className="clay-accent rounded-[24px] p-5 text-white flex flex-col gap-3.5" aria-label="Ringkasan Error Bank">
           <div className="flex items-center justify-between gap-2">
-            <h1 className="text-xl font-semibold tracking-tight text-white">Error Bank</h1>
+            <p className="text-2xl font-semibold tracking-tight tabular-nums">{activeEntries.length} soal aktif</p>
             <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium text-white tabular-nums shrink-0">
               {masteredCount} dikuasai
             </span>
           </div>
-
-          <div className="flex flex-col gap-1">
-            <p className="text-2xl font-semibold tracking-tight tabular-nums">{activeEntries.length} soal aktif</p>
-            <p className="text-xs text-white/85">Latih ulang &amp; jawab benar untuk langsung menandai soal sebagai Dikuasai</p>
-          </div>
-
+          <p className="text-xs text-white/85">Latih ulang &amp; jawab benar untuk langsung menandai soal sebagai Dikuasai</p>
           <button
             type="button"
             disabled={filteredEntries.length === 0}

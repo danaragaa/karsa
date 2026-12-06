@@ -75,7 +75,7 @@ export function HistorySessionCard({
             type="button"
             onClick={() => setConfirmingDelete(true)}
             aria-label={`Hapus sesi ${session.packageTitle}`}
-            className="clay-btn p-2 text-[#7B84A6] hover:text-[#DC2626] shrink-0"
+            className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#7B84A6] active:text-[#DC2626] shrink-0"
           >
             <Trash2 size={14} />
           </button>

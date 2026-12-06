@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, History } from 'lucide-react';
+import { History } from 'lucide-react';
+import { AppTopBar } from '../components/clay/AppTopBar';
 import { HistorySessionCard } from '../components/history/HistorySessionCard';
 import { SubtestMasteryCard } from '../components/history/SubtestMasteryCard';
 import { db, initAndSeedDb } from '../db/database';
@@ -63,20 +64,11 @@ export default function HistoryPage() {
 
   return (
     <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom pb-8 flex flex-col gap-4">
-      <header className="clay-card p-4 flex items-center gap-3">
-        <button
-          type="button"
-          onClick={() => navigate('/')}
-          aria-label="Kembali ke Dashboard"
-          className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
-        >
-          <ArrowLeft size={18} strokeWidth={1.75} />
-        </button>
-        <div className="min-w-0">
-          <h1 className="text-sm font-semibold text-[#1D2042]">Riwayat Sesi</h1>
-          <p className="text-xs text-[#7B84A6]">Pantau skor &amp; kecepatan latihanmu</p>
-        </div>
-      </header>
+      <AppTopBar
+        title="Riwayat Sesi"
+        subtitle="Pantau skor & kecepatan latihanmu"
+        onBack={() => navigate('/')}
+      />
 
       <section
         className="clay-accent rounded-[26px] p-5 text-white grid grid-cols-3 gap-2.5 text-center"
@@ -106,7 +98,7 @@ export default function HistoryPage() {
       )}
 
       <div
-        className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"
+        className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-2 px-2 py-2.5 -my-1.5"
         role="tablist"
         aria-label="Filter mode sesi"
       >

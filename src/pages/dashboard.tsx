@@ -5,6 +5,7 @@ import { DashboardActionGrid } from '../components/clay/DashboardActionGrid';
 import { DashboardHeroCard } from '../components/clay/DashboardHeroCard';
 import { PackageManagerBar } from '../components/clay/PackageManagerBar';
 import { ResumeSimulationCard } from '../components/clay/ResumeSimulationCard';
+import { Snackbar } from '../components/clay/Snackbar';
 import { SubtestBentoCard } from '../components/clay/SubtestBentoCard';
 import { TryoutPromoBanner } from '../components/clay/TryoutPromoBanner';
 import { db, deletePackageSafely, initAndSeedDb } from '../db/database';
@@ -151,12 +152,6 @@ export default function DashboardPage() {
   return (
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
-        {notice && (
-          <div role="status" className="reading-surface px-4 py-3 text-xs font-medium text-[#1D2042]">
-            {notice}
-          </div>
-        )}
-
         <div className="grid grid-cols-2 gap-4">
           {activeDraft && (
             <ResumeSimulationCard
@@ -212,6 +207,7 @@ export default function DashboardPage() {
       </main>
 
       <BottomNav activeTab="home" errorCount={unmasteredErrorCount} />
+      <Snackbar message={notice} hasBottomNav />
 
       {importOpen && (
         <Suspense fallback={null}>

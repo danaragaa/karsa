@@ -1,11 +1,12 @@
 import { useState, type ChangeEvent } from 'react';
-import { AlertCircle, FileUp, X } from 'lucide-react';
+import { AlertCircle, FileUp } from 'lucide-react';
 import { upsertPackageSafely } from '../../db/database';
 import type { QuestionPackage } from '../../types/snbt';
 import {
   parseAndValidatePackageJson,
   type PackageValidationResult,
 } from '../../utils/package-validator';
+import { BottomSheet } from './BottomSheet';
 
 interface ImportPackageModalProps {
   existingPackageIds: string[];
@@ -45,30 +46,11 @@ export default function ImportPackageModal({
     validation?.ok === true && existingPackageIds.includes(validation.pkg.id);
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Impor paket JSON"
-      onClick={onClose}
-      className="fixed inset-0 z-50 bg-[#1D2042]/45 flex items-center justify-center p-4"
+    <BottomSheet
+      ariaLabel="Impor paket JSON"
+      title="Impor Paket JSON"
+      onClose={onClose}
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="clay-card w-full max-w-md p-5 flex flex-col gap-4 max-h-[85dvh] overflow-y-auto"
-      >
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-base font-semibold text-[#1D2042]">
-            Impor Paket JSON
-          </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Tutup modal impor"
-            className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042]"
-          >
-            <X size={18} strokeWidth={1.75} />
-          </button>
-        </div>
 
         <label className="clay-inset p-4 rounded-2xl flex flex-col items-center gap-2 cursor-pointer text-center">
           <FileUp size={20} strokeWidth={1.75} className="text-[#5D6BFF]" />
@@ -143,7 +125,6 @@ export default function ImportPackageModal({
             {saving ? 'Menyimpan...' : 'Simpan Paket'}
           </button>
         </div>
-      </div>
-    </div>
+    </BottomSheet>
   );
 }
