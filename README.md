@@ -25,6 +25,12 @@
 * **Process-Kill Resilient Exam Engine:** Continuous IndexedDB auto-save drafts (`activeDrafts`), background-safe delta timer (freezes cleanly on incoming phone calls/app switches), Screen Wake Lock, optional **Strict PU 3×10 min** runtime split (Inductive / Deductive / Quantitative), and inter-block transition overlays.
 * **Error Bank, Pacing Analytics, & Local Backup:** Automatically tracks wrong and slow (`> 120s`) questions, benchmarks actual seconds-per-question against official SNPMB pacing targets, and supports atomic Merge/Replace `.json` backups (explicitly excluding API keys).
 
+### Screenshots
+
+| Bento Dashboard | Syllabus Roadmap | Hybrid AI Generator | 195m Try Out Builder |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/dashboard.png" alt="Karsa Bento Dashboard" width="200" /> | <img src="docs/screenshots/materi.png" alt="Karsa Syllabus Roadmap" width="200" /> | <img src="docs/screenshots/generate.png" alt="Karsa Hybrid AI Generator" width="200" /> | <img src="docs/screenshots/tryout-builder.png" alt="Karsa 195-Minute Try Out Builder" width="200" /> |
+
 ---
 
 ## Official SNBT 195-Minute Structure Supported
