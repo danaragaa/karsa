@@ -1,4 +1,5 @@
-import { ArrowLeft, Clock, LayoutGrid } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Clock, LayoutGrid, Palette } from 'lucide-react';
 import type {
   Question,
   QuizSessionRecord,
@@ -10,6 +11,7 @@ import {
   isAnswerComplete,
 } from '../../utils/quiz-evaluator';
 import { formatTimer } from '../../utils/session-stats';
+import { AppearanceModal } from '../clay/AppearanceModal';
 
 interface QuizHeaderProps {
   mode: QuizSessionRecord['mode'];
@@ -44,6 +46,7 @@ export function QuizHeader({
   onOpenDrawer,
   onBack,
 }: QuizHeaderProps) {
+  const [appearanceOpen, setAppearanceOpen] = useState(false);
   const isSimulation = mode === 'simulation';
   const safeRemaining = remainingSeconds ?? 0;
   const simulationTimerTone =
@@ -64,11 +67,11 @@ export function QuizHeader({
             type="button"
             onClick={onBack}
             aria-label={isSimulation ? 'Keluar simulasi' : 'Kembali ke Dashboard'}
-            className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+            className="clay-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
           >
-            <ArrowLeft size={18} strokeWidth={1.75} />
+            <ArrowLeft size={16} strokeWidth={1.75} />
           </button>
-          <span className="clay-inset px-2.5 py-1 text-xs font-semibold text-[#5D6BFF] shrink-0">
+          <span className="clay-inset px-2 py-1 text-[11px] font-semibold text-[#5D6BFF] shrink-0">
             {subtestCode}
           </span>
           <div className="min-w-0 flex-1">
@@ -85,31 +88,49 @@ export function QuizHeader({
           {isSimulation ? (
             <>
               <span
-                className={`px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold tabular-nums shrink-0 ${simulationTimerTone}`}
+                className={`px-2 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold tabular-nums shrink-0 ${simulationTimerTone}`}
                 aria-label="Sisa waktu subtes"
               >
-                <Clock size={14} strokeWidth={1.75} />
+                <Clock size={13} strokeWidth={1.75} />
                 {formatTimer(safeRemaining)}
               </span>
+              <button
+                type="button"
+                onClick={() => setAppearanceOpen(true)}
+                aria-label="Pengaturan tampilan baca"
+                className="clay-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+              >
+                <Palette size={15} strokeWidth={1.75} />
+              </button>
               {onOpenDrawer && (
                 <button
                   type="button"
                   onClick={onOpenDrawer}
                   aria-label="Daftar nomor soal"
-                  className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+                  className="clay-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
                 >
-                  <LayoutGrid size={16} strokeWidth={1.75} />
+                  <LayoutGrid size={15} strokeWidth={1.75} />
                 </button>
               )}
             </>
           ) : (
-            <span
-              className="clay-inset px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold text-[#1D2042] tabular-nums shrink-0"
-              aria-label="Waktu pengerjaan berjalan"
-            >
-              <Clock size={14} strokeWidth={1.75} className="text-[#5D6BFF]" />
-              {formatTimer(elapsedSeconds ?? 0)}
-            </span>
+            <>
+              <span
+                className="clay-inset px-2 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold text-[#1D2042] tabular-nums shrink-0"
+                aria-label="Waktu pengerjaan berjalan"
+              >
+                <Clock size={13} strokeWidth={1.75} className="text-[#5D6BFF]" />
+                {formatTimer(elapsedSeconds ?? 0)}
+              </span>
+              <button
+                type="button"
+                onClick={() => setAppearanceOpen(true)}
+                aria-label="Pengaturan tampilan baca"
+                className="clay-btn w-8 h-8 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+              >
+                <Palette size={15} strokeWidth={1.75} />
+              </button>
+            </>
           )}
         </div>
       </div>
@@ -152,6 +173,9 @@ export function QuizHeader({
           );
         })}
       </nav>
+      {appearanceOpen && (
+        <AppearanceModal onClose={() => setAppearanceOpen(false)} />
+      )}
     </header>
   );
 }

@@ -2,9 +2,11 @@ import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
-import { StatusBar, Style } from '@capacitor/status-bar';
+import { StatusBar } from '@capacitor/status-bar';
+import { getAppearancePrefs } from '../utils/appearance';
+import { syncNativeStatusBar } from './useAppearance';
 
-const HARDWARE_BACK_EVENT = 'karsa:hardware-back';
+const backHandlerStack: Array<() => void> = [];
 
 export function useHardwareBackHandler(enabled: boolean, onBack: () => void): void {
   const handlerRef = useRef(onBack);
@@ -15,12 +17,12 @@ export function useHardwareBackHandler(enabled: boolean, onBack: () => void): vo
 
   useEffect(() => {
     if (!enabled) return;
-    const listener = (event: Event) => {
-      event.preventDefault();
-      handlerRef.current();
+    const entry = () => handlerRef.current();
+    backHandlerStack.push(entry);
+    return () => {
+      const idx = backHandlerStack.indexOf(entry);
+      if (idx !== -1) backHandlerStack.splice(idx, 1);
     };
-    window.addEventListener(HARDWARE_BACK_EVENT, listener);
-    return () => window.removeEventListener(HARDWARE_BACK_EVENT, listener);
   }, [enabled]);
 }
 
@@ -55,17 +57,16 @@ export function useAndroidBridge(): void {
     if (!Capacitor.isNativePlatform()) return;
 
     void StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});
-    void StatusBar.setStyle({ style: Style.Light }).catch(() => {});
-    void StatusBar.setBackgroundColor({ color: '#E4E9F7' }).catch(() => {});
+    syncNativeStatusBar(getAppearancePrefs().readingTheme);
 
     let cancelled = false;
     let listenerHandle: PluginListenerHandle | null = null;
 
     void CapacitorApp.addListener('backButton', () => {
-      const notIntercepted = window.dispatchEvent(
-        new CustomEvent(HARDWARE_BACK_EVENT, { cancelable: true }),
-      );
-      if (!notIntercepted) return;
+      if (backHandlerStack.length > 0) {
+        backHandlerStack[backHandlerStack.length - 1]();
+        return;
+      }
 
       if (pathnameRef.current === '/') {
         void CapacitorApp.exitApp();

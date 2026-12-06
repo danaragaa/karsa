@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { ChevronRight, StickyNote } from 'lucide-react';
 import { BottomNav } from '../components/clay/BottomNav';
+import { SyllabusSearchBar } from '../components/study/SyllabusSearchBar';
+import { SyllabusTopicCard } from '../components/study/SyllabusTopicCard';
 import { TopicDetailSheet } from '../components/study/TopicDetailSheet';
 import {
   SUBTEST_FILTER_LIST,
@@ -13,6 +14,7 @@ import { db, initAndSeedDb, saveTopicProgress } from '../db/database';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { SubtestCode } from '../types/snbt';
 import type { TopicMasteryStatus, TopicProgressRecord } from '../types/study';
+import { searchSyllabusTopics } from '../utils/syllabus-search';
 
 const STATUS_BADGE: Record<TopicMasteryStatus, { label: string; className: string }> = {
   belum: { label: 'Belum', className: 'clay-inset text-[#7B84A6]' },
@@ -26,6 +28,7 @@ export default function MateriPage() {
   const [progressMap, setProgressMap] = useState<Record<string, TopicProgressRecord>>({});
   const [unmasteredErrorCount, setUnmasteredErrorCount] = useState(0);
   const [selectedSubtest, setSelectedSubtest] = useState<SubtestCode | 'ALL'>(initialSubtest);
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -91,6 +94,8 @@ export default function MateriPage() {
         : SYLLABUS_TOPICS.filter((topic) => topic.subtest === selectedSubtest),
     [selectedSubtest],
   );
+  const searchHits = useMemo(() => searchSyllabusTopics(searchQuery), [searchQuery]);
+  const isSearching = searchQuery.trim().length > 0;
 
   if (loading || loadError) {
     return (
@@ -135,11 +140,22 @@ export default function MateriPage() {
           </div>
         </section>
 
-        <div
-          className="flex items-center gap-2 overflow-x-auto no-scrollbar py-4 px-3 -my-4 -mx-3"
-          role="tablist"
-          aria-label="Filter subtes peta materi"
-        >
+        <SyllabusSearchBar
+          query={searchQuery}
+          onQueryChange={setSearchQuery}
+          hits={searchHits}
+          progressMap={progressMap}
+          statusBadge={STATUS_BADGE}
+          onSelectTopic={setSelectedTopicId}
+        />
+
+        {!isSearching && (
+          <>
+            <div
+              className="flex items-center gap-2 overflow-x-auto no-scrollbar py-4 px-3 -my-4 -mx-3"
+              role="tablist"
+              aria-label="Filter subtes peta materi"
+            >
           <button
             type="button"
             role="tab"
@@ -181,48 +197,22 @@ export default function MateriPage() {
                 </div>
 
                 <div className="flex flex-col gap-3">
-                  {tierTopics.map((topic) => {
-                    const rec = progressMap[topic.id];
-                    const badge = STATUS_BADGE[rec?.status ?? 'belum'];
-                    const hasNotes = Boolean(rec?.personalNotes.trim());
-
-                    return (
-                      <button
-                        key={topic.id}
-                        type="button"
-                        onClick={() => setSelectedTopicId(topic.id)}
-                        className="reading-surface p-4 text-left flex items-center justify-between gap-3 transition-transform active:scale-99"
-                      >
-                        <div className="min-w-0 flex-1 flex flex-col gap-1.5">
-                          <div className="flex items-center gap-2">
-                            <span className="clay-inset px-2 py-0.5 text-[11px] font-semibold text-[#1D2042] shrink-0">
-                              {topic.subtest}
-                            </span>
-                            <span className={`px-2 py-0.5 text-[11px] font-semibold shrink-0 ${badge.className}`}>
-                              {badge.label}
-                            </span>
-                            {hasNotes && (
-                              <span className="text-[#5D6BFF] inline-flex items-center" aria-label="Memiliki catatan pribadi">
-                                <StickyNote size={13} strokeWidth={2} />
-                              </span>
-                            )}
-                          </div>
-                          <h3 className="text-[15px] font-semibold leading-snug text-[#1D2042]">
-                            {topic.title}
-                          </h3>
-                          <p className="text-xs text-[#7B84A6] tabular-nums">
-                            {topic.keyFormulas.length} rumus kunci · {topic.commonTraps.length} jebakan umum
-                          </p>
-                        </div>
-                        <ChevronRight size={18} strokeWidth={1.75} className="text-[#7B84A6] shrink-0" />
-                      </button>
-                    );
-                  })}
+                  {tierTopics.map((topic) => (
+                    <SyllabusTopicCard
+                      key={topic.id}
+                      topic={topic}
+                      record={progressMap[topic.id]}
+                      statusBadge={STATUS_BADGE}
+                      onSelect={setSelectedTopicId}
+                    />
+                  ))}
                 </div>
               </section>
             );
           })}
         </div>
+          </>
+        )}
       </main>
 
       <BottomNav activeTab="materi" errorCount={unmasteredErrorCount} />

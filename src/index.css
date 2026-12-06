@@ -1,10 +1,12 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
+@import "@fontsource/fraunces/latin-700.css";
+@import "./styles/themes.css";
 
 html,
 body {
-  background-color: #e4e9f7;
-  color: #1d2042;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
   font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
@@ -14,6 +16,11 @@ body {
   overflow-x: clip;
   max-width: 100%;
   touch-action: pan-y;
+}
+
+.font-brand {
+  font-family: 'Fraunces', Georgia, serif;
+  letter-spacing: -0.02em;
 }
 
 input,
@@ -36,39 +43,27 @@ textarea,
 }
 
 .clay-card {
-  background: linear-gradient(145deg, #f6f8ff, #e7ecf9);
+  background: var(--clay-card-bg);
   border-radius: 26px;
-  box-shadow:
-    10px 10px 24px rgba(140, 152, 190, 0.28),
-    -6px -6px 18px rgba(255, 255, 255, 0.85),
-    inset 3px 3px 6px rgba(255, 255, 255, 0.9),
-    inset -4px -4px 10px rgba(163, 174, 212, 0.22);
+  box-shadow: var(--clay-card-shadow);
 }
 
 .clay-btn {
-  background: linear-gradient(145deg, #f7f9ff, #e5eaf8);
+  background: var(--clay-btn-bg);
   border-radius: 20px;
-  box-shadow:
-    6px 6px 14px rgba(140, 152, 190, 0.3),
-    -4px -4px 12px rgba(255, 255, 255, 0.9),
-    inset 2px 2px 4px rgba(255, 255, 255, 0.95),
-    inset -3px -3px 6px rgba(163, 174, 212, 0.25);
+  box-shadow: var(--clay-btn-shadow);
   transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
 .clay-btn:active:not(:disabled) {
   transform: scale(0.98);
-  box-shadow:
-    inset 5px 5px 10px rgba(140, 152, 190, 0.35),
-    inset -4px -4px 10px rgba(255, 255, 255, 0.85);
+  box-shadow: var(--clay-btn-active-shadow);
 }
 
 .clay-inset {
-  background: #e4e9f7;
+  background: var(--clay-inset-bg);
   border-radius: 18px;
-  box-shadow:
-    inset 5px 5px 12px rgba(145, 156, 194, 0.35),
-    inset -5px -5px 12px rgba(255, 255, 255, 0.8);
+  box-shadow: var(--clay-inset-shadow);
 }
 
 .clay-accent {
@@ -102,21 +97,15 @@ button.clay-accent:active:not(:disabled) {
 }
 
 .clay-pill {
-  background: linear-gradient(145deg, #f7f9ff, #e5eaf8);
+  background: var(--clay-pill-bg);
   border-radius: 12px;
-  box-shadow:
-    3px 3px 8px rgba(140, 152, 190, 0.25),
-    -2px -2px 6px rgba(255, 255, 255, 0.85),
-    inset 1.5px 1.5px 3px rgba(255, 255, 255, 0.95),
-    inset -2px -2px 4px rgba(163, 174, 212, 0.22);
+  box-shadow: var(--clay-pill-shadow);
   transition: transform 140ms ease, box-shadow 140ms ease;
 }
 
 .clay-pill:active:not(:disabled) {
   transform: scale(0.97);
-  box-shadow:
-    inset 3px 3px 6px rgba(140, 152, 190, 0.32),
-    inset -2px -2px 6px rgba(255, 255, 255, 0.85);
+  box-shadow: var(--clay-pill-active-shadow);
 }
 
 .clay-pill-accent {
@@ -134,36 +123,33 @@ button.clay-pill-accent:active:not(:disabled) {
 }
 
 .reading-surface {
-  background-color: #f8faff;
-  border: 1px solid rgba(123, 132, 166, 0.22);
+  background-color: var(--bg-reading);
+  border: 1px solid var(--border-reading);
   border-radius: 22px;
-  box-shadow: 0 2px 8px rgba(29, 32, 66, 0.04);
+  box-shadow: var(--shadow-reading);
 }
 
 .clay-option-selected {
-  background: linear-gradient(145deg, #eef1ff, #dfe5fc);
-  box-shadow:
-    inset 3px 3px 8px rgba(93, 107, 255, 0.18),
-    inset -3px -3px 8px rgba(255, 255, 255, 0.9),
-    0 0 0 2px #5d6bff;
+  background: var(--clay-selected-bg);
+  box-shadow: var(--clay-selected-shadow);
 }
 
 .clay-feedback-correct {
-  background-color: #dcfce7;
-  border: 1.5px solid #16a34a;
-  color: #14532d;
+  background-color: var(--fb-correct-bg);
+  border: 1.5px solid var(--fb-correct-border);
+  color: var(--fb-correct-text);
 }
 
 .clay-feedback-wrong {
-  background-color: #fee2e2;
-  border: 1.5px solid #dc2626;
-  color: #7f1d1d;
+  background-color: var(--fb-wrong-bg);
+  border: 1.5px solid var(--fb-wrong-border);
+  color: var(--fb-wrong-text);
 }
 
 .clay-feedback-doubt {
-  background-color: #fef3c7;
-  border: 1.5px solid #d97706;
-  color: #92400e;
+  background-color: var(--fb-doubt-bg);
+  border: 1.5px solid var(--fb-doubt-border);
+  color: var(--fb-doubt-text);
 }
 
 .safe-top {
