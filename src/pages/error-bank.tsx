@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, CheckCircle2 } from 'lucide-react';
 import { BottomNav } from '../components/clay/BottomNav';
-import { MathText } from '../components/math/MathText';
+import { ErrorBankItemCard } from '../components/quiz/ErrorBankItemCard';
 import { db, initAndSeedDb } from '../db/database';
 import type {
   ErrorBankItem,
+  Passage,
   Question,
   QuestionPackage,
   SubtestCode,
@@ -14,13 +15,7 @@ import type {
 interface ActiveErrorEntry {
   item: ErrorBankItem;
   question: Question;
-}
-
-function toInlinePreview(prompt: string): string {
-  return prompt
-    .replace(/\$\$([\s\S]+?)\$\$/g, (_, math: string) => `$${math.trim()}$`)
-    .replace(/\s*\n+\s*/g, ' ')
-    .trim();
+  passage: Passage | null;
 }
 
 export default function ErrorBankPage() {
@@ -51,13 +46,19 @@ export default function ErrorBankPage() {
     };
   }, []);
 
-  const questionMap = useMemo(() => {
-    const map = new Map<string, Question>();
-    packages.forEach((pkg) =>
+  const questionEntryMap = useMemo(() => {
+    const map = new Map<string, { question: Question; passage: Passage | null }>();
+    packages.forEach((pkg) => {
+      const pMap = new Map(pkg.passages.map((p) => [p.id, p]));
       pkg.subtests.forEach((section) =>
-        section.questions.forEach((q) => map.set(q.id, q)),
-      ),
-    );
+        section.questions.forEach((q) =>
+          map.set(q.id, {
+            question: q,
+            passage: q.passageId ? (pMap.get(q.passageId) ?? null) : null,
+          }),
+        ),
+      );
+    });
     return map;
   }, [packages]);
 
@@ -65,12 +66,12 @@ export default function ErrorBankPage() {
     return errorItems
       .filter((item) => !item.mastered)
       .map((item) => {
-        const question = questionMap.get(item.questionId);
-        return question ? { item, question } : null;
+        const found = questionEntryMap.get(item.questionId);
+        return found ? { item, question: found.question, passage: found.passage } : null;
       })
       .filter((entry): entry is ActiveErrorEntry => entry !== null)
       .sort((a, b) => b.item.lastWrongAt.localeCompare(a.item.lastWrongAt));
-  }, [errorItems, questionMap]);
+  }, [errorItems, questionEntryMap]);
 
   const masteredCount = useMemo(
     () => errorItems.filter((item) => item.mastered).length,
@@ -194,30 +195,13 @@ export default function ErrorBankPage() {
           </section>
         ) : (
           <section className="flex flex-col gap-3" aria-label="Daftar soal aktif">
-            {filteredEntries.map(({ item, question }) => (
-              <article key={item.questionId} className="reading-surface p-4 flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="clay-inset px-2 py-1 text-xs font-semibold text-[#1D2042] shrink-0">
-                      {item.subtest}
-                    </span>
-                    {question.topic && (
-                      <span className="text-xs font-medium text-[#7B84A6] truncate">{question.topic}</span>
-                    )}
-                  </div>
-                  <span className="clay-inset px-2 py-1 rounded-xl text-[11px] font-semibold text-[#7B84A6] tabular-nums shrink-0">
-                    {item.wrongCount}× salah/lambat
-                  </span>
-                </div>
-
-                <div className="line-clamp-2 overflow-hidden">
-                  <MathText
-                    text={toInlinePreview(question.prompt)}
-                    inline
-                    className="text-sm leading-relaxed text-[#1D2042]"
-                  />
-                </div>
-              </article>
+            {filteredEntries.map(({ item, question, passage }) => (
+              <ErrorBankItemCard
+                key={item.questionId}
+                item={item}
+                question={question}
+                passage={passage}
+              />
             ))}
           </section>
         )}

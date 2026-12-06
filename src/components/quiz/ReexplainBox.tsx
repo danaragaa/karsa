@@ -1,0 +1,152 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { AlertCircle, Check, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
+import { getAiSettings } from '../../db/ai-settings';
+import type { Passage, Question, UserAnswer } from '../../types/snbt';
+import { copyTextWithFallback } from '../../utils/gemini-helpers';
+import {
+  buildReexplainPrompt,
+  requestReexplainViaGemini,
+} from '../../utils/reexplain-helper';
+import { MathText } from '../math/MathText';
+
+interface ReexplainBoxProps {
+  question: Question;
+  passage: Passage | null;
+  userAnswer: UserAnswer | null;
+}
+
+export function ReexplainBox({ question, passage, userAnswer }: ReexplainBoxProps) {
+  const [loading, setLoading] = useState(false);
+  const [aiText, setAiText] = useState<string | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [copiedNotice, setCopiedNotice] = useState<string | null>(null);
+  const abortRef = useRef<AbortController | null>(null);
+
+  const prompt = useMemo(
+    () => buildReexplainPrompt({ question, passage, userAnswer }),
+    [question, passage, userAnswer],
+  );
+
+  useEffect(() => {
+    return () => {
+      abortRef.current?.abort();
+      abortRef.current = null;
+    };
+  }, [question.id]);
+
+  useEffect(() => {
+    if (!copiedNotice) return;
+    const timer = window.setTimeout(() => setCopiedNotice(null), 2600);
+    return () => window.clearTimeout(timer);
+  }, [copiedNotice]);
+
+  const handleCopyPrompt = async (customMessage?: string) => {
+    const ok = await copyTextWithFallback(prompt);
+    setCopiedNotice(
+      ok
+        ? (customMessage ?? 'Prompt penjelasan ulang tersalin! Tempel ke ChatGPT, Gemini, atau Claude.')
+        : 'Gagal menyalin otomatis. Coba ulangi.',
+    );
+  };
+
+  const handleReexplain = async () => {
+    if (loading) {
+      abortRef.current?.abort();
+      abortRef.current = null;
+      setLoading(false);
+      return;
+    }
+
+    setErrorMsg(null);
+    setCopiedNotice(null);
+
+    const settings = await getAiSettings();
+    if (!settings.apiKey) {
+      await handleCopyPrompt(
+        'API Key Gemini belum diatur — prompt penjelasan ulang langsung disalin! Tempel ke AI gratis.',
+      );
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+    setLoading(true);
+
+    const outcome = await requestReexplainViaGemini({
+      prompt,
+      apiKey: settings.apiKey,
+      modelId: settings.modelId,
+      signal: controller.signal,
+    });
+
+    if (controller.signal.aborted) return;
+    setLoading(false);
+
+    if (outcome.ok) {
+      setAiText(outcome.text);
+    } else if (outcome.code !== 'ABORTED') {
+      setErrorMsg(outcome.message);
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-2.5 pt-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          onClick={() => void handleReexplain()}
+          className="clay-btn flex-1 min-w-[180px] py-2.5 px-3 text-xs font-semibold text-[#1D2042] inline-flex items-center justify-center gap-1.5"
+        >
+          {loading ? (
+            <>
+              <Loader2 size={14} strokeWidth={2} className="animate-spin text-[#5D6BFF]" />
+              Menjelaskan ulang... (Batal)
+            </>
+          ) : (
+            <>
+              <HelpCircle size={14} strokeWidth={2} className="text-[#5D6BFF]" />
+              Masih bingung? Jelaskan ulang
+            </>
+          )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => void handleCopyPrompt()}
+          className="clay-pill py-2.5 px-3 text-xs font-semibold text-[#1D2042] inline-flex items-center justify-center gap-1.5 shrink-0"
+        >
+          {copiedNotice ? (
+            <Check size={13} strokeWidth={2.25} className="text-[#16A34A]" />
+          ) : (
+            <Copy size={13} strokeWidth={2} className="text-[#5D6BFF]" />
+          )}
+          Salin Prompt (Gratis)
+        </button>
+      </div>
+
+      {copiedNotice && (
+        <p role="status" className="text-xs font-medium text-[#16A34A] bg-[#DCFCE7] px-3 py-2 rounded-xl">
+          {copiedNotice}
+        </p>
+      )}
+
+      {errorMsg && (
+        <div className="bg-[#FEE2E2] text-[#DC2626] px-3 py-2.5 rounded-xl text-xs flex items-start gap-2">
+          <AlertCircle size={14} className="shrink-0 mt-0.5" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
+      {aiText && (
+        <div className="reading-surface p-4 flex flex-col gap-2.5">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5D6BFF] inline-flex items-center gap-1.5">
+            <Sparkles size={13} strokeWidth={2} />
+            Penjelasan Ulang AI
+          </h3>
+          <MathText text={aiText} spaced className="text-[#1D2042]" />
+        </div>
+      )}
+    </div>
+  );
+}

@@ -170,9 +170,12 @@ export default function QuizPage() {
   const unansweredInSection = items.filter((item) => !isAnswerComplete(item.question, answers[item.question.id] ?? null)).length;
   const doubtfulInSection = items.filter((item) => Boolean(doubtful[item.question.id])).length;
   const requestAdvance = () => setConfirmAction(isLastSection ? 'finish_exam' : 'next_section');
-  const handleAnswerChange = (nextAnswer: UserAnswer) => {
-    answersRef.current = { ...answersRef.current, [question.id]: nextAnswer };
-    setAnswers((prev) => ({ ...prev, [question.id]: nextAnswer }));
+  const handleAnswerChange = (nextAnswer: UserAnswer | null) => {
+    const next = { ...answersRef.current };
+    if (nextAnswer) next[question.id] = nextAnswer;
+    else delete next[question.id];
+    answersRef.current = next;
+    setAnswers(next);
   };
 
   const elapsedSeconds = Object.values(timeSpent).reduce((sum, sec) => sum + sec, 0);
@@ -188,7 +191,8 @@ export default function QuizPage() {
       />
       <QuestionView
         question={question} passage={passage} answer={currentAnswer} isChecked={!isSimulation && isCurrentChecked}
-        isCorrect={isCorrect} timeSpentSeconds={timeSpent[question.id] ?? 0} onAnswerChange={handleAnswerChange}
+        isCorrect={isCorrect} timeSpentSeconds={timeSpent[question.id] ?? 0} interactive
+        onAnswerChange={handleAnswerChange}
       />
       <QuizActionFooter
         mode={mode} isFirst={currentIndex === 0} isLastItem={isLastItem} isLastSection={isLastSection}

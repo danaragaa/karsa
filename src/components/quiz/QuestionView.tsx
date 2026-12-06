@@ -1,9 +1,17 @@
+import { useState } from 'react';
 import { CheckCircle2, XCircle } from 'lucide-react';
 import type { Passage, Question, UserAnswer } from '../../types/snbt';
+import {
+  clearEliminatedOption,
+  toggleEliminatedOption,
+  type EliminatedOptionsMap,
+  type OptionKey,
+} from '../../utils/option-elimination';
 import { isAnswerComplete } from '../../utils/quiz-evaluator';
 import { MathText } from '../math/MathText';
 import { ComplexTable } from './ComplexTable';
 import { PassageViewer } from './PassageViewer';
+import { ReexplainBox } from './ReexplainBox';
 import { ShortAnswer } from './ShortAnswer';
 import { SingleChoice } from './SingleChoice';
 
@@ -15,7 +23,8 @@ interface QuestionViewProps {
   isCorrect: boolean;
   timeSpentSeconds: number;
   defaultPassageExpanded?: boolean;
-  onAnswerChange?: (answer: UserAnswer) => void;
+  interactive?: boolean;
+  onAnswerChange?: (answer: UserAnswer | null) => void;
 }
 
 const NOOP = () => {};
@@ -28,13 +37,43 @@ export function QuestionView({
   isCorrect,
   timeSpentSeconds,
   defaultPassageExpanded = true,
+  interactive = false,
   onAnswerChange = NOOP,
 }: QuestionViewProps) {
+  const [isPassagePinned, setIsPassagePinned] = useState(false);
+  const [eliminatedByQuestion, setEliminatedByQuestion] =
+    useState<EliminatedOptionsMap>({});
+
   const statusLabel = isCorrect
     ? 'Jawaban benar'
     : isAnswerComplete(question, answer)
       ? 'Jawaban belum tepat'
       : 'Tidak dijawab';
+
+  const handleSingleChoiceChange = (nextAnswer: UserAnswer) => {
+    if (nextAnswer.type === 'single_choice') {
+      setEliminatedByQuestion((prev) =>
+        clearEliminatedOption(prev, question.id, nextAnswer.selectedKey),
+      );
+    }
+    onAnswerChange(nextAnswer);
+  };
+
+  const handleToggleEliminate = (key: OptionKey) => {
+    const { nextMap, isNowEliminated } = toggleEliminatedOption(
+      eliminatedByQuestion,
+      question.id,
+      key,
+    );
+    setEliminatedByQuestion(nextMap);
+    if (
+      isNowEliminated &&
+      answer?.type === 'single_choice' &&
+      answer.selectedKey === key
+    ) {
+      onAnswerChange(null);
+    }
+  };
 
   return (
     <>
@@ -42,7 +81,11 @@ export function QuestionView({
         <PassageViewer
           key={passage.id}
           passage={passage}
-          defaultExpanded={defaultPassageExpanded}
+          defaultExpanded={isPassagePinned ? true : defaultPassageExpanded}
+          isPinned={interactive ? isPassagePinned : false}
+          onTogglePin={
+            interactive ? () => setIsPassagePinned((prev) => !prev) : undefined
+          }
         />
       )}
 
@@ -68,7 +111,9 @@ export function QuestionView({
             question={question}
             answer={answer}
             isChecked={isChecked}
-            onChange={onAnswerChange}
+            eliminatedKeys={eliminatedByQuestion[question.id]}
+            onToggleEliminate={interactive ? handleToggleEliminate : undefined}
+            onChange={handleSingleChoiceChange}
           />
         )}
         {question.type === 'complex_table' && (
@@ -118,6 +163,13 @@ export function QuestionView({
             </h2>
             <MathText text={question.explanation} spaced className="text-[#1D2042]" />
           </div>
+
+          <ReexplainBox
+            key={question.id}
+            question={question}
+            passage={passage}
+            userAnswer={answer}
+          />
         </section>
       )}
     </>

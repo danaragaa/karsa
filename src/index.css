@@ -1,6 +1,6 @@
 @import "tailwindcss";
 @import "katex/dist/katex.min.css";
-@import "@fontsource/fraunces/latin-700.css";
+@import "@fontsource/space-grotesk/latin-700.css";
 @import "./styles/themes.css";
 
 html,
@@ -19,8 +19,8 @@ body {
 }
 
 .font-brand {
-  font-family: 'Fraunces', Georgia, serif;
-  letter-spacing: -0.02em;
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+  letter-spacing: -0.03em;
 }
 
 input,
@@ -127,6 +127,11 @@ button.clay-pill-accent:active:not(:disabled) {
   border: 1px solid var(--border-reading);
   border-radius: 22px;
   box-shadow: var(--shadow-reading);
+}
+
+.passage-pinned {
+  border-color: var(--accent-primary);
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
 }
 
 .clay-option-selected {
