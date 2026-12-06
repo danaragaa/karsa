@@ -175,12 +175,15 @@ export default function QuizPage() {
     setAnswers((prev) => ({ ...prev, [question.id]: nextAnswer }));
   };
 
+  const elapsedSeconds = Object.values(timeSpent).reduce((sum, sec) => sum + sec, 0);
+
   return (
     <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex flex-col gap-4">
       <QuizHeader
-        mode={mode} subtestCode={subtestCode} subtestName={subtestName} currentIndex={currentIndex} items={items}
-        answers={answers} checked={checked} doubtful={doubtful} sectionStepLabel={sectionStepLabel}
-        remainingSeconds={remainingSeconds} onSelectIndex={setCurrentIndex} onOpenDrawer={() => setDrawerOpen(true)}
+        mode={isErrorDrill ? 'error_bank' : mode} subtestCode={subtestCode} subtestName={subtestName}
+        currentIndex={currentIndex} items={items} answers={answers} checked={checked} doubtful={doubtful}
+        sectionStepLabel={sectionStepLabel} remainingSeconds={remainingSeconds} elapsedSeconds={elapsedSeconds}
+        onSelectIndex={setCurrentIndex} onOpenDrawer={() => setDrawerOpen(true)}
         onBack={() => (isSimulation ? setConfirmAction('exit_exam') : navigate(exitPath))}
       />
       <QuestionView

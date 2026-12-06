@@ -22,6 +22,7 @@ interface QuizHeaderProps {
   doubtful?: Record<string, boolean>;
   sectionStepLabel?: string;
   remainingSeconds?: number;
+  elapsedSeconds?: number;
   onSelectIndex: (idx: number) => void;
   onOpenDrawer?: () => void;
   onBack: () => void;
@@ -38,17 +39,27 @@ export function QuizHeader({
   doubtful,
   sectionStepLabel,
   remainingSeconds,
+  elapsedSeconds,
   onSelectIndex,
   onOpenDrawer,
   onBack,
 }: QuizHeaderProps) {
   const isSimulation = mode === 'simulation';
-  const isLowTime = isSimulation && (remainingSeconds ?? 0) < 60;
+  const safeRemaining = remainingSeconds ?? 0;
+  const simulationTimerTone =
+    safeRemaining < 60
+      ? 'clay-feedback-wrong'
+      : safeRemaining < 180
+        ? 'clay-feedback-doubt'
+        : 'clay-inset text-[#1D2042]';
+  const subtitleLabel = isSimulation
+    ? `${sectionStepLabel ? `${sectionStepLabel} · ` : ''}Soal ${currentIndex + 1}/${items.length}`
+    : `${mode === 'error_bank' ? 'Drill' : 'Latihan'} · Soal ${currentIndex + 1}/${items.length}`;
 
   return (
     <header className="clay-card p-4 flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
+        <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
             type="button"
             onClick={onBack}
@@ -57,50 +68,50 @@ export function QuizHeader({
           >
             <ArrowLeft size={18} strokeWidth={1.75} />
           </button>
-          <span className="clay-inset px-3 py-1 text-xs font-semibold text-[#5D6BFF] shrink-0">
+          <span className="clay-inset px-2.5 py-1 text-xs font-semibold text-[#5D6BFF] shrink-0">
             {subtestCode}
           </span>
-          <div className="min-w-0">
+          <div className="min-w-0 flex-1">
             <h1 className="text-sm font-semibold text-[#1D2042] truncate">
               {subtestName}
             </h1>
-            {isSimulation && sectionStepLabel && (
-              <p className="text-[11px] font-medium text-[#7B84A6] tabular-nums">
-                {sectionStepLabel} · Soal {currentIndex + 1}/{items.length}
-              </p>
-            )}
+            <p className="text-[11px] font-medium text-[#7B84A6] tabular-nums truncate">
+              {subtitleLabel}
+            </p>
           </div>
         </div>
 
-        {isSimulation ? (
-          <div className="flex items-center gap-2 shrink-0">
-            <span
-              className={`px-3 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold tabular-nums ${
-                isLowTime
-                  ? 'clay-feedback-wrong'
-                  : 'clay-inset text-[#1D2042]'
-              }`}
-              aria-label="Sisa waktu subtes"
-            >
-              <Clock size={14} strokeWidth={1.75} />
-              {formatTimer(remainingSeconds ?? 0)}
-            </span>
-            {onOpenDrawer && (
-              <button
-                type="button"
-                onClick={onOpenDrawer}
-                aria-label="Daftar nomor soal"
-                className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042]"
+        <div className="flex items-center gap-1.5 shrink-0">
+          {isSimulation ? (
+            <>
+              <span
+                className={`px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold tabular-nums shrink-0 ${simulationTimerTone}`}
+                aria-label="Sisa waktu subtes"
               >
-                <LayoutGrid size={16} strokeWidth={1.75} />
-              </button>
-            )}
-          </div>
-        ) : (
-          <span className="text-xs font-semibold text-[#7B84A6] tabular-nums shrink-0">
-            {currentIndex + 1} / {items.length}
-          </span>
-        )}
+                <Clock size={14} strokeWidth={1.75} />
+                {formatTimer(safeRemaining)}
+              </span>
+              {onOpenDrawer && (
+                <button
+                  type="button"
+                  onClick={onOpenDrawer}
+                  aria-label="Daftar nomor soal"
+                  className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
+                >
+                  <LayoutGrid size={16} strokeWidth={1.75} />
+                </button>
+              )}
+            </>
+          ) : (
+            <span
+              className="clay-inset px-2.5 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold text-[#1D2042] tabular-nums shrink-0"
+              aria-label="Waktu pengerjaan berjalan"
+            >
+              <Clock size={14} strokeWidth={1.75} className="text-[#5D6BFF]" />
+              {formatTimer(elapsedSeconds ?? 0)}
+            </span>
+          )}
+        </div>
       </div>
 
       <nav

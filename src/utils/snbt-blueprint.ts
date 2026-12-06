@@ -163,7 +163,7 @@ export function buildSnbtGeneratorPrompt(config: GeneratorConfig): string {
     '=== KONTRAK SKEMA JSON KETAT (WAJIB PATUH 100%) ===',
     '1. Keluarkan HANYA 1 objek JSON mentah yang valid (tanpa teks pengantar atau penutup di luar JSON).',
     `2. Gunakan "id": "${packageId}", ID bacaan "${packageId}-p1", "${packageId}-p2", dst., dan ID soal unik "${packageId}-q1", "${packageId}-q2", dst. Pastikan setiap "question.subtest" sama persis dengan "section.code".`,
-    '3. Di dalam string JSON, seluruh perintah LaTeX wajib di-escape ganda (contoh: "$\\\\frac{x+1}{2}$", "$p \\\\implies q$", "$$x_p = -\\\\frac{b}{2a}$$").',
+    '3. Gunakan delimiter "$...$" untuk rumus inline dan "$$...$$" untuk rumus blok (hindari "\\\\(...\\\\)" atau "\\\\[...\\\\]"), serta escape ganda seluruh backslash LaTeX di dalam string JSON (contoh: "$\\\\frac{x+1}{2}$", "$p \\\\implies q$", "$$x_p = -\\\\frac{b}{2a}$$").',
     '4. DILARANG memakai simbol backtick Markdown untuk kata biasa. Gunakan tanda kutip biasa atau cetak miring *kata*.',
     '5. Format "explanation" WAJIB terstruktur dan lapang: pisahkan tiap bagian (**Langkah 1:**, **Langkah 2:**, **Kesimpulan:**, dan **Pengecoh:** untuk menjelaskan jebakan opsi salah) memakai double newline (\\\\n\\\\n di dalam string JSON). Letakkan rumus atau perhitungan kunci yang panjang di baris sendiri dengan $$...$$, lalu verifikasi ulang hitungan agar "correctKey" / "correctColumnIndex" (0 atau 1) / "acceptedAnswers" 100% akurat.',
     '6. Isi "durationSeconds" tiap subtes sebagai bilangan bulat positif realistis (jumlah soal subtes dikali estimasi detik/soal).',

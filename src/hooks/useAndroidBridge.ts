@@ -37,6 +37,21 @@ export function useAndroidBridge(): void {
   });
 
   useEffect(() => {
+    const handleContextMenu = (event: MouseEvent) => {
+      const target = event.target;
+      if (
+        target instanceof Element &&
+        target.closest('input, textarea, [contenteditable="true"], .allow-select')
+      ) {
+        return;
+      }
+      event.preventDefault();
+    };
+    document.addEventListener('contextmenu', handleContextMenu);
+    return () => document.removeEventListener('contextmenu', handleContextMenu);
+  }, []);
+
+  useEffect(() => {
     if (!Capacitor.isNativePlatform()) return;
 
     void StatusBar.setOverlaysWebView({ overlay: false }).catch(() => {});

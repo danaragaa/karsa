@@ -1,6 +1,10 @@
 import { Fragment, type ReactNode } from 'react';
-import katex from 'katex';
 import 'katex/dist/katex.min.css';
+import {
+  renderLatexToHtml,
+  tokenizeBlockMath,
+  tokenizeInline,
+} from '../../utils/math-tokenizer';
 
 interface MathTextProps {
   text: string;
@@ -9,44 +13,39 @@ interface MathTextProps {
   className?: string;
 }
 
-const INLINE_TOKEN_RE = /(\$[^$\n]+\$|\*\*[^*\n]+\*\*|\*[^*\n]+\*|`[^`\n]+`)/g;
-const BLOCK_MATH_RE = /(\$\$[\s\S]+?\$\$)/g;
 const CALLOUT_PREFIX_RE =
   /^(?:[-•]\s*)?(?:\*\*|\*)?((?:Analisis\s+)?Pengecoh|Jebakan(?:\s+Umum|\s+Opsi)?)(?:\*\*|\*)?\s*:(?:\*\*|\*)?\s*(.*)$/i;
 const STEP_PREFIX_RE =
   /^(?:[-•]\s*)?(?:\*\*|\*)?((?:Langkah|Tahap)\s+\d+(?:\s*\([^):\n]+\))?|Kesimpulan|Jawaban(?:\s+Akhir|\s+Benar)?)(?:\*\*|\*)?\s*:(?:\*\*|\*)?\s*(.*)$/i;
 
 function renderInline(segment: string, keyPrefix: string): ReactNode[] {
-  return segment.split(INLINE_TOKEN_RE).map((token, idx) => {
+  return tokenizeInline(segment).map((tok, idx) => {
     const key = `${keyPrefix}-${idx}`;
-    if (token.startsWith('$') && token.endsWith('$') && token.length > 2) {
-      const html = katex.renderToString(token.slice(1, -1), {
-        displayMode: false,
-        throwOnError: false,
-      });
+    if (tok.kind === 'math') {
+      const html = renderLatexToHtml(tok.latex, tok.display);
       return <span key={key} dangerouslySetInnerHTML={{ __html: html }} />;
     }
-    if (token.startsWith('**') && token.endsWith('**') && token.length > 4) {
+    if (tok.kind === 'bold') {
       return (
         <strong key={key} className="font-semibold text-[#1D2042]">
-          {token.slice(2, -2)}
+          {renderInline(tok.inner, `${key}-b`)}
         </strong>
       );
     }
-    if (token.startsWith('*') && token.endsWith('*') && token.length > 2) {
-      return <em key={key}>{token.slice(1, -1)}</em>;
+    if (tok.kind === 'italic') {
+      return <em key={key}>{renderInline(tok.inner, `${key}-i`)}</em>;
     }
-    if (token.startsWith('`') && token.endsWith('`') && token.length > 2) {
+    if (tok.kind === 'code') {
       return (
         <span
           key={key}
           className="font-medium text-[#1D2042] bg-[#E4E9F7]/70 px-1 rounded"
         >
-          {token.slice(1, -1)}
+          {tok.inner}
         </span>
       );
     }
-    return token;
+    return tok.value;
   });
 }
 
@@ -93,15 +92,12 @@ export function MathText({
     return <span className={className}>{renderInline(text, 'in')}</span>;
   }
 
-  const chunks = text.split(BLOCK_MATH_RE);
+  const chunks = tokenizeBlockMath(text);
   const nodes: ReactNode[] = [];
 
   chunks.forEach((chunk, chunkIdx) => {
-    if (chunk.startsWith('$$') && chunk.endsWith('$$') && chunk.length > 4) {
-      const html = katex.renderToString(chunk.slice(2, -2).trim(), {
-        displayMode: true,
-        throwOnError: false,
-      });
+    if (chunk.kind === 'display_math') {
+      const html = renderLatexToHtml(chunk.latex, true);
       nodes.push(
         <div
           key={`bm-${chunkIdx}`}
@@ -120,7 +116,7 @@ export function MathText({
       return;
     }
 
-    const trimmed = chunk.replace(/^\n+|\n+$/g, '');
+    const trimmed = chunk.content.replace(/^\n+|\n+$/g, '');
     if (!trimmed) return;
 
     if (spaced) {
