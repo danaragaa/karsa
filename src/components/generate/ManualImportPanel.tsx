@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { upsertPackageSafely } from '../../db/database';
 import { extractJsonFromAiOutput } from '../../utils/json-extractor';
+import { CopyRepairPromptButton } from './CopyRepairPromptButton';
 
 interface ManualImportPanelProps {
   rawJson: string;
@@ -168,6 +169,7 @@ export function ManualImportPanel({
               </li>
             ))}
           </ul>
+          <CopyRepairPromptButton rawOutput={rawJson} errors={validation.errors} />
         </div>
       )}
 

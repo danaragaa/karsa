@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { QuestionPackage } from '../types/snbt';
+import { findMissingContextIssues } from './context-validator.ts';
 
 export interface ValidationIssue {
   path: string;
@@ -184,6 +185,27 @@ function formatPath(path: PropertyKey[]): string {
     .join('');
 }
 
+function normalizeRawPackageAliases(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+  const obj = raw as Record<string, unknown>;
+  if (!Array.isArray(obj.subtests)) return raw;
+
+  obj.subtests.forEach((section) => {
+    if (!section || typeof section !== 'object' || Array.isArray(section)) return;
+    const sec = section as Record<string, unknown>;
+    if (!Array.isArray(sec.questions)) return;
+    sec.questions.forEach((question) => {
+      if (!question || typeof question !== 'object' || Array.isArray(question)) return;
+      const q = question as Record<string, unknown>;
+      if (q.passageId === undefined && typeof q.passage_id === 'string' && q.passage_id.trim()) {
+        q.passageId = q.passage_id.trim();
+      }
+    });
+  });
+
+  return raw;
+}
+
 export function parseAndValidatePackageJson(rawText: string): PackageValidationResult {
   let parsed: unknown;
   try {
@@ -200,7 +222,7 @@ export function parseAndValidatePackageJson(rawText: string): PackageValidationR
     };
   }
 
-  const result = QuestionPackageSchema.safeParse(parsed);
+  const result = QuestionPackageSchema.safeParse(normalizeRawPackageAliases(parsed));
   if (!result.success) {
     return {
       ok: false,
@@ -212,6 +234,11 @@ export function parseAndValidatePackageJson(rawText: string): PackageValidationR
   }
 
   const pkg = result.data as QuestionPackage;
+  const contextIssues = findMissingContextIssues(pkg);
+  if (contextIssues.length > 0) {
+    return { ok: false, errors: contextIssues };
+  }
+
   const subtestCount = pkg.subtests.filter((s) => s.questions.length > 0).length;
   const totalQuestions = pkg.subtests.reduce((sum, s) => sum + s.questions.length, 0);
 

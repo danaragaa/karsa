@@ -61,6 +61,7 @@ export function compileTryoutPackage(
           subtest: slot.subtest,
         };
         if (newPassageId) cloned.passageId = newPassageId;
+        else if (q.passageId) cloned.passageId = q.passageId;
         else delete cloned.passageId;
         return cloned;
       });

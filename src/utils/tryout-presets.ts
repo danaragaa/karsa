@@ -141,15 +141,50 @@ export function applyPresetToWorkspace(
   };
 }
 
+export type SlotBatchSizeMode = 'safe_10' | 'full_remaining';
+
 export interface NextSlotBatchPlan {
   count: number;
-  subBlockFocus?: PuSubBlockFocus;
+  subBlockFocus?: string;
 }
 
-export function computeNextSlotBatch(slot: TryoutSlot): NextSlotBatchPlan | null {
+function buildPuFullRemainingFocus(targetCount: number, filled: number): string {
+  const blockSize = Math.max(1, Math.floor(targetCount / 3));
+  const needInduktif = Math.max(0, blockSize - filled);
+  const needDeduktif = Math.max(0, blockSize * 2 - Math.max(filled, blockSize));
+  const needKuantitatif = Math.max(0, targetCount - Math.max(filled, blockSize * 2));
+
+  const candidates: { count: number; label: PuSubBlockFocus }[] = [
+    { count: needInduktif, label: 'Penalaran Induktif' },
+    { count: needDeduktif, label: 'Penalaran Deduktif' },
+    { count: needKuantitatif, label: 'Penalaran Kuantitatif' },
+  ];
+  const parts = candidates.filter((p) => p.count > 0);
+
+  if (parts.length === 1) return parts[0].label;
+  if (parts.length === 2) {
+    return `Wajib berurutan: ${parts[0].count} soal ${parts[0].label}, dilanjutkan ${parts[1].count} soal ${parts[1].label}`;
+  }
+  return `Wajib berurutan: ${parts[0].count} soal ${parts[0].label}, dilanjutkan ${parts[1].count} soal ${parts[1].label}, lalu ${parts[2].count} soal ${parts[2].label}`;
+}
+
+export function computeNextSlotBatch(
+  slot: TryoutSlot,
+  mode: SlotBatchSizeMode = 'safe_10',
+): NextSlotBatchPlan | null {
   const filled = slot.questions.length;
   const remaining = slot.targetCount - filled;
   if (remaining <= 0) return null;
+
+  if (mode === 'full_remaining') {
+    if (slot.subtest === 'PU') {
+      return {
+        count: remaining,
+        subBlockFocus: buildPuFullRemainingFocus(slot.targetCount, filled),
+      };
+    }
+    return { count: remaining };
+  }
 
   if (slot.subtest === 'PU') {
     const blockSize = Math.max(1, Math.floor(slot.targetCount / 3));

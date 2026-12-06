@@ -2,7 +2,7 @@
 
 **Offline-first UTBK-SNBT exam simulator, structured syllabus roadmap, and hybrid multimodal AI question generator for Android & Web.**
 
-![Version](https://img.shields.io/badge/version-1.2.0-4F46E5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.3.1-4F46E5?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -17,13 +17,13 @@
 
 ### Key Highlights
 
-* **Zero-to-HOTS Offline Syllabus Roadmap:** 27 modular topics across all 7 SNBT subtests (*Fondasi → Inti → HOTS*) with KaTeX math rendering, common UTBK trap patterns, mastery tracking, and auto-saved personal notes.
-* **Hybrid AI Question Generator (API + Zero-API Fallback):**
+* **Zero-to-HOTS Offline Syllabus Roadmap (38 Topics):** Complete 38-topic curriculum across all 7 SNBT subtests (*Fondasi → Inti → HOTS*) with KaTeX math rendering, common UTBK trap patterns, **Active Recall Worked Examples** (collapsible step-by-step walkthroughs on every topic), mastery tracking, and auto-saved personal notes.
+* **Hybrid AI Question Generator (SNPMB 2026/2027 Calibrated):**
   * **Path A (BYOK Gemini REST API):** Direct client-side multimodal `fetch` supporting **YouTube URLs**, **PDF/photo notes (`<= 12 MB`)**, and syllabus topics with configurable model IDs (default `gemini-4-hydrogen`), thinking-part filtering, and **1× automatic Zod schema repair**.
-  * **Path B (Free Mode — 1-Click Copy/Paste):** Shares the same `snbt-blueprint` calibration engine (injecting authentic UTBK formats such as Data Sufficiency `(1)/(2)` and `P` vs `Q` comparisons) with a string-aware JSON extractor. Automatically offers 1-click fallback when hitting API `429` rate limits.
-* **195-Minute Try Out Builder (`/tryout-builder`):** Assembles official **Full SNBT (160 questions / 195 min)** or **Half (80 questions / 97.5 min)** packages from deduplicated local question pools or resumable 10-question batches, remapping question and passage IDs to prevent collisions.
+  * **Path B (Free Mode — 1-Click Copy/Paste):** Shares the same 2026/2027 `snbt-blueprint` calibration engine (Data Sufficiency edge cases, `P` vs `Q`, 3-pillar PBM, scientific LBI, Formulating→Employing→Interpreting PM, anti-longest-option guardrails, plus optional **Few-Shot Real Exam / FR Style Reference**) with a string-aware JSON extractor and automatic `429` fallback.
+* **195-Minute Try Out Builder (`/tryout-builder`):** Assembles official **Full SNBT (160 questions / 195 min)** or **Half (80 questions / 97.5 min)** packages from deduplicated local question pools, resumable 10-question API batches, or **full-slot Free Mode batches** (with automatic ordered PU 3-block distributions), remapping question and passage IDs cleanly.
 * **Process-Kill Resilient Exam Engine:** Continuous IndexedDB auto-save drafts (`activeDrafts`), background-safe delta timer (freezes cleanly on incoming phone calls/app switches), Screen Wake Lock, optional **Strict PU 3×10 min** runtime split (Inductive / Deductive / Quantitative), and inter-block transition overlays.
-* **Error Bank, Pacing Analytics, & Local Backup:** Automatically tracks wrong and slow (`> 120s`) questions, benchmarks actual seconds-per-question against official SNPMB pacing targets, and supports atomic Merge/Replace `.json` backups (explicitly excluding API keys).
+* **Active Error Bank Drill, Cross-Session 7-Subtest Mastery Map, & Local Backup:** Launch targeted cross-package **Active Drill** sessions directly from the Error Bank (auto-mastering questions on correct answers), inspect aggregated **7-Subtest Strength & Pacing** priorities across all sessions on `/history`, and perform atomic Merge/Replace `.json` backups (explicitly excluding API keys).
 
 ### Screenshots
 
@@ -66,12 +66,12 @@ src/
 ├── components/
 │   ├── clay/        # Reusable clay UI cards, BottomNav, BackupRestoreModal, PackageManagerBar
 │   ├── generate/    # Hybrid generator forms, AI settings modal, auto/manual panels
-│   ├── history/     # Session history cards
+│   ├── history/     # Session history & 7-subtest cross-session mastery cards
 │   ├── math/        # KaTeX + formatted explanation renderer (MathText)
 │   ├── quiz/        # Exam header, question renderers, pacing analytics, overlays
-│   ├── study/       # Offline syllabus topic detail sheet
+│   ├── study/       # Offline syllabus topic detail sheet & Active Recall WorkedExampleCard
 │   └── tryout/      # Try Out Builder slot cards, header controls, batch import modal
-├── data/syllabus/   # Modular 27-topic offline syllabus across 7 subtests
+├── data/syllabus/   # Modular 38-topic offline syllabus across 7 subtests (12 files)
 ├── db/              # Dexie v3 database, AI settings, simulation drafts, tryout workspaces
 ├── hooks/           # Android bridge, background-safe timer, wake lock, draft auto-save
 ├── pages/           # Lazy-loaded routes (dashboard, materi, generate, tryout-builder, quiz, result, history, error-bank)

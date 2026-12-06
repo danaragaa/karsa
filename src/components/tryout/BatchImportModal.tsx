@@ -5,7 +5,8 @@ import type { TryoutDifficulty, TryoutSlot } from '../../types/tryout';
 import { copyTextWithFallback } from '../../utils/gemini-helpers';
 import { extractJsonFromAiOutput } from '../../utils/json-extractor';
 import { buildSnbtGeneratorPrompt, createSeedSuffix } from '../../utils/snbt-blueprint';
-import { computeNextSlotBatch } from '../../utils/tryout-presets';
+import { computeNextSlotBatch, type SlotBatchSizeMode } from '../../utils/tryout-presets';
+import { CopyRepairPromptButton } from '../generate/CopyRepairPromptButton';
 
 interface BatchImportModalProps {
   slot: TryoutSlot;
@@ -21,11 +22,16 @@ export function BatchImportModal({
   onClose,
 }: BatchImportModalProps) {
   const [seedSuffix, setSeedSuffix] = useState(() => createSeedSuffix());
+  const [batchMode, setBatchMode] = useState<SlotBatchSizeMode>('full_remaining');
   const [rawJson, setRawJson] = useState('');
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
   const [importWarning, setImportWarning] = useState<string | null>(null);
 
-  const nextBatch = computeNextSlotBatch(slot);
+  const remaining = Math.max(0, slot.targetCount - slot.questions.length);
+  const safeBatch = computeNextSlotBatch(slot, 'safe_10');
+  const safeCount = safeBatch?.count ?? 10;
+  const effectiveMode: SlotBatchSizeMode = remaining > 10 ? batchMode : 'safe_10';
+  const nextBatch = computeNextSlotBatch(slot, effectiveMode);
   const batchCount = nextBatch?.count ?? 5;
   const subBlockFocus = nextBatch?.subBlockFocus;
 
@@ -111,8 +117,31 @@ export function BatchImportModal({
           </button>
         </div>
 
+        {remaining > 10 && (
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={() => setBatchMode('full_remaining')}
+              className={`py-2 px-2.5 text-xs font-semibold tabular-nums ${
+                batchMode === 'full_remaining' ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
+              }`}
+            >
+              Langsung Penuh ({remaining} soal)
+            </button>
+            <button
+              type="button"
+              onClick={() => setBatchMode('safe_10')}
+              className={`py-2 px-2.5 text-xs font-semibold tabular-nums ${
+                batchMode === 'safe_10' ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
+              }`}
+            >
+              Bertahap ({safeCount} soal)
+            </button>
+          </div>
+        )}
+
         {subBlockFocus && (
-          <p className="text-xs font-medium text-[#5D6BFF] bg-[#EEF1FF] px-3 py-1.5 rounded-xl">
+          <p className="text-xs font-medium text-[#5D6BFF] bg-[#EEF1FF] px-3 py-1.5 rounded-xl leading-relaxed">
             Fokus sub-blok: {subBlockFocus}
           </p>
         )}
@@ -125,6 +154,12 @@ export function BatchImportModal({
           <Copy size={14} strokeWidth={2} />
           1. Salin Prompt Batch ({batchCount} Soal {slot.subtest})
         </button>
+
+        {batchCount >= 20 && (
+          <p className="text-[11px] text-[#7B84A6] leading-relaxed">
+            Jika output JSON terpotong oleh AI gratis, beralih ke mode Bertahap ({safeCount} soal).
+          </p>
+        )}
 
         {copyNotice && (
           <p className="text-xs font-medium text-[#16A34A] bg-[#DCFCE7] px-3 py-2 rounded-xl">
@@ -149,9 +184,19 @@ export function BatchImportModal({
         </label>
 
         {extraction && !extraction.ok && (
-          <div className="bg-[#FEE2E2] text-[#DC2626] px-3 py-2 rounded-xl text-xs flex items-start gap-2">
-            <AlertCircle size={15} className="shrink-0 mt-0.5" />
-            <span>{extraction.errors[0]?.message ?? 'Format JSON belum valid.'}</span>
+          <div className="bg-[#FEE2E2] text-[#DC2626] px-3 py-2.5 rounded-xl text-xs flex flex-col gap-2">
+            <div className="flex items-start gap-2 font-semibold">
+              <AlertCircle size={15} className="shrink-0 mt-0.5" />
+              <span>Validasi gagal ({extraction.errors.length} masalah)</span>
+            </div>
+            <ul className="max-h-28 overflow-y-auto flex flex-col gap-1">
+              {extraction.errors.slice(0, 4).map((err, idx) => (
+                <li key={`${err.path}-${idx}`} className="leading-relaxed">
+                  <span className="font-mono font-semibold">{err.path}</span>: {err.message}
+                </li>
+              ))}
+            </ul>
+            <CopyRepairPromptButton rawOutput={rawJson} errors={extraction.errors} />
           </div>
         )}
 
