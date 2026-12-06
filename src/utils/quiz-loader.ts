@@ -5,6 +5,7 @@ import {
   resolveResumableDraft,
   type ResolvedSimulationDraft,
 } from '../db/simulation-drafts';
+import { applyStrictPuSplit } from './strict-pu';
 import type {
   Passage,
   Question,
@@ -29,6 +30,7 @@ export interface ParsedQuizParams {
   packageId: string | null;
   subtest: SubtestCode | null;
   resume: boolean;
+  strictPu: boolean;
 }
 
 export interface LoadedQuizBundle {
@@ -37,6 +39,7 @@ export interface LoadedQuizBundle {
   passageMap: Map<string, Passage>;
   questionPackageMap: Record<string, string>;
   resumedDraft?: ResolvedSimulationDraft | null;
+  strictPu?: boolean;
 }
 
 export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams {
@@ -55,6 +58,7 @@ export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams
     packageId: searchParams.get('packageId'),
     subtest,
     resume: searchParams.get('resume') === '1',
+    strictPu: searchParams.get('strictPu') === '1',
   };
 }
 
@@ -131,7 +135,24 @@ export async function loadQuizBundle(
   const filtered = params.subtest
     ? pkg.subtests.filter((s) => s.code === params.subtest)
     : pkg.subtests;
-  const sections = filtered.filter((s) => s.questions.length > 0);
+  const rawSections = filtered.filter((s) => s.questions.length > 0);
+
+  let savedDraft = null;
+  let effectiveStrictPu = false;
+  if (params.mode === 'simulation') {
+    if (params.resume) {
+      savedDraft = await getActiveSimulationDraft();
+      effectiveStrictPu = Boolean(savedDraft?.strictPu ?? params.strictPu);
+    } else {
+      effectiveStrictPu = Boolean(params.strictPu);
+      await clearActiveSimulationDraft();
+    }
+  }
+
+  const sections =
+    params.mode === 'simulation'
+      ? applyStrictPuSplit(rawSections, effectiveStrictPu)
+      : rawSections;
 
   const passageMap = new Map<string, Passage>();
   pkg.passages.forEach((p) => passageMap.set(p.id, p));
@@ -144,19 +165,21 @@ export async function loadQuizBundle(
   });
 
   let resumedDraft: ResolvedSimulationDraft | null = null;
-  if (params.mode === 'simulation') {
-    if (params.resume) {
-      const savedDraft = await getActiveSimulationDraft();
-      const valid = resolveResumableDraft(savedDraft, pkg, sections);
-      if (valid) {
-        resumedDraft = valid;
-      } else if (savedDraft) {
-        await clearActiveSimulationDraft();
-      }
+  if (params.mode === 'simulation' && params.resume && savedDraft) {
+    const valid = resolveResumableDraft(savedDraft, pkg, sections);
+    if (valid) {
+      resumedDraft = valid;
     } else {
       await clearActiveSimulationDraft();
     }
   }
 
-  return { pkg, sections, passageMap, questionPackageMap, resumedDraft };
+  return {
+    pkg,
+    sections,
+    passageMap,
+    questionPackageMap,
+    resumedDraft,
+    strictPu: effectiveStrictPu,
+  };
 }

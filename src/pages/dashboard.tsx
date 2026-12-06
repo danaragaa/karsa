@@ -1,7 +1,7 @@
 import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { RotateCcw, Timer } from 'lucide-react';
 import { BottomNav } from '../components/clay/BottomNav';
+import { DashboardActionGrid } from '../components/clay/DashboardActionGrid';
 import { DashboardHeroCard } from '../components/clay/DashboardHeroCard';
 import { PackageManagerBar } from '../components/clay/PackageManagerBar';
 import { ResumeSimulationCard } from '../components/clay/ResumeSimulationCard';
@@ -12,8 +12,10 @@ import { clearActiveSimulationDraft, getActiveSimulationDraft } from '../db/simu
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { QuestionPackage, SubtestCode } from '../types/snbt';
 import type { SimulationDraftRecord } from '../types/tryout';
+import { canSplitPuStrictly } from '../utils/strict-pu';
 
 const ImportPackageModal = lazy(() => import('../components/clay/ImportPackageModal'));
+const BackupRestoreModal = lazy(() => import('../components/clay/BackupRestoreModal'));
 
 async function fetchDashboardSnapshot() {
   await initAndSeedDb();
@@ -28,6 +30,7 @@ async function fetchDashboardSnapshot() {
   return {
     pkgs,
     simCount: sessions.filter((s) => s.mode === 'simulation').length,
+    totalSessionCount: sessions.length,
     errorCount: errors.filter((e) => !e.mastered).length,
     validDraft,
   };
@@ -38,22 +41,27 @@ export default function DashboardPage() {
   const [packages, setPackages] = useState<QuestionPackage[]>([]);
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const [simSessionCount, setSimSessionCount] = useState(0);
+  const [totalSessionCount, setTotalSessionCount] = useState(0);
   const [unmasteredErrorCount, setUnmasteredErrorCount] = useState(0);
   const [activeDraft, setActiveDraft] = useState<SimulationDraftRecord | null>(null);
+  const [strictPuEnabled, setStrictPuEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
   const [packageSheetOpen, setPackageSheetOpen] = useState(false);
 
-  useHardwareBackHandler(importOpen || packageSheetOpen, () => {
-    if (importOpen) setImportOpen(false);
+  useHardwareBackHandler(importOpen || backupOpen || packageSheetOpen, () => {
+    if (backupOpen) setBackupOpen(false);
+    else if (importOpen) setImportOpen(false);
     else setPackageSheetOpen(false);
   });
 
   const applySnapshot = useCallback((snap: Awaited<ReturnType<typeof fetchDashboardSnapshot>>) => {
     setPackages(snap.pkgs);
     setSimSessionCount(snap.simCount);
+    setTotalSessionCount(snap.totalSessionCount);
     setUnmasteredErrorCount(snap.errorCount);
     setActiveDraft(snap.validDraft);
   }, []);
@@ -104,11 +112,15 @@ export default function DashboardPage() {
   const availableSubtests = new Set(activePackage.subtests.filter((s) => s.questions.length > 0).map((s) => s.code)).size;
   const coveragePct = Math.round((availableSubtests / 7) * 100);
   const totalMinutes = Math.max(1, Math.round(activePackage.subtests.reduce((sum, s) => sum + s.durationSeconds, 0) / 60));
+  const canStrictPu = canSplitPuStrictly(activePackage.subtests);
 
   const handleOpenQuiz = (subtest?: SubtestCode, mode?: 'simulation') => {
     const params = new URLSearchParams({ packageId: activePackage.id });
     if (subtest) params.set('subtest', subtest);
     if (mode) params.set('mode', mode);
+    if (mode === 'simulation' && !subtest && canStrictPu && strictPuEnabled) {
+      params.set('strictPu', '1');
+    }
     navigate(`/quiz?${params.toString()}`);
   };
 
@@ -161,6 +173,7 @@ export default function DashboardPage() {
             availableSubtests={availableSubtests}
             coveragePct={coveragePct}
             onStartPractice={() => handleOpenQuiz()}
+            onOpenBackup={() => setBackupOpen(true)}
           />
 
           <TryoutPromoBanner onOpen={() => navigate('/tryout-builder')} />
@@ -177,33 +190,18 @@ export default function DashboardPage() {
             />
           )}
 
-          <button
-            type="button"
-            onClick={() => handleOpenQuiz(undefined, 'simulation')}
-            className="col-span-1 clay-card p-4 flex flex-col justify-between gap-3 text-left transition-transform active:scale-98"
-          >
-            <span className="clay-inset w-10 h-10 rounded-xl flex items-center justify-center text-[#1D2042]">
-              <Timer size={18} strokeWidth={1.75} />
-            </span>
-            <div>
-              <h2 className="text-sm font-semibold text-[#1D2042]">Simulasi UTBK</h2>
-              <p className="mt-1 text-xs text-[#7B84A6] tabular-nums">{totalMinutes} mnt · {simSessionCount} sesi</p>
-            </div>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate('/error-bank')}
-            className="col-span-1 clay-card p-4 flex flex-col justify-between gap-3 text-left transition-transform active:scale-98"
-          >
-            <span className="clay-inset w-10 h-10 rounded-xl flex items-center justify-center text-[#1D2042]">
-              <RotateCcw size={18} strokeWidth={1.75} />
-            </span>
-            <div>
-              <h2 className="text-sm font-semibold text-[#1D2042]">Error Bank</h2>
-              <p className="mt-1 text-xs text-[#7B84A6] tabular-nums">{unmasteredErrorCount} perlu diulang</p>
-            </div>
-          </button>
+          <DashboardActionGrid
+            totalMinutes={totalMinutes}
+            simSessionCount={simSessionCount}
+            totalSessionCount={totalSessionCount}
+            unmasteredErrorCount={unmasteredErrorCount}
+            canStrictPu={canStrictPu}
+            strictPuEnabled={strictPuEnabled}
+            onToggleStrictPu={() => setStrictPuEnabled((prev) => !prev)}
+            onStartSimulation={() => handleOpenQuiz(undefined, 'simulation')}
+            onOpenErrorBank={() => navigate('/error-bank')}
+            onOpenHistory={() => navigate('/history')}
+          />
 
           <SubtestBentoCard
             pkg={activePackage}
@@ -221,6 +219,20 @@ export default function DashboardPage() {
             existingPackageIds={packages.map((p) => p.id)}
             onImported={(pkg) => void handleImported(pkg)}
             onClose={() => setImportOpen(false)}
+          />
+        </Suspense>
+      )}
+
+      {backupOpen && (
+        <Suspense fallback={null}>
+          <BackupRestoreModal
+            onRestored={async (msg) => {
+              setBackupOpen(false);
+              setSelectedPackageId(null);
+              await refreshData();
+              setNotice(msg);
+            }}
+            onClose={() => setBackupOpen(false)}
           />
         </Suspense>
       )}

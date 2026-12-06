@@ -16,6 +16,7 @@ import type { Question, SubtestCode, UserAnswer } from '../types/snbt';
 import { evaluateQuestionAnswer, isAnswerComplete } from '../utils/quiz-evaluator';
 import { parseQuizParams, type LoadedQuizBundle } from '../utils/quiz-loader';
 import { buildSessionRecord } from '../utils/session-stats';
+import { getSectionKey } from '../utils/strict-pu';
 
 interface QuizItem {
   question: Question;
@@ -38,6 +39,7 @@ export default function QuizPage() {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [doubtful, setDoubtful] = useState<Record<string, boolean>>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [isTransitioning, setIsTransitioning] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
   const [hydration, setHydration] = useState<{
     startedAt: string;
@@ -54,12 +56,8 @@ export default function QuizPage() {
     setDoubtful(state.doubtful);
     setSectionIndex(state.sectionIndex);
     setCurrentIndex(state.currentIndex);
-    setHydration({
-      startedAt: state.startedAt,
-      key: state.hydrationKey,
-      timeSpent: state.initialTimeSpent,
-      sectionRemaining: state.initialSectionRemaining,
-    });
+    setIsTransitioning(false);
+    setHydration({ startedAt: state.startedAt, key: state.hydrationKey, timeSpent: state.initialTimeSpent, sectionRemaining: state.initialSectionRemaining });
     setBundle(state.bundle);
   }, []);
 
@@ -107,17 +105,19 @@ export default function QuizPage() {
     if (!isLastSection) {
       setSectionIndex((prev) => prev + 1);
       setCurrentIndex(0);
+      setIsTransitioning(true);
     } else {
       void finalizeSession();
     }
   };
 
+  const activeSectionKey = isSimulation && activeSection ? getSectionKey(activeSection, sectionIndex) : '';
   const { timeSpent, remainingSeconds, flushQuestionTime } = useQuizTimer({
     activeQuestionId: currentQuestionId,
     isQuestionPaused: !isSimulation ? isCurrentChecked : false,
     isSimulation,
-    isPaused: isSimulation && isBackgrounded,
-    sectionKey: isSimulation && activeSection ? `${activeSection.code}-${sectionIndex}` : '',
+    isPaused: isSimulation && (isBackgrounded || isTransitioning),
+    sectionKey: activeSectionKey,
     sectionDurationSeconds: activeSection?.durationSeconds ?? 0,
     hydrationKey: hydration.key,
     initialTimeSpent: hydration.timeSpent,
@@ -128,11 +128,12 @@ export default function QuizPage() {
   const { flushDraftNow, completeDraftNow, discardDraftNow } = useSimulationDraft({
     enabled: isSimulation && Boolean(bundle),
     isBackgrounded,
+    isTransitioning,
     bundle,
     subtestFilter: subtest,
     sectionIndex,
     currentIndex,
-    remainingSeconds,
+    remainingSeconds: isTransitioning ? (activeSection?.durationSeconds ?? remainingSeconds) : remainingSeconds,
     answers,
     doubtful,
     timeSpent,
@@ -172,37 +173,18 @@ export default function QuizPage() {
   return (
     <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex flex-col gap-4">
       <QuizHeader
-        mode={mode}
-        subtestCode={subtestCode}
-        subtestName={subtestName}
-        currentIndex={currentIndex}
-        items={items}
-        answers={answers}
-        checked={checked}
-        doubtful={doubtful}
-        sectionStepLabel={sectionStepLabel}
-        remainingSeconds={remainingSeconds}
-        onSelectIndex={setCurrentIndex}
-        onOpenDrawer={() => setDrawerOpen(true)}
+        mode={mode} subtestCode={subtestCode} subtestName={subtestName} currentIndex={currentIndex} items={items}
+        answers={answers} checked={checked} doubtful={doubtful} sectionStepLabel={sectionStepLabel}
+        remainingSeconds={remainingSeconds} onSelectIndex={setCurrentIndex} onOpenDrawer={() => setDrawerOpen(true)}
         onBack={() => (isSimulation ? setConfirmAction('exit_exam') : navigate(exitPath))}
       />
       <QuestionView
-        question={question}
-        passage={passage}
-        answer={currentAnswer}
-        isChecked={!isSimulation && isCurrentChecked}
-        isCorrect={isCorrect}
-        timeSpentSeconds={timeSpent[question.id] ?? 0}
-        onAnswerChange={handleAnswerChange}
+        question={question} passage={passage} answer={currentAnswer} isChecked={!isSimulation && isCurrentChecked}
+        isCorrect={isCorrect} timeSpentSeconds={timeSpent[question.id] ?? 0} onAnswerChange={handleAnswerChange}
       />
       <QuizActionFooter
-        mode={mode}
-        isFirst={currentIndex === 0}
-        isLastItem={isLastItem}
-        isLastSection={isLastSection}
-        canCheck={canCheck}
-        isCurrentChecked={isCurrentChecked}
-        isDoubtful={Boolean(doubtful[question.id])}
+        mode={mode} isFirst={currentIndex === 0} isLastItem={isLastItem} isLastSection={isLastSection}
+        canCheck={canCheck} isCurrentChecked={isCurrentChecked} isDoubtful={Boolean(doubtful[question.id])}
         onCheck={() => canCheck && setChecked((prev) => ({ ...prev, [question.id]: true }))}
         onToggleDoubt={() => setDoubtful((prev) => ({ ...prev, [question.id]: !prev[question.id] }))}
         onPrev={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
@@ -214,6 +196,9 @@ export default function QuizPage() {
       />
       <QuizOverlays
         isSimulation={isSimulation}
+        isTransitioning={isTransitioning}
+        sectionIndex={sectionIndex}
+        totalSections={activeSections.length}
         drawerOpen={drawerOpen}
         activeSection={activeSection}
         sectionStepLabel={sectionStepLabel}
@@ -239,6 +224,7 @@ export default function QuizPage() {
           void discardDraftNow().then(() => navigate('/'));
         }}
         onAdvanceSimulation={advanceOrSubmitSimulation}
+        onFinishTransition={() => setIsTransitioning(false)}
       />
     </main>
   );

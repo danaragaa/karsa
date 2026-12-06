@@ -1,16 +1,27 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { PacingAnalysisCard } from '../components/quiz/PacingAnalysisCard';
 import { QuestionView } from '../components/quiz/QuestionView';
 import { ResultOverview } from '../components/quiz/ResultOverview';
 import { db, initAndSeedDb } from '../db/database';
+import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { Passage, Question, QuestionPackage, QuizSessionRecord } from '../types/snbt';
 
 type ReviewFilter = 'all' | 'wrong';
 
 export default function ResultPage() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const { sessionId } = useParams();
+
+  const fromHistory =
+    searchParams.get('from') === 'history' ||
+    (location.state as { from?: string } | null)?.from === '/history';
+  const backTarget = fromHistory ? '/history' : '/';
+
+  useHardwareBackHandler(fromHistory, () => navigate('/history', { replace: true }));
 
   const numericId = Number(sessionId);
   const isValidId = Boolean(sessionId && Number.isInteger(numericId) && numericId > 0);
@@ -84,10 +95,10 @@ export default function ResultPage() {
           {!loading && (
             <button
               type="button"
-              onClick={() => navigate('/')}
+              onClick={() => navigate(backTarget)}
               className="clay-accent px-5 py-3 text-sm font-semibold text-white"
             >
-              Kembali ke Dashboard
+              {fromHistory ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard'}
             </button>
           )}
         </div>
@@ -105,18 +116,19 @@ export default function ResultPage() {
       <header className="clay-card p-4 flex items-center gap-3">
         <button
           type="button"
-          onClick={() => navigate('/')}
-          aria-label="Kembali ke Dashboard"
+          onClick={() => navigate(backTarget)}
+          aria-label={fromHistory ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard'}
           className="clay-btn w-9 h-9 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0"
         >
           <ArrowLeft size={18} strokeWidth={1.75} />
         </button>
         <h1 className="text-sm font-semibold text-[#1D2042]">
-          Evaluasi & Pembahasan
+          Evaluasi &amp; Pembahasan
         </h1>
       </header>
 
       <ResultOverview session={session} />
+      <PacingAnalysisCard session={session} />
 
       <section className="flex flex-col gap-3" aria-label="Review soal">
         <div className="grid grid-cols-2 gap-2">
@@ -188,10 +200,10 @@ export default function ResultPage() {
 
       <button
         type="button"
-        onClick={() => navigate('/')}
+        onClick={() => navigate(backTarget)}
         className="clay-accent w-full py-3 px-4 text-sm font-semibold text-white mt-2"
       >
-        Kembali ke Dashboard
+        {fromHistory ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard'}
       </button>
     </main>
   );

@@ -1,9 +1,13 @@
 import type { SubtestCode, SubtestSection, UserAnswer } from '../../types/snbt';
 import { ConfirmSubmitModal, type ConfirmAction } from './ConfirmSubmitModal';
 import { QuestionNavDrawer } from './QuestionNavDrawer';
+import { SectionTransitionBanner } from './SectionTransitionBanner';
 
 interface QuizOverlaysProps {
   isSimulation: boolean;
+  isTransitioning: boolean;
+  sectionIndex: number;
+  totalSections: number;
   drawerOpen: boolean;
   activeSection: SubtestSection | null;
   sectionStepLabel: string;
@@ -22,10 +26,14 @@ interface QuizOverlaysProps {
   onSaveAndExit: () => void;
   onDiscardAndExit: () => void;
   onAdvanceSimulation: () => void;
+  onFinishTransition: () => void;
 }
 
 export function QuizOverlays({
   isSimulation,
+  isTransitioning,
+  sectionIndex,
+  totalSections,
   drawerOpen,
   activeSection,
   sectionStepLabel,
@@ -44,9 +52,20 @@ export function QuizOverlays({
   onSaveAndExit,
   onDiscardAndExit,
   onAdvanceSimulation,
+  onFinishTransition,
 }: QuizOverlaysProps) {
   return (
     <>
+      {isSimulation && isTransitioning && activeSection && !confirmAction && (
+        <SectionTransitionBanner
+          key={`${activeSection.code}-${sectionIndex}`}
+          section={activeSection}
+          sectionIndex={sectionIndex}
+          totalSections={totalSections}
+          onStartNow={onFinishTransition}
+        />
+      )}
+
       {isSimulation && drawerOpen && activeSection && (
         <QuestionNavDrawer
           subtestCode={activeSection.code}

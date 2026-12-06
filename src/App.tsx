@@ -9,6 +9,7 @@ const ErrorBankPage = lazy(() => import('./pages/error-bank'));
 const MateriPage = lazy(() => import('./pages/materi'));
 const GeneratePage = lazy(() => import('./pages/generate'));
 const TryoutBuilderPage = lazy(() => import('./pages/tryout-builder'));
+const HistoryPage = lazy(() => import('./pages/history'));
 
 function RouteFallback({ label }: { label: string }) {
   return (
@@ -73,6 +74,14 @@ function AppRoutes() {
         element={
           <Suspense fallback={<RouteFallback label="Memuat perakit Try Out" />}>
             <TryoutBuilderPage />
+          </Suspense>
+        }
+      />
+      <Route
+        path="/history"
+        element={
+          <Suspense fallback={<RouteFallback label="Memuat riwayat sesi" />}>
+            <HistoryPage />
           </Suspense>
         }
       />

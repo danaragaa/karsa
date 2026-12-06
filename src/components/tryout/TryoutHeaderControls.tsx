@@ -17,6 +17,7 @@ interface TryoutHeaderControlsProps {
   onTitleChange: (title: string) => void;
   onPresetChange: (preset: TryoutPresetId) => void;
   onDifficultyChange: (difficulty: TryoutDifficulty) => void;
+  onStrictPuChange: (strictPu: boolean) => void;
   onFillFromPool: () => void;
   onAutoFillApi: () => void;
   onStopQueue: () => void;
@@ -43,6 +44,7 @@ export function TryoutHeaderControls({
   onTitleChange,
   onPresetChange,
   onDifficultyChange,
+  onStrictPuChange,
   onFillFromPool,
   onAutoFillApi,
   onStopQueue,
@@ -162,6 +164,31 @@ export function TryoutHeaderControls({
             })}
           </div>
         </div>
+
+        <button
+          type="button"
+          disabled={isBusy}
+          onClick={() => onStrictPuChange(!(workspace.strictPu ?? true))}
+          className="clay-inset px-3.5 py-2.5 rounded-xl flex items-center justify-between gap-2 text-left disabled:opacity-50"
+        >
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-[#1D2042]">
+              Mode Ketat PU ({workspace.preset === 'full_195' ? '3×10 mnt' : '3×5 mnt'})
+            </p>
+            <p className="text-[11px] text-[#7B84A6]">
+              Pecah PU jadi Induktif · Deduktif · Kuantitatif
+            </p>
+          </div>
+          <span
+            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ${
+              (workspace.strictPu ?? true)
+                ? 'bg-[#5D6BFF] text-white'
+                : 'bg-[#CBD5E1] text-[#1D2042]'
+            }`}
+          >
+            {(workspace.strictPu ?? true) ? 'Aktif' : 'Nonaktif'}
+          </span>
+        </button>
 
         <div className="grid grid-cols-2 gap-2 pt-1">
           <button

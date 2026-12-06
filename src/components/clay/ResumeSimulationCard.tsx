@@ -22,6 +22,9 @@ export function ResumeSimulationCard({
     if (draft.subtestFilter) {
       params.set('subtest', draft.subtestFilter);
     }
+    if (draft.strictPu) {
+      params.set('strictPu', '1');
+    }
     onResume(`/quiz?${params.toString()}`);
   };
 
@@ -46,8 +49,8 @@ export function ResumeSimulationCard({
       </div>
 
       <p className="text-xs text-[#7B84A6] tabular-nums">
-        Subtes {draft.subtestIndex + 1}/{draft.totalSubtests} · {draft.answeredCount}/
-        {draft.totalQuestions} soal terjawab
+        {draft.strictPu ? 'Blok' : 'Subtes'} {draft.subtestIndex + 1}/{draft.totalSubtests} ·{' '}
+        {draft.answeredCount}/{draft.totalQuestions} soal terjawab
       </p>
 
       <div className="flex items-center gap-2.5">

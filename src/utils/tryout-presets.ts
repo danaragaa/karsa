@@ -73,6 +73,7 @@ export function createEmptyWorkspace(
     title: preset === 'full_195' ? 'Try Out SNBT 195 Menit' : 'Mini Try Out SNBT 97,5 Menit',
     preset,
     difficulty,
+    strictPu: true,
     slots: spec.slots.map((slotSpec) => ({
       subtest: slotSpec.subtest,
       name: slotSpec.name,

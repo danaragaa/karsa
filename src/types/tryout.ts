@@ -10,6 +10,7 @@ export interface SimulationDraftRecord {
   packageId: string;
   packageTitle: string;
   subtestFilter?: SubtestCode | null;
+  strictPu?: boolean;
   subtestIndex: number;
   questionIndex: number;
   remainingSeconds: number;
@@ -45,6 +46,7 @@ export interface TryoutWorkspaceRecord {
   title: string;
   preset: TryoutPresetId;
   difficulty: TryoutDifficulty;
+  strictPu?: boolean;
   slots: TryoutSlot[];
   compiledPackageId?: string;
   updatedAt: string;

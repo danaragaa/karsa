@@ -12,6 +12,7 @@ import {
 } from '../types/tryout';
 import { isAnswerComplete } from '../utils/quiz-evaluator';
 import type { LoadedQuizBundle } from '../utils/quiz-loader';
+import { getSectionKey } from '../utils/strict-pu';
 
 export function useAppBackgrounded(enabled: boolean): boolean {
   const [isBackgrounded, setIsBackgrounded] = useState(false);
@@ -58,6 +59,7 @@ export function useAppBackgrounded(enabled: boolean): boolean {
 interface UseSimulationDraftParams {
   enabled: boolean;
   isBackgrounded: boolean;
+  isTransitioning?: boolean;
   bundle: LoadedQuizBundle | null;
   subtestFilter: SubtestCode | null;
   sectionIndex: number;
@@ -97,8 +99,8 @@ export function useSimulationDraft(params: UseSimulationDraftParams) {
     ).length;
 
     const elapsedPerSubtest: Record<string, number> = {};
-    cur.bundle.sections.forEach((section) => {
-      elapsedPerSubtest[section.code] = section.questions.reduce(
+    cur.bundle.sections.forEach((section, idx) => {
+      elapsedPerSubtest[getSectionKey(section, idx)] = section.questions.reduce(
         (sum, q) => sum + (cur.timeSpent[q.id] ?? 0),
         0,
       );
@@ -108,14 +110,22 @@ export function useSimulationDraft(params: UseSimulationDraftParams) {
       .filter(([, flagged]) => flagged)
       .map(([qId]) => qId);
 
+    const activeSectionDuration =
+      cur.bundle.sections[cur.sectionIndex]?.durationSeconds ?? cur.remainingSeconds;
+    const safeRemaining =
+      cur.isTransitioning || cur.remainingSeconds <= 0
+        ? Math.max(1, Math.round(activeSectionDuration))
+        : Math.max(1, Math.round(cur.remainingSeconds));
+
     return {
       id: ACTIVE_SIMULATION_DRAFT_ID,
       packageId: cur.bundle.pkg.id,
       packageTitle: cur.bundle.pkg.title,
       subtestFilter: cur.subtestFilter,
+      strictPu: Boolean(cur.bundle.strictPu),
       subtestIndex: cur.sectionIndex,
       questionIndex: cur.currentIndex,
-      remainingSeconds: Math.max(1, cur.remainingSeconds),
+      remainingSeconds: safeRemaining,
       totalSubtests: cur.bundle.sections.length,
       answeredCount,
       totalQuestions: allQuestions.length,

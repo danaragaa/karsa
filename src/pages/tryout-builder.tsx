@@ -130,7 +130,8 @@ export default function TryoutBuilderPage() {
       }
       await upsertPackageSafely(compiled.pkg);
       await persistWorkspace({ ...workspace, compiledPackageId: compiled.pkg.id });
-      navigate(`/quiz?packageId=${encodeURIComponent(compiled.pkg.id)}&mode=simulation`);
+      const strictQuery = (workspace.strictPu ?? true) ? '&strictPu=1' : '';
+      navigate(`/quiz?packageId=${encodeURIComponent(compiled.pkg.id)}&mode=simulation${strictQuery}`);
     } finally {
       setFinalizing(false);
     }
@@ -160,6 +161,7 @@ export default function TryoutBuilderPage() {
           onTitleChange={(title) => void persistWorkspace({ ...workspace, title })}
           onPresetChange={(preset: TryoutPresetId) => void persistWorkspace(applyPresetToWorkspace(workspace, preset))}
           onDifficultyChange={(difficulty: TryoutDifficulty) => void persistWorkspace({ ...workspace, difficulty })}
+          onStrictPuChange={(strictPu: boolean) => void persistWorkspace({ ...workspace, strictPu })}
           onFillFromPool={() => void handleFillFromPool()}
           onAutoFillApi={() => void queue.autoFillAllApi()}
           onStopQueue={queue.stopQueue}

@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, HardDriveDownload } from 'lucide-react';
 
 interface DashboardHeroCardProps {
   packageCount: number;
@@ -7,6 +7,7 @@ interface DashboardHeroCardProps {
   availableSubtests: number;
   coveragePct: number;
   onStartPractice: () => void;
+  onOpenBackup: () => void;
 }
 
 export function DashboardHeroCard({
@@ -16,6 +17,7 @@ export function DashboardHeroCard({
   availableSubtests,
   coveragePct,
   onStartPractice,
+  onOpenBackup,
 }: DashboardHeroCardProps) {
   return (
     <section
@@ -24,9 +26,19 @@ export function DashboardHeroCard({
     >
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-xl font-semibold tracking-tight text-white">Karsa</h1>
-        <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium text-white tabular-nums shrink-0">
-          {packageCount} paket · {totalQuestions} soal
-        </span>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium text-white tabular-nums">
+            {packageCount} paket · {totalQuestions} soal
+          </span>
+          <button
+            type="button"
+            onClick={onOpenBackup}
+            aria-label="Backup dan Pulihkan Data"
+            className="clay-btn-hero w-8 h-8 rounded-xl flex items-center justify-center text-white"
+          >
+            <HardDriveDownload size={15} strokeWidth={2} />
+          </button>
+        </div>
       </div>
 
       <div className="flex flex-col gap-2">
