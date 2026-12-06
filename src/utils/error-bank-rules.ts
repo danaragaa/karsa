@@ -34,7 +34,7 @@ export function computeNextErrorBankItem(
         wrongCount: existing?.wrongCount ?? 1,
         consecutiveCorrect,
         lastWrongAt: existing?.lastWrongAt ?? nowIso,
-        mastered: consecutiveCorrect >= 2,
+        mastered: true,
       };
     }
 

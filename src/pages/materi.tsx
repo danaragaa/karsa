@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronRight, StickyNote } from 'lucide-react';
 import { BottomNav } from '../components/clay/BottomNav';
 import { TopicDetailSheet } from '../components/study/TopicDetailSheet';
@@ -20,9 +21,11 @@ const STATUS_BADGE: Record<TopicMasteryStatus, { label: string; className: strin
 };
 
 export default function MateriPage() {
+  const [searchParams] = useSearchParams();
+  const initialSubtest = SUBTEST_FILTER_LIST.find((s) => s.code === searchParams.get('subtest'))?.code ?? 'ALL';
   const [progressMap, setProgressMap] = useState<Record<string, TopicProgressRecord>>({});
   const [unmasteredErrorCount, setUnmasteredErrorCount] = useState(0);
-  const [selectedSubtest, setSelectedSubtest] = useState<SubtestCode | 'ALL'>('ALL');
+  const [selectedSubtest, setSelectedSubtest] = useState<SubtestCode | 'ALL'>(initialSubtest);
   const [selectedTopicId, setSelectedTopicId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);

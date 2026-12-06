@@ -5,10 +5,10 @@ import {
   resolveResumableDraft,
   type ResolvedSimulationDraft,
 } from '../db/simulation-drafts';
+import { buildErrorDrillBundle } from './error-drill-loader';
 import { applyStrictPuSplit } from './strict-pu';
 import type {
   Passage,
-  Question,
   QuestionPackage,
   QuizSessionRecord,
   SubtestCode,
@@ -27,6 +27,7 @@ const VALID_SUBTESTS: readonly SubtestCode[] = [
 
 export interface ParsedQuizParams {
   mode: QuizSessionRecord['mode'];
+  source: 'error-bank' | null;
   packageId: string | null;
   subtest: SubtestCode | null;
   resume: boolean;
@@ -55,6 +56,7 @@ export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams
 
   return {
     mode,
+    source: searchParams.get('source') === 'error-bank' ? 'error-bank' : null,
     packageId: searchParams.get('packageId'),
     subtest,
     resume: searchParams.get('resume') === '1',
@@ -71,61 +73,9 @@ export async function loadQuizBundle(
     throw new Error('Paket soal tidak ditemukan');
   }
 
-  if (params.mode === 'error_bank') {
-    const activeErrors = (await db.errorBank.toArray()).filter(
-      (item) => !item.mastered && (!params.subtest || item.subtest === params.subtest),
-    );
-
-    const questionLookup = new Map<
-      string,
-      { question: Question; subtestName: string; packageId: string }
-    >();
-    const passageMap = new Map<string, Passage>();
-
-    packages.forEach((p) => {
-      p.passages.forEach((passage) => passageMap.set(passage.id, passage));
-      p.subtests.forEach((section) => {
-        section.questions.forEach((q) => {
-          questionLookup.set(q.id, {
-            question: q,
-            subtestName: section.name,
-            packageId: p.id,
-          });
-        });
-      });
-    });
-
-    const sectionMap = new Map<SubtestCode, SubtestSection>();
-    const questionPackageMap: Record<string, string> = {};
-
-    activeErrors.forEach((item) => {
-      const entry = questionLookup.get(item.questionId);
-      if (!entry) return;
-      questionPackageMap[entry.question.id] = entry.packageId;
-      let section = sectionMap.get(entry.question.subtest);
-      if (!section) {
-        section = {
-          code: entry.question.subtest,
-          name: entry.subtestName,
-          durationSeconds: 0,
-          questions: [],
-        };
-        sectionMap.set(entry.question.subtest, section);
-      }
-      section.questions.push(entry.question);
-    });
-
-    const sections = Array.from(sectionMap.values());
-    const syntheticPkg: QuestionPackage = {
-      id: activeErrors[0]?.packageId ?? packages[0].id,
-      title: 'Drill Error Bank',
-      version: '1.0.0',
-      createdAt: packages[0].createdAt,
-      passages: Array.from(passageMap.values()),
-      subtests: sections,
-    };
-
-    return { pkg: syntheticPkg, sections, passageMap, questionPackageMap };
+  if (params.source === 'error-bank' || params.mode === 'error_bank') {
+    const errorItems = await db.errorBank.toArray();
+    return buildErrorDrillBundle(packages, errorItems, params.subtest);
   }
 
   const matched = params.packageId

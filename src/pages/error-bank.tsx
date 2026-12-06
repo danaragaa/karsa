@@ -94,7 +94,7 @@ export default function ErrorBankPage() {
       : activeEntries.filter((entry) => entry.item.subtest === effectiveFilter);
 
   const handleStartDrill = () => {
-    const params = new URLSearchParams({ mode: 'error_bank' });
+    const params = new URLSearchParams({ source: 'error-bank', mode: 'practice' });
     if (effectiveFilter !== 'ALL') params.set('subtest', effectiveFilter);
     navigate(`/quiz?${params.toString()}`);
   };
@@ -124,7 +124,7 @@ export default function ErrorBankPage() {
 
           <div className="flex flex-col gap-1">
             <p className="text-2xl font-semibold tracking-tight tabular-nums">{activeEntries.length} soal aktif</p>
-            <p className="text-xs text-white/85">Jawab benar 2 kali beruntun di sesi drill untuk menuntaskan soal</p>
+            <p className="text-xs text-white/85">Latih ulang &amp; jawab benar untuk langsung menandai soal sebagai Dikuasai</p>
           </div>
 
           <button
@@ -133,7 +133,7 @@ export default function ErrorBankPage() {
             onClick={handleStartDrill}
             className="clay-btn-hero w-full py-3 px-4 text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-45 disabled:pointer-events-none"
           >
-            Mulai Drill Error Bank
+            Latih Ulang ({filteredEntries.length} Soal)
             <ArrowRight size={18} strokeWidth={1.75} />
           </button>
         </section>
@@ -162,6 +162,17 @@ export default function ErrorBankPage() {
               </button>
             ))}
           </div>
+        )}
+
+        {filteredEntries.length > 0 && (
+          <button
+            type="button"
+            onClick={handleStartDrill}
+            className="clay-accent w-full py-3 px-4 rounded-2xl text-sm font-semibold text-white flex items-center justify-center gap-2"
+          >
+            Latih Ulang ({filteredEntries.length} Soal{effectiveFilter !== 'ALL' ? ` ${effectiveFilter}` : ''})
+            <ArrowRight size={16} strokeWidth={2} />
+          </button>
         )}
 
         {filteredEntries.length === 0 ? (
@@ -194,12 +205,8 @@ export default function ErrorBankPage() {
                       <span className="text-xs font-medium text-[#7B84A6] truncate">{question.topic}</span>
                     )}
                   </div>
-                  <span
-                    className={`px-2 py-1 rounded-xl text-[11px] font-semibold tabular-nums shrink-0 ${
-                      item.consecutiveCorrect > 0 ? 'clay-feedback-doubt' : 'clay-inset text-[#7B84A6]'
-                    }`}
-                  >
-                    {item.consecutiveCorrect}/2 benar
+                  <span className="clay-inset px-2 py-1 rounded-xl text-[11px] font-semibold text-[#7B84A6] tabular-nums shrink-0">
+                    {item.wrongCount}× salah/lambat
                   </span>
                 </div>
 
@@ -210,8 +217,6 @@ export default function ErrorBankPage() {
                     className="text-sm leading-relaxed text-[#1D2042]"
                   />
                 </div>
-
-                <p className="text-xs text-[#7B84A6] tabular-nums">{item.wrongCount}x salah atau lambat</p>
               </article>
             ))}
           </section>

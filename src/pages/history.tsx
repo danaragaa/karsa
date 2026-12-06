@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowLeft, History } from 'lucide-react';
 import { HistorySessionCard } from '../components/history/HistorySessionCard';
+import { SubtestMasteryCard } from '../components/history/SubtestMasteryCard';
 import { db, initAndSeedDb } from '../db/database';
 import type { QuizSessionRecord } from '../types/snbt';
+import type { TopicProgressRecord } from '../types/study';
 
 type HistoryFilter = 'all' | 'simulation' | 'practice';
 
@@ -16,17 +18,19 @@ const FILTER_OPTIONS: { id: HistoryFilter; label: string }[] = [
 export default function HistoryPage() {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<QuizSessionRecord[]>([]);
+  const [topicProgress, setTopicProgress] = useState<TopicProgressRecord[]>([]);
   const [filter, setFilter] = useState<HistoryFilter>('all');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     initAndSeedDb()
-      .then(() => db.sessions.toArray())
-      .then((list) => {
+      .then(() => Promise.all([db.sessions.toArray(), db.topicProgress.toArray()]))
+      .then(([list, progress]) => {
         if (!active) return;
         const sorted = [...list].sort((a, b) => b.completedAt.localeCompare(a.completedAt));
         setSessions(sorted);
+        setTopicProgress(progress);
         setLoading(false);
       })
       .catch(() => {
@@ -91,6 +95,15 @@ export default function HistoryPage() {
           <p className="mt-1 text-lg font-bold tabular-nums">{summary.totalQuestions}</p>
         </div>
       </section>
+
+      {sessions.length > 0 && (
+        <SubtestMasteryCard
+          sessions={sessions}
+          topicProgress={topicProgress}
+          onOpenMateri={(code) => navigate(`/materi?subtest=${code}`)}
+          onOpenGenerate={(topicId) => navigate(`/generate?topicId=${encodeURIComponent(topicId)}`)}
+        />
+      )}
 
       <div
         className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5"

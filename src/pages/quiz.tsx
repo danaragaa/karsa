@@ -28,9 +28,10 @@ export default function QuizPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const parsed = useMemo(() => parseQuizParams(searchParams), [searchParams]);
-  const { mode, subtest } = parsed;
+  const { mode, source, subtest } = parsed;
   const isSimulation = mode === 'simulation';
-  const exitPath = mode === 'error_bank' ? '/error-bank' : '/';
+  const isErrorDrill = source === 'error-bank' || mode === 'error_bank';
+  const exitPath = isErrorDrill ? '/error-bank' : '/';
 
   const [bundle, setBundle] = useState<LoadedQuizBundle | null>(null);
   const [sectionIndex, setSectionIndex] = useState(0);
@@ -86,7 +87,7 @@ export default function QuizPage() {
     const finalTimeSpent = flushQuestionTime();
     const record = buildSessionRecord({
       pkg: bundle.pkg,
-      mode,
+      mode: isErrorDrill ? 'error_bank' : mode,
       subtest: subtest ?? 'ALL',
       startedAt: hydration.startedAt || new Date().toISOString(),
       questions: activeSections.flatMap((s) => s.questions),
@@ -140,7 +141,11 @@ export default function QuizPage() {
     startedAt: hydration.startedAt,
   });
 
-  useHardwareBackHandler(isSimulation, () => {
+  useHardwareBackHandler(isSimulation || isErrorDrill, () => {
+    if (!isSimulation) {
+      navigate('/error-bank', { replace: true });
+      return;
+    }
     if (confirmAction) setConfirmAction(null);
     else if (drawerOpen) setDrawerOpen(false);
     else setConfirmAction('exit_exam');
@@ -149,7 +154,7 @@ export default function QuizPage() {
   if (loadError || !bundle || !currentItem) {
     return (
       <QuizStatusScreen
-        mode={mode} subtest={subtest} loadError={loadError}
+        mode={isErrorDrill ? 'error_bank' : mode} subtest={subtest} loadError={loadError}
         isReadyEmpty={Boolean(bundle && !loadError)} onExit={() => navigate(exitPath)}
       />
     );

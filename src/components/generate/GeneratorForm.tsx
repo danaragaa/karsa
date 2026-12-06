@@ -7,6 +7,7 @@ import type {
   QuestionCountOption,
 } from '../../utils/snbt-blueprint';
 import { SourceInputSection } from './SourceInputSection';
+import { StyleReferenceAccordion } from './StyleReferenceAccordion';
 
 interface GeneratorFormProps {
   config: GeneratorConfig;
@@ -162,6 +163,11 @@ export function GeneratorForm({
           <span className="text-[11px]">Konteks & angka segar</span>
         </button>
       </div>
+
+      <StyleReferenceAccordion
+        value={config.styleReference ?? ''}
+        onChange={(styleReference) => onChange({ styleReference })}
+      />
     </section>
   );
 }

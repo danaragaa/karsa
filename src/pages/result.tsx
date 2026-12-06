@@ -69,19 +69,17 @@ export default function ResultPage() {
     };
   }, [isValidId, numericId]);
 
-  const questionMap = useMemo(() => {
-    const map = new Map<string, Question>();
-    packages.forEach((p) =>
+  const questionEntryMap = useMemo(() => {
+    const map = new Map<string, { question: Question; passage: Passage | null }>();
+    packages.forEach((p) => {
+      const pkgPassages = new Map(p.passages.map((ps) => [ps.id, ps]));
       p.subtests.forEach((section) =>
-        section.questions.forEach((q) => map.set(q.id, q)),
-      ),
-    );
-    return map;
-  }, [packages]);
-
-  const passageMap = useMemo(() => {
-    const map = new Map<string, Passage>();
-    packages.forEach((p) => p.passages.forEach((ps) => map.set(ps.id, ps)));
+        section.questions.forEach((q) => {
+          const passage = q.passageId ? (pkgPassages.get(q.passageId) ?? null) : null;
+          map.set(q.id, { question: q, passage });
+        }),
+      );
+    });
     return map;
   }, [packages]);
 
@@ -166,11 +164,9 @@ export default function ResultPage() {
           </div>
         ) : (
           reviewItems.map(({ attempt, number }) => {
-            const question = questionMap.get(attempt.questionId);
-            if (!question) return null;
-            const passage = question.passageId
-              ? (passageMap.get(question.passageId) ?? null)
-              : null;
+            const entry = questionEntryMap.get(attempt.questionId);
+            if (!entry) return null;
+            const { question, passage } = entry;
 
             return (
               <article
