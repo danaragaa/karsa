@@ -1,32 +1,124 @@
-# React + TypeScript + Vite
+# Karsa
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+**Offline-first UTBK-SNBT exam simulator, structured syllabus roadmap, and hybrid multimodal AI question generator for Android & Web.**
 
-Currently, two official plugins are available:
+![Version](https://img.shields.io/badge/version-1.2.0-4F46E5?style=flat-square)
+![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
+![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
+![Capacitor](https://img.shields.io/badge/Capacitor-Android-119EFF?style=flat-square&logo=capacitor&logoColor=white)
+![Offline First](https://img.shields.io/badge/Storage-IndexedDB_(Dexie)-16A34A?style=flat-square)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+---
 
-## React Compiler
+## Overview
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Karsa** is a local-first learning and simulation platform built for Indonesia's national university entrance exam (**UTBK-SNBT**). Designed to run natively on Android via Capacitor without requiring a paid backend server, it bridges the gap between learning foundational concepts from scratch and sitting through a full **195-minute / 160-question** timed exam.
 
-## Expanding the Oxlint configuration
+### Key Highlights
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
+* **Zero-to-HOTS Offline Syllabus Roadmap:** 27 modular topics across all 7 SNBT subtests (*Fondasi → Inti → HOTS*) with KaTeX math rendering, common UTBK trap patterns, mastery tracking, and auto-saved personal notes.
+* **Hybrid AI Question Generator (API + Zero-API Fallback):**
+  * **Path A (BYOK Gemini REST API):** Direct client-side multimodal `fetch` supporting **YouTube URLs**, **PDF/photo notes (`<= 12 MB`)**, and syllabus topics with configurable model IDs (default `gemini-4-hydrogen`), thinking-part filtering, and **1× automatic Zod schema repair**.
+  * **Path B (Free Mode — 1-Click Copy/Paste):** Shares the same `snbt-blueprint` calibration engine (injecting authentic UTBK formats such as Data Sufficiency `(1)/(2)` and `P` vs `Q` comparisons) with a string-aware JSON extractor. Automatically offers 1-click fallback when hitting API `429` rate limits.
+* **195-Minute Try Out Builder (`/tryout-builder`):** Assembles official **Full SNBT (160 questions / 195 min)** or **Half (80 questions / 97.5 min)** packages from deduplicated local question pools or resumable 10-question batches, remapping question and passage IDs to prevent collisions.
+* **Process-Kill Resilient Exam Engine:** Continuous IndexedDB auto-save drafts (`activeDrafts`), background-safe delta timer (freezes cleanly on incoming phone calls/app switches), Screen Wake Lock, optional **Strict PU 3×10 min** runtime split (Inductive / Deductive / Quantitative), and inter-block transition overlays.
+* **Error Bank, Pacing Analytics, & Local Backup:** Automatically tracks wrong and slow (`> 120s`) questions, benchmarks actual seconds-per-question against official SNPMB pacing targets, and supports atomic Merge/Replace `.json` backups (explicitly excluding API keys).
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+---
+
+## Official SNBT 195-Minute Structure Supported
+
+| Subtest | Code | Questions | Duration | Target Pace |
+| :--- | :---: | :---: | :---: | :---: |
+| Penalaran Umum *(Induktif · Deduktif · Kuantitatif)* | `PU` | 30 *(3 × 10)* | 30 min *(3 × 10 min)* | 60.0 s / q |
+| Pengetahuan & Pemahaman Umum | `PPU` | 20 | 15 min | 45.0 s / q |
+| Pemahaman Bacaan & Menulis | `PBM` | 20 | 25 min | 75.0 s / q |
+| Pengetahuan Kuantitatif | `PK` | 20 | 20 min | 60.0 s / q |
+| Literasi dalam Bahasa Indonesia | `LBI` | 30 | 42.5 min | 85.0 s / q |
+| Literasi dalam Bahasa Inggris | `LBE` | 20 | 20 min | 60.0 s / q |
+| Penalaran Matematika | `PM` | 20 | 42.5 min | 127.5 s / q |
+| **Total** | **7 Subtests** | **160** | **195 min** | — |
+
+---
+
+## Architecture & Tech Stack
+
+| Layer | Technology | Purpose |
+| :--- | :--- | :--- |
+| **Frontend** | React 19, TypeScript, Vite | SPA with route-level lazy loading (`materi`, `generate`, `tryout-builder`, `history`) |
+| **Styling & UI** | Tailwind CSS v4, Lucide React | Custom Claymorphism utility classes (`.clay-*`), native touch feel, hidden scrollbars |
+| **Math Rendering** | KaTeX | Inline & display LaTeX parsing with spaced step-by-step explanation formatting |
+| **Local Database** | Dexie.js (IndexedDB v3) | Additive schema migrations (`packages`, `sessions`, `errorBank`, `topicProgress`, `settings`, `activeDrafts`, `tryoutWorkspaces`) |
+| **Validation** | Zod v4 | Strict runtime schema validation for imported & AI-generated exam packages |
+| **Mobile Runtime** | Capacitor 9 (Android) | Hardware back-button handling, app lifecycle hooks, status bar & splash screen |
+
+### Project Structure
+
+```text
+src/
+├── components/
+│   ├── clay/        # Reusable clay UI cards, BottomNav, BackupRestoreModal, PackageManagerBar
+│   ├── generate/    # Hybrid generator forms, AI settings modal, auto/manual panels
+│   ├── history/     # Session history cards
+│   ├── math/        # KaTeX + formatted explanation renderer (MathText)
+│   ├── quiz/        # Exam header, question renderers, pacing analytics, overlays
+│   ├── study/       # Offline syllabus topic detail sheet
+│   └── tryout/      # Try Out Builder slot cards, header controls, batch import modal
+├── data/syllabus/   # Modular 27-topic offline syllabus across 7 subtests
+├── db/              # Dexie v3 database, AI settings, simulation drafts, tryout workspaces
+├── hooks/           # Android bridge, background-safe timer, wake lock, draft auto-save
+├── pages/           # Lazy-loaded routes (dashboard, materi, generate, tryout-builder, quiz, result, history, error-bank)
+├── types/           # Strict TypeScript domain contracts (snbt, study, tryout)
+└── utils/           # SNBT prompt blueprint, Gemini REST client, JSON extractor, Zod validator, assembler, backup/restore
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+---
+
+## Getting Started
+
+### Prerequisites
+
+* Node.js `>= 20`
+* npm `>= 10`
+* *(Optional for Android APK)* Java JDK 17+ & Android SDK
+
+### Local Web Development
+
+```bash
+git clone https://github.com/danaragaa/karsa.git
+cd karsa
+npm install
+npm run dev
+```
+
+### Lint & Production Build
+
+```bash
+npm run lint
+npm run build
+```
+
+### Android Build (Capacitor)
+
+```bash
+npm run build
+npx cap sync android
+cd android
+./gradlew assembleDebug
+```
+
+> *(For signed release builds, provide your own local `android/keystore.properties` and `.jks` file—both are excluded via `.gitignore`.)*
+
+---
+
+## Privacy & Security
+
+* **100% Local-First Storage:** All packages, sessions, study notes, and error logs live strictly inside the device's IndexedDB.
+* **BYOK API Key Isolation:** Your Gemini API key is stored locally in `db.settings`, transmitted only via the `x-goog-api-key` request header directly to Google's Generative Language API, and strictly excluded from exported `.json` progress backups.
+
+---
+
+## License
+
+This project is built for personal educational and portfolio purposes. Feel free to inspect the architecture or fork it for your own study workflow.
