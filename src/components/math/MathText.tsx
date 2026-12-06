@@ -25,6 +25,20 @@ function renderInline(segment: string, keyPrefix: string): ReactNode[] {
       const html = renderLatexToHtml(tok.latex, tok.display);
       return <span key={key} dangerouslySetInnerHTML={{ __html: html }} />;
     }
+    if (tok.kind === 'link') {
+      return (
+        <a
+          key={key}
+          href={tok.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(e) => e.stopPropagation()}
+          className="text-[#4F46E5] underline decoration-[#4F46E5]/50 underline-offset-2 [overflow-wrap:anywhere] break-words"
+        >
+          {tok.label}
+        </a>
+      );
+    }
     if (tok.kind === 'bold') {
       return (
         <strong key={key} className="font-semibold text-[#1D2042]">
@@ -89,7 +103,15 @@ export function MathText({
   className,
 }: MathTextProps) {
   if (inline) {
-    return <span className={className}>{renderInline(text, 'in')}</span>;
+    return (
+      <span
+        className={['min-w-0 max-w-full [overflow-wrap:anywhere]', className]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        {renderInline(text, 'in')}
+      </span>
+    );
   }
 
   const chunks = tokenizeBlockMath(text);
@@ -103,8 +125,8 @@ export function MathText({
           key={`bm-${chunkIdx}`}
           className={
             spaced
-              ? 'my-3 overflow-x-auto no-scrollbar py-1.5'
-              : 'my-2.5 overflow-x-auto no-scrollbar py-1'
+              ? 'my-3 max-w-full overflow-x-auto no-scrollbar py-1.5'
+              : 'my-2.5 max-w-full overflow-x-auto no-scrollbar py-1'
           }
         >
           <div
@@ -148,7 +170,14 @@ export function MathText({
   });
 
   return (
-    <div className={['space-y-3', className].filter(Boolean).join(' ')}>
+    <div
+      className={[
+        'space-y-3 min-w-0 max-w-full [overflow-wrap:anywhere]',
+        className,
+      ]
+        .filter(Boolean)
+        .join(' ')}
+    >
       {nodes}
     </div>
   );
