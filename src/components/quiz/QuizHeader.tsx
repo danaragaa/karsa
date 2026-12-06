@@ -86,51 +86,39 @@ export function QuizHeader({
 
         <div className="flex items-center gap-1.5 shrink-0">
           {isSimulation ? (
-            <>
-              <span
-                className={`px-2 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold tabular-nums shrink-0 ${simulationTimerTone}`}
-                aria-label="Sisa waktu subtes"
-              >
-                <Clock size={13} strokeWidth={1.75} />
-                {formatTimer(safeRemaining)}
-              </span>
-              <button
-                type="button"
-                onClick={() => setAppearanceOpen(true)}
-                aria-label="Pengaturan tampilan baca"
-                className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
-              >
-                <Palette size={16} strokeWidth={1.85} />
-              </button>
-              {onOpenDrawer && (
-                <button
-                  type="button"
-                  onClick={onOpenDrawer}
-                  aria-label="Daftar nomor soal"
-                  className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
-                >
-                  <LayoutGrid size={16} strokeWidth={1.85} />
-                </button>
-              )}
-            </>
+            <span
+              className={`px-2 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold tabular-nums shrink-0 ${simulationTimerTone}`}
+              aria-label="Sisa waktu subtes"
+            >
+              <Clock size={13} strokeWidth={1.75} />
+              {formatTimer(safeRemaining)}
+            </span>
           ) : (
-            <>
-              <span
-                className="clay-inset px-2 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold text-[#1D2042] tabular-nums shrink-0"
-                aria-label="Waktu pengerjaan berjalan"
-              >
-                <Clock size={13} strokeWidth={1.75} className="text-[#5D6BFF]" />
-                {formatTimer(elapsedSeconds ?? 0)}
-              </span>
-              <button
-                type="button"
-                onClick={() => setAppearanceOpen(true)}
-                aria-label="Pengaturan tampilan baca"
-                className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
-              >
-                <Palette size={16} strokeWidth={1.85} />
-              </button>
-            </>
+            <span
+              className="clay-inset px-2 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold text-[#1D2042] tabular-nums shrink-0"
+              aria-label="Waktu pengerjaan berjalan"
+            >
+              <Clock size={13} strokeWidth={1.75} className="text-[#5D6BFF]" />
+              {formatTimer(elapsedSeconds ?? 0)}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={() => setAppearanceOpen(true)}
+            aria-label="Pengaturan tampilan baca"
+            className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
+          >
+            <Palette size={16} strokeWidth={1.85} />
+          </button>
+          {onOpenDrawer && (
+            <button
+              type="button"
+              onClick={onOpenDrawer}
+              aria-label="Daftar nomor soal"
+              className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
+            >
+              <LayoutGrid size={16} strokeWidth={1.85} />
+            </button>
           )}
         </div>
       </div>
@@ -142,14 +130,16 @@ export function QuizHeader({
         {items.map((item, idx) => {
           const isActive = idx === currentIndex;
           const qId = item.question.id;
+          const isDoubt = Boolean(doubtful?.[qId]);
+          const isDone = isAnswerComplete(item.question, answers[qId] ?? null);
           let pillClass = 'clay-pill text-[#1D2042]';
 
           if (isActive) {
             pillClass = 'clay-pill-accent text-white';
           } else if (isSimulation) {
-            if (doubtful?.[qId]) {
+            if (isDoubt) {
               pillClass = 'clay-feedback-doubt';
-            } else if (isAnswerComplete(item.question, answers[qId] ?? null)) {
+            } else if (isDone) {
               pillClass = 'clay-option-selected text-[#1D2042]';
             }
           } else if (checked[qId]) {
@@ -158,6 +148,10 @@ export function QuizHeader({
               answers[qId] ?? null,
             );
             pillClass = isRight ? 'clay-feedback-correct' : 'clay-feedback-wrong';
+          } else if (isDoubt) {
+            pillClass = 'clay-feedback-doubt';
+          } else if (isDone) {
+            pillClass = 'clay-option-selected text-[#1D2042]';
           }
 
           return (
@@ -166,9 +160,15 @@ export function QuizHeader({
               type="button"
               aria-current={isActive ? 'step' : undefined}
               onClick={() => onSelectIndex(idx)}
-              className={`w-10 h-10 rounded-xl text-sm font-semibold tabular-nums shrink-0 ${pillClass}`}
+              className={`relative w-10 h-10 rounded-xl text-sm font-semibold tabular-nums shrink-0 ${pillClass}`}
             >
               {idx + 1}
+              {isActive && isDoubt && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1 right-1 w-2 h-2 rounded-full bg-[#FBBF24] ring-1 ring-white/90"
+                />
+              )}
             </button>
           );
         })}

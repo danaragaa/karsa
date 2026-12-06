@@ -15,7 +15,11 @@ export interface QuizHydratedState {
   startedAt: string;
   hydrationKey: string;
   initialTimeSpent?: Record<string, number>;
-  initialSectionRemaining: { key: string; seconds: number } | null;
+  initialSectionRemaining: {
+    key: string;
+    seconds: number;
+    deadlineMs?: number | null;
+  } | null;
 }
 
 export function useQuizSessionLoader(
@@ -48,6 +52,7 @@ export function useQuizSessionLoader(
             initialSectionRemaining: {
               key: resumed.sectionKey,
               seconds: resumed.remainingSeconds,
+              deadlineMs: resumed.sectionDeadlineMs,
             },
           });
         } else {

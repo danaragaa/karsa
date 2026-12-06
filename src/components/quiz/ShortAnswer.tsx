@@ -34,7 +34,10 @@ export function ShortAnswer({
       <input
         id={`short-${question.id}`}
         type="text"
-        inputMode={question.inputMode === 'numeric' ? 'numeric' : 'text'}
+        inputMode="text"
+        autoCapitalize="off"
+        autoCorrect="off"
+        spellCheck={false}
         autoComplete="off"
         disabled={isChecked}
         value={value}
@@ -43,6 +46,13 @@ export function ShortAnswer({
             ? 'Tidak dijawab'
             : (question.placeholder ?? 'Ketik jawaban singkat')
         }
+        onFocus={(e) => {
+          const el = e.currentTarget;
+          window.setTimeout(
+            () => el.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+            150,
+          );
+        }}
         onChange={(e) =>
           onChange({ type: 'short_answer', value: e.target.value })
         }

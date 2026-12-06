@@ -103,7 +103,7 @@ export function TopicPickerSheet({
         ))}
       </div>
 
-      <div className="flex flex-col gap-2.5 max-h-[48dvh] overflow-y-auto -mx-2 px-2 pt-1.5 pb-3">
+      <div className="flex flex-col gap-2.5 max-h-[48dvh] min-h-[9rem] flex-1 overflow-y-auto -mx-2 px-2 pt-1.5 pb-3">
         {filteredTopics.length === 0 ? (
           <p className="reading-surface p-4 text-center text-xs text-[#7B84A6]">
             Tidak ada topik yang cocok dengan pencarianmu.

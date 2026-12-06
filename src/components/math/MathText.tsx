@@ -1,10 +1,12 @@
 import { Fragment, type ReactNode } from 'react';
 import 'katex/dist/katex.min.css';
+import { parseMarkdownBlocks } from '../../utils/markdown-blocks';
 import {
   renderLatexToHtml,
   tokenizeBlockMath,
   tokenizeInline,
 } from '../../utils/math-tokenizer';
+import { MarkdownTable } from './MarkdownTable';
 
 interface MathTextProps {
   text: string;
@@ -96,6 +98,25 @@ function renderSpacedBlock(line: string, key: string): ReactNode {
   );
 }
 
+function renderDisplayMath(latex: string, spaced: boolean, key: string): ReactNode {
+  const html = renderLatexToHtml(latex, true);
+  return (
+    <div
+      key={key}
+      className={
+        spaced
+          ? 'my-3 max-w-full overflow-x-auto no-scrollbar py-1.5'
+          : 'my-2.5 max-w-full overflow-x-auto no-scrollbar py-1'
+      }
+    >
+      <div
+        className="w-fit min-w-full text-center"
+        dangerouslySetInnerHTML={{ __html: html }}
+      />
+    </div>
+  );
+}
+
 export function MathText({
   text,
   inline = false,
@@ -119,49 +140,78 @@ export function MathText({
 
   chunks.forEach((chunk, chunkIdx) => {
     if (chunk.kind === 'display_math') {
-      const html = renderLatexToHtml(chunk.latex, true);
-      nodes.push(
-        <div
-          key={`bm-${chunkIdx}`}
-          className={
-            spaced
-              ? 'my-3 max-w-full overflow-x-auto no-scrollbar py-1.5'
-              : 'my-2.5 max-w-full overflow-x-auto no-scrollbar py-1'
-          }
-        >
-          <div
-            className="w-fit min-w-full text-center"
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
-        </div>,
-      );
+      nodes.push(renderDisplayMath(chunk.latex, spaced, `bm-${chunkIdx}`));
       return;
     }
 
     const trimmed = chunk.content.replace(/^\n+|\n+$/g, '');
     if (!trimmed) return;
 
-    if (spaced) {
-      trimmed.split(/\n+/).forEach((rawLine, lineIdx) => {
-        const line = rawLine.trim();
-        if (!line) return;
-        nodes.push(renderSpacedBlock(line, `sp-${chunkIdx}-${lineIdx}`));
-      });
-      return;
-    }
+    parseMarkdownBlocks(trimmed).forEach((block, blockIdx) => {
+      const bKey = `b-${chunkIdx}-${blockIdx}`;
 
-    trimmed.split(/\n{2,}/).forEach((paragraph, paraIdx) => {
-      if (!paragraph.trim()) return;
-      const lines = paragraph.split('\n');
+      if (block.kind === 'display_math') {
+        nodes.push(renderDisplayMath(block.latex, spaced, bKey));
+        return;
+      }
+
+      if (block.kind === 'table') {
+        nodes.push(
+          <MarkdownTable
+            key={bKey}
+            header={block.header}
+            align={block.align}
+            rows={block.rows}
+            keyPrefix={bKey}
+            renderCell={renderInline}
+          />,
+        );
+        return;
+      }
+
+      if (block.kind === 'ul') {
+        nodes.push(
+          <ul
+            key={bKey}
+            className="space-y-1.5 pl-5 list-disc marker:text-[#5D6BFF] text-[15px] leading-relaxed"
+          >
+            {block.items.map((item, idx) => (
+              <li key={`${bKey}-u-${idx}`}>{renderInline(item, `${bKey}-u-${idx}`)}</li>
+            ))}
+          </ul>,
+        );
+        return;
+      }
+
+      if (block.kind === 'ol') {
+        nodes.push(
+          <ol
+            key={bKey}
+            className="space-y-1.5 pl-5 list-decimal marker:font-semibold marker:text-[#5D6BFF] text-[15px] leading-relaxed"
+          >
+            {block.items.map((item, idx) => (
+              <li key={`${bKey}-o-${idx}`}>{renderInline(item, `${bKey}-o-${idx}`)}</li>
+            ))}
+          </ol>,
+        );
+        return;
+      }
+
+      if (spaced) {
+        block.lines.forEach((rawLine, lineIdx) => {
+          const line = rawLine.trim();
+          if (!line) return;
+          nodes.push(renderSpacedBlock(line, `${bKey}-sp-${lineIdx}`));
+        });
+        return;
+      }
+
       nodes.push(
-        <p
-          key={`p-${chunkIdx}-${paraIdx}`}
-          className="text-[15px] leading-relaxed"
-        >
-          {lines.map((line, lineIdx) => (
-            <Fragment key={`l-${lineIdx}`}>
+        <p key={bKey} className="text-[15px] leading-relaxed">
+          {block.lines.map((line, lineIdx) => (
+            <Fragment key={`${bKey}-l-${lineIdx}`}>
               {lineIdx > 0 && <br />}
-              {renderInline(line, `t-${chunkIdx}-${paraIdx}-${lineIdx}`)}
+              {renderInline(line, `${bKey}-t-${lineIdx}`)}
             </Fragment>
           ))}
         </p>,

@@ -16,6 +16,7 @@ export interface ResolvedSimulationDraft {
   subtestIndex: number;
   questionIndex: number;
   remainingSeconds: number;
+  sectionDeadlineMs: number | null;
   sectionKey: string;
 }
 
@@ -74,16 +75,24 @@ export function resolveResumableDraft(
   const questionIndex = Math.min(maxQuestionIdx, Math.max(0, rawQuestionIdx));
 
   const maxDuration = Math.max(1, Math.round(targetSection.durationSeconds));
-  const rawRemaining = Number.isFinite(draft.remainingSeconds)
-    ? Math.round(draft.remainingSeconds)
-    : maxDuration;
-  const remainingSeconds = Math.min(maxDuration, Math.max(1, rawRemaining));
+  const hasLiveDeadline =
+    typeof draft.sectionDeadlineMs === 'number' && Number.isFinite(draft.sectionDeadlineMs);
+  const rawRemaining = hasLiveDeadline
+    ? Math.ceil((draft.sectionDeadlineMs! - Date.now()) / 1000)
+    : Number.isFinite(draft.remainingSeconds)
+      ? Math.round(draft.remainingSeconds)
+      : maxDuration;
+  const remainingSeconds = Math.min(
+    maxDuration,
+    Math.max(hasLiveDeadline ? 0 : 1, rawRemaining),
+  );
 
   return {
     draft,
     subtestIndex: draft.subtestIndex,
     questionIndex,
     remainingSeconds,
+    sectionDeadlineMs: hasLiveDeadline ? draft.sectionDeadlineMs! : null,
     sectionKey: `${targetSection.code}-${draft.subtestIndex}`,
   };
 }

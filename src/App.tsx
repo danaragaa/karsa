@@ -1,5 +1,6 @@
-import { Suspense, lazy } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Snackbar } from './components/clay/Snackbar';
 import { useAndroidBridge } from './hooks/useAndroidBridge';
 import DashboardPage from './pages/dashboard';
 
@@ -31,10 +32,33 @@ function QuizRouteWrapper() {
 }
 
 function AppRoutes() {
-  useAndroidBridge();
+  const [exitNotice, setExitNotice] = useState<string | null>(null);
+  const exitTimerRef = useRef<number | null>(null);
+
+  const handleExitPrompt = useCallback(() => {
+    setExitNotice('Tekan sekali lagi untuk keluar');
+    if (exitTimerRef.current !== null) {
+      window.clearTimeout(exitTimerRef.current);
+    }
+    exitTimerRef.current = window.setTimeout(() => {
+      exitTimerRef.current = null;
+      setExitNotice(null);
+    }, 2000);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (exitTimerRef.current !== null) {
+        window.clearTimeout(exitTimerRef.current);
+      }
+    };
+  }, []);
+
+  useAndroidBridge(handleExitPrompt);
 
   return (
-    <Routes>
+    <>
+      <Routes>
       <Route path="/" element={<DashboardPage />} />
       <Route path="/quiz" element={<QuizRouteWrapper />} />
       <Route
@@ -86,7 +110,9 @@ function AppRoutes() {
         }
       />
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+      <Snackbar message={exitNotice} hasBottomNav />
+    </>
   );
 }
 

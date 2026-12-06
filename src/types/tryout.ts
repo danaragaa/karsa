@@ -14,6 +14,7 @@ export interface SimulationDraftRecord {
   subtestIndex: number;
   questionIndex: number;
   remainingSeconds: number;
+  sectionDeadlineMs?: number | null;
   totalSubtests: number;
   answeredCount: number;
   totalQuestions: number;

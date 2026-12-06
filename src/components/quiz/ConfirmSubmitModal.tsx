@@ -1,6 +1,11 @@
+import { AlertTriangle } from 'lucide-react';
 import type { SubtestCode } from '../../types/snbt';
 
-export type ConfirmAction = 'next_section' | 'finish_exam' | 'exit_exam';
+export type ConfirmAction =
+  | 'next_section'
+  | 'finish_exam'
+  | 'finish_practice'
+  | 'exit_exam';
 
 interface ConfirmSubmitModalProps {
   action: ConfirmAction;
@@ -27,7 +32,9 @@ export function ConfirmSubmitModal({
       ? `Lanjut dari subtes ${subtestCode}?`
       : action === 'finish_exam'
         ? 'Kumpulkan simulasi sekarang?'
-        : 'Keluar dari simulasi?';
+        : action === 'finish_practice'
+          ? 'Akhiri sesi latihan sekarang?'
+          : 'Keluar dari simulasi?';
 
   const description = isExit
     ? 'Kamu bisa menyimpan progres untuk dilanjutkan nanti, atau menghentikan simulasi dan membuang draft ini.'
@@ -40,7 +47,9 @@ export function ConfirmSubmitModal({
       ? 'Ya, Lanjutkan'
       : action === 'finish_exam'
         ? 'Ya, Kumpulkan'
-        : 'Hentikan & Buang';
+        : action === 'finish_practice'
+          ? 'Ya, Selesaikan'
+          : 'Hentikan & Buang';
 
   return (
     <div
@@ -58,6 +67,19 @@ export function ConfirmSubmitModal({
           <h2 className="text-base font-semibold text-[#1D2042]">{title}</h2>
           <p className="text-sm leading-relaxed text-[#7B84A6]">{description}</p>
         </div>
+
+        {!isExit && doubtfulCount > 0 && (
+          <div
+            role="alert"
+            className="clay-feedback-doubt rounded-2xl p-3 flex items-start gap-2 text-xs leading-relaxed"
+          >
+            <AlertTriangle size={15} strokeWidth={2} className="shrink-0 mt-0.5" />
+            <span>
+              Masih ada <strong>{doubtfulCount} soal bertanda Ragu-ragu</strong>. Periksa
+              kembali sebelum mengunci jawaban.
+            </span>
+          </div>
+        )}
 
         {!isExit && (
           <div className="clay-inset p-3 grid grid-cols-2 gap-2 text-xs tabular-nums">

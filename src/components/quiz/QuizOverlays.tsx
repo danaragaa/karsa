@@ -1,4 +1,4 @@
-import type { SubtestCode, SubtestSection, UserAnswer } from '../../types/snbt';
+import type { Question, SubtestCode, SubtestSection, UserAnswer } from '../../types/snbt';
 import { ConfirmSubmitModal, type ConfirmAction } from './ConfirmSubmitModal';
 import { QuestionNavDrawer } from './QuestionNavDrawer';
 import { SectionTransitionBanner } from './SectionTransitionBanner';
@@ -10,6 +10,9 @@ interface QuizOverlaysProps {
   totalSections: number;
   drawerOpen: boolean;
   activeSection: SubtestSection | null;
+  drawerQuestions: Question[];
+  drawerSubtestCode: SubtestCode;
+  drawerSubtestName: string;
   sectionStepLabel: string;
   currentIndex: number;
   answers: Record<string, UserAnswer>;
@@ -26,6 +29,7 @@ interface QuizOverlaysProps {
   onSaveAndExit: () => void;
   onDiscardAndExit: () => void;
   onAdvanceSimulation: () => void;
+  onFinalizePractice: () => void;
   onFinishTransition: () => void;
 }
 
@@ -36,6 +40,9 @@ export function QuizOverlays({
   totalSections,
   drawerOpen,
   activeSection,
+  drawerQuestions,
+  drawerSubtestCode,
+  drawerSubtestName,
   sectionStepLabel,
   currentIndex,
   answers,
@@ -52,8 +59,15 @@ export function QuizOverlays({
   onSaveAndExit,
   onDiscardAndExit,
   onAdvanceSimulation,
+  onFinalizePractice,
   onFinishTransition,
 }: QuizOverlaysProps) {
+  const handleConfirm = () => {
+    if (confirmAction === 'exit_exam') onDiscardAndExit();
+    else if (confirmAction === 'finish_practice') onFinalizePractice();
+    else onAdvanceSimulation();
+  };
+
   return (
     <>
       {isSimulation && isTransitioning && activeSection && !confirmAction && (
@@ -66,12 +80,13 @@ export function QuizOverlays({
         />
       )}
 
-      {isSimulation && drawerOpen && activeSection && (
+      {drawerOpen && drawerQuestions.length > 0 && (
         <QuestionNavDrawer
-          subtestCode={activeSection.code}
-          subtestName={activeSection.name}
+          isSimulation={isSimulation}
+          subtestCode={drawerSubtestCode}
+          subtestName={drawerSubtestName}
           sectionStepLabel={sectionStepLabel}
-          questions={activeSection.questions}
+          questions={drawerQuestions}
           currentIndex={currentIndex}
           answers={answers}
           doubtful={doubtful}
@@ -90,7 +105,7 @@ export function QuizOverlays({
           doubtfulCount={doubtfulCount}
           onCancel={onCancelConfirm}
           onSaveAndExit={confirmAction === 'exit_exam' ? onSaveAndExit : undefined}
-          onConfirm={confirmAction === 'exit_exam' ? onDiscardAndExit : onAdvanceSimulation}
+          onConfirm={handleConfirm}
         />
       )}
     </>

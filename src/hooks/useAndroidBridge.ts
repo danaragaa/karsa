@@ -26,16 +26,24 @@ export function useHardwareBackHandler(enabled: boolean, onBack: () => void): vo
   }, [enabled]);
 }
 
-export function useAndroidBridge(): void {
+const EXIT_DOUBLE_TAP_MS = 2000;
+
+export function useAndroidBridge(onExitPrompt?: () => void): void {
   const location = useLocation();
   const navigate = useNavigate();
 
   const pathnameRef = useRef(location.pathname);
   const navigateRef = useRef(navigate);
+  const onExitPromptRef = useRef(onExitPrompt);
+  const lastRootBackAtRef = useRef(0);
 
   useEffect(() => {
     pathnameRef.current = location.pathname;
     navigateRef.current = navigate;
+    onExitPromptRef.current = onExitPrompt;
+    if (location.pathname !== '/') {
+      lastRootBackAtRef.current = 0;
+    }
   });
 
   useEffect(() => {
@@ -69,8 +77,16 @@ export function useAndroidBridge(): void {
       }
 
       if (pathnameRef.current === '/') {
-        void CapacitorApp.exitApp();
+        const now = Date.now();
+        if (now - lastRootBackAtRef.current < EXIT_DOUBLE_TAP_MS) {
+          lastRootBackAtRef.current = 0;
+          void CapacitorApp.exitApp();
+        } else {
+          lastRootBackAtRef.current = now;
+          onExitPromptRef.current?.();
+        }
       } else {
+        lastRootBackAtRef.current = 0;
         navigateRef.current('/', { replace: true });
       }
     }).then((handle) => {

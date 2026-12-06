@@ -1,4 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  accumulateQuestionSlice,
+  computeRemainingMs,
+  computeRemainingSeconds,
+  resolveInitialDeadlineMs,
+  type ActiveQuestionSlice,
+  type InitialSectionRemaining,
+} from '../utils/quiz-timer-math';
 
 interface UseQuizTimerParams {
   activeQuestionId: string | null;
@@ -9,7 +17,7 @@ interface UseQuizTimerParams {
   sectionDurationSeconds: number;
   hydrationKey?: string;
   initialTimeSpent?: Record<string, number>;
-  initialSectionRemaining?: { key: string; seconds: number } | null;
+  initialSectionRemaining?: InitialSectionRemaining | null;
   onSectionExpire: () => void;
 }
 
@@ -27,11 +35,15 @@ export function useQuizTimer({
 }: UseQuizTimerParams) {
   const accumulatedMsRef = useRef<Record<string, number>>({});
   const seededKeyRef = useRef('');
-  const activeSliceRef = useRef<{ id: string; startedAt: number } | null>(null);
-  const remainingMsMapRef = useRef<Record<string, number>>({});
+  const activeSliceRef = useRef<ActiveQuestionSlice | null>(null);
+  const deadlineMapRef = useRef<Record<string, number>>({});
+  const pausedRemainingMsRef = useRef<Record<string, number>>({});
+  const expiredKeysRef = useRef<Set<string>>(new Set());
   const onExpireRef = useRef(onSectionExpire);
-  const expiredKeyRef = useRef<string | null>(null);
 
+  const [isDocHidden, setIsDocHidden] = useState(
+    () => typeof document !== 'undefined' && document.visibilityState === 'hidden',
+  );
   const [timeSpent, setTimeSpent] = useState<Record<string, number>>({});
   const [countdown, setCountdown] = useState<{ key: string; seconds: number }>({
     key: '',
@@ -43,6 +55,14 @@ export function useQuizTimer({
   });
 
   useEffect(() => {
+    const onVisibility = () => {
+      setIsDocHidden(document.visibilityState === 'hidden');
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
+
+  useEffect(() => {
     if (!hydrationKey || seededKeyRef.current === hydrationKey) return;
     seededKeyRef.current = hydrationKey;
     const seeded: Record<string, number> = {};
@@ -52,25 +72,23 @@ export function useQuizTimer({
       }
     }
     accumulatedMsRef.current = seeded;
-    remainingMsMapRef.current = {};
-    expiredKeyRef.current = null;
+    deadlineMapRef.current = {};
+    pausedRemainingMsRef.current = {};
+    expiredKeysRef.current = new Set();
   }, [hydrationKey, initialTimeSpent]);
 
   const snapshotMsRef = useCallback((): Record<string, number> => {
     const now = Date.now();
-    const activeSlice = activeSliceRef.current;
-    if (activeSlice) {
-      const elapsed = Math.max(0, now - activeSlice.startedAt);
-      accumulatedMsRef.current[activeSlice.id] =
-        (accumulatedMsRef.current[activeSlice.id] ?? 0) + elapsed;
-      activeSlice.startedAt = now;
+    const { nextAccumulatedMs, snapshotSeconds } = accumulateQuestionSlice(
+      accumulatedMsRef.current,
+      activeSliceRef.current,
+      now,
+    );
+    accumulatedMsRef.current = nextAccumulatedMs;
+    if (activeSliceRef.current) {
+      activeSliceRef.current.startedAt = now;
     }
-
-    const snapshot: Record<string, number> = {};
-    for (const [id, ms] of Object.entries(accumulatedMsRef.current)) {
-      snapshot[id] = Math.round(ms / 1000);
-    }
-    return snapshot;
+    return snapshotSeconds;
   }, []);
 
   const flushQuestionTime = useCallback((): Record<string, number> => {
@@ -79,7 +97,8 @@ export function useQuizTimer({
     return snapshot;
   }, [snapshotMsRef]);
 
-  const effectiveQuestionPaused = isQuestionPaused || isPaused;
+  const effectiveQuestionPaused =
+    isQuestionPaused || isPaused || (!isSimulation && isDocHidden);
 
   useEffect(() => {
     snapshotMsRef();
@@ -88,12 +107,15 @@ export function useQuizTimer({
     if (!activeQuestionId || effectiveQuestionPaused) return;
     activeSliceRef.current = { id: activeQuestionId, startedAt: Date.now() };
 
-    const intervalId = window.setInterval(() => {
+    const syncStopwatch = () => {
       setTimeSpent(snapshotMsRef());
-    }, 1000);
+    };
+    const intervalId = window.setInterval(syncStopwatch, 1000);
+    window.addEventListener('focus', syncStopwatch);
 
     return () => {
       window.clearInterval(intervalId);
+      window.removeEventListener('focus', syncStopwatch);
       snapshotMsRef();
       activeSliceRef.current = null;
     };
@@ -102,43 +124,59 @@ export function useQuizTimer({
   useEffect(() => {
     if (!isSimulation || !sectionKey || sectionDurationSeconds <= 0) return;
 
-    if (remainingMsMapRef.current[sectionKey] === undefined) {
-      const startSeconds =
-        initialSectionRemaining && initialSectionRemaining.key === sectionKey
-          ? initialSectionRemaining.seconds
-          : sectionDurationSeconds;
-      remainingMsMapRef.current[sectionKey] = Math.max(1, startSeconds) * 1000;
+    if (isPaused) {
+      const existingDeadline = deadlineMapRef.current[sectionKey];
+      if (existingDeadline !== undefined) {
+        const leftMs = computeRemainingMs(existingDeadline, Date.now());
+        pausedRemainingMsRef.current[sectionKey] = leftMs;
+        delete deadlineMapRef.current[sectionKey];
+        setCountdown({ key: sectionKey, seconds: Math.ceil(leftMs / 1000) });
+      }
+      return;
     }
 
-    if (isPaused) return;
+    const now = Date.now();
+    if (deadlineMapRef.current[sectionKey] === undefined) {
+      const pausedMs = pausedRemainingMsRef.current[sectionKey];
+      if (pausedMs !== undefined) {
+        deadlineMapRef.current[sectionKey] = now + pausedMs;
+        delete pausedRemainingMsRef.current[sectionKey];
+      } else {
+        deadlineMapRef.current[sectionKey] = resolveInitialDeadlineMs(
+          sectionDurationSeconds,
+          initialSectionRemaining,
+          sectionKey,
+          now,
+        );
+      }
+    }
 
-    // Reset tick anchor before interval starts so background time is never deducted.
-    let lastTickAt = Date.now();
-    const intervalId = window.setInterval(() => {
-      const now = Date.now();
-      const delta = Math.max(0, now - lastTickAt);
-      lastTickAt = now;
-
-      const nextMs = Math.max(0, (remainingMsMapRef.current[sectionKey] ?? 0) - delta);
-      remainingMsMapRef.current[sectionKey] = nextMs;
-      const left = Math.max(0, Math.ceil(nextMs / 1000));
+    const syncCountdown = () => {
+      const deadlineMs = deadlineMapRef.current[sectionKey];
+      if (deadlineMs === undefined) return;
+      const left = computeRemainingSeconds(deadlineMs, Date.now());
       setCountdown({ key: sectionKey, seconds: left });
 
-      if (left <= 0 && expiredKeyRef.current !== sectionKey) {
-        expiredKeyRef.current = sectionKey;
-        window.clearInterval(intervalId);
+      if (left <= 0 && !expiredKeysRef.current.has(sectionKey)) {
+        expiredKeysRef.current.add(sectionKey);
         onExpireRef.current();
       }
-    }, 250);
+    };
+
+    syncCountdown();
+    const intervalId = window.setInterval(syncCountdown, 250);
+    const onWake = () => {
+      if (document.visibilityState === 'visible') syncCountdown();
+    };
+    document.addEventListener('visibilitychange', onWake);
+    window.addEventListener('focus', syncCountdown);
+    window.addEventListener('pageshow', syncCountdown);
 
     return () => {
       window.clearInterval(intervalId);
-      const now = Date.now();
-      const delta = Math.max(0, now - lastTickAt);
-      remainingMsMapRef.current[sectionKey] = Math.max(
-        0,
-        (remainingMsMapRef.current[sectionKey] ?? 0) - delta,
-      );
+      document.removeEventListener('visibilitychange', onWake);
+      window.removeEventListener('focus', syncCountdown);
+      window.removeEventListener('pageshow', syncCountdown);
     };
   }, [
     isSimulation,
@@ -147,6 +185,14 @@ export function useQuizTimer({
     sectionDurationSeconds,
     initialSectionRemaining,
   ]);
+
+  const getActiveDeadlineMs = useCallback((): number | null => {
+    if (!isSimulation || !sectionKey || isPaused) return null;
+    const deadlineMs = deadlineMapRef.current[sectionKey];
+    return typeof deadlineMs === 'number' && Number.isFinite(deadlineMs)
+      ? deadlineMs
+      : null;
+  }, [isSimulation, sectionKey, isPaused]);
 
   const defaultRemaining =
     initialSectionRemaining && initialSectionRemaining.key === sectionKey
@@ -161,5 +207,10 @@ export function useQuizTimer({
       ? initialTimeSpent
       : timeSpent;
 
-  return { timeSpent: effectiveTimeSpent, remainingSeconds, flushQuestionTime };
+  return {
+    timeSpent: effectiveTimeSpent,
+    remainingSeconds,
+    getActiveDeadlineMs,
+    flushQuestionTime,
+  };
 }

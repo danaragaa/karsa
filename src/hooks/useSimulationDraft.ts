@@ -65,6 +65,7 @@ interface UseSimulationDraftParams {
   sectionIndex: number;
   currentIndex: number;
   remainingSeconds: number;
+  getActiveDeadlineMs?: () => number | null;
   answers: Record<string, UserAnswer>;
   doubtful: Record<string, boolean>;
   timeSpent: Record<string, number>;
@@ -89,7 +90,7 @@ export function useSimulationDraft(params: UseSimulationDraftParams) {
     latestRef.current = params;
   });
 
-  const buildSnapshot = useCallback((): SimulationDraftRecord | null => {
+  const buildSnapshot = useCallback((freezeClock = false): SimulationDraftRecord | null => {
     const cur = latestRef.current;
     if (!cur.enabled || !cur.bundle || disabledRef.current) return null;
 
@@ -116,6 +117,8 @@ export function useSimulationDraft(params: UseSimulationDraftParams) {
       cur.isTransitioning || cur.remainingSeconds <= 0
         ? Math.max(1, Math.round(activeSectionDuration))
         : Math.max(1, Math.round(cur.remainingSeconds));
+    const sectionDeadlineMs =
+      freezeClock || cur.isTransitioning ? null : (cur.getActiveDeadlineMs?.() ?? null);
 
     return {
       id: ACTIVE_SIMULATION_DRAFT_ID,
@@ -126,6 +129,7 @@ export function useSimulationDraft(params: UseSimulationDraftParams) {
       subtestIndex: cur.sectionIndex,
       questionIndex: cur.currentIndex,
       remainingSeconds: safeRemaining,
+      sectionDeadlineMs,
       totalSubtests: cur.bundle.sections.length,
       answeredCount,
       totalQuestions: allQuestions.length,
@@ -138,11 +142,14 @@ export function useSimulationDraft(params: UseSimulationDraftParams) {
     };
   }, []);
 
-  const flushDraftNow = useCallback(async (): Promise<void> => {
-    const snapshot = buildSnapshot();
-    if (!snapshot) return;
-    await saveSimulationDraft(snapshot);
-  }, [buildSnapshot]);
+  const flushDraftNow = useCallback(
+    async (options?: { freezeClock?: boolean }): Promise<void> => {
+      const snapshot = buildSnapshot(Boolean(options?.freezeClock));
+      if (!snapshot) return;
+      await saveSimulationDraft(snapshot);
+    },
+    [buildSnapshot],
+  );
 
   const completeDraftNow = useCallback(async (): Promise<void> => {
     disabledRef.current = true;

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { FocusEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
@@ -22,6 +22,18 @@ export function BottomSheet({
   children,
 }: BottomSheetProps) {
   if (typeof document === 'undefined') return null;
+
+  const handleFocusCapture = (event: FocusEvent<HTMLDivElement>) => {
+    const target = event.target;
+    if (
+      (target instanceof HTMLInputElement && target.type !== 'file') ||
+      target instanceof HTMLTextAreaElement
+    ) {
+      window.setTimeout(() => {
+        target.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+      }, 140);
+    }
+  };
 
   return createPortal(
     <div
@@ -69,7 +81,10 @@ export function BottomSheet({
           </header>
         )}
 
-        <div className="px-5 pt-1.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto flex flex-col gap-4">
+        <div
+          onFocusCapture={handleFocusCapture}
+          className="px-5 pt-1.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto flex flex-col gap-4"
+        >
           {children}
         </div>
       </div>
