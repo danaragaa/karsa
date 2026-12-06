@@ -8,6 +8,7 @@ import type {
   TopicProgressRecord,
 } from '../../types/study';
 import { TopicContentBlocks } from './TopicContentBlocks';
+import { WorkedExampleCard } from './WorkedExampleCard';
 
 interface TopicDetailSheetProps {
   topic: SyllabusTopic;
@@ -176,6 +177,12 @@ export function TopicDetailSheet({
             </div>
           </section>
 
+          <TopicContentBlocks topic={topic} />
+
+          {topic.workedExample && (
+            <WorkedExampleCard key={topic.id} example={topic.workedExample} />
+          )}
+
           <button
             type="button"
             onClick={() => void handleGenerateTopic()}
@@ -184,8 +191,6 @@ export function TopicDetailSheet({
             <Sparkles size={16} strokeWidth={1.75} />
             Buat Soal Topik Ini
           </button>
-
-          <TopicContentBlocks topic={topic} />
 
           <section className="flex flex-col gap-2" aria-label="Catatan pribadi">
             <div className="flex items-center justify-between gap-2">

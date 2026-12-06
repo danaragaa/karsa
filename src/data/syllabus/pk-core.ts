@@ -1,6 +1,6 @@
 import type { SyllabusTopic } from '../../types/study';
 
-export const PK_TOPICS: readonly SyllabusTopic[] = [
+export const PK_CORE_TOPICS: readonly SyllabusTopic[] = [
   {
     id: 'pk-fondasi-bilangan',
     subtest: 'PK',
@@ -18,6 +18,16 @@ export const PK_TOPICS: readonly SyllabusTopic[] = [
       'Memecah akar penjumlahan: $\\sqrt{a^2 + b^2} \\neq a + b$ (contoh: $\\sqrt{9 + 16} = 5$, bukan $3 + 4$).',
       'Lupa membalik pecahan kedua saat operasi pembagian $\\frac{a}{b} \\div \\frac{c}{d} = \\frac{a}{b} \\cdot \\frac{d}{c}$.',
     ],
+    workedExample: {
+      prompt: 'Hitung nilai eksak dari $\\frac{2^{10} - 2^8}{3 \\cdot 2^6}$.',
+      steps: [
+        'Faktorkan pangkat terkecil pada pembilang: $2^{10} - 2^8 = 2^8(2^2 - 1) = 2^8 \\cdot 3$.',
+        'Substitusi kembali ke pecahan: $\\frac{2^8 \\cdot 3}{3 \\cdot 2^6}$.',
+        'Coret faktor $3$ dan kurangkan pangkat: $2^{8 - 6} = 2^2 = 4$.',
+      ],
+      answer: '$4$.',
+      trapNote: 'Jangan menghitung $2^{10} = 1024$ secara manual; memfaktorkan pangkat terkecil jauh lebih cepat dan bebas salah hitung.',
+    },
   },
   {
     id: 'pk-fondasi-aljabar',
@@ -36,6 +46,16 @@ export const PK_TOPICS: readonly SyllabusTopic[] = [
       'Mengalikan silang pertidaksamaan pecahan $\\frac{1}{x} > 2$ tanpa tahu tanda $x$ positif atau negatif.',
       'Lupa syarat penyebut tidak boleh nol ($x \\neq 0$) saat menuliskan himpunan penyelesaian.',
     ],
+    workedExample: {
+      prompt: 'Tentukan himpunan penyelesaian dari $|2x - 3| \\le 5$.',
+      steps: [
+        'Terapkan definisi pertidaksamaan nilai mutlak: $-5 \\le 2x - 3 \\le 5$.',
+        'Tambahkan $3$ pada ketiga ruas: $-2 \\le 2x \\le 8$.',
+        'Bagi ketiga ruas dengan $2$ (positif, tanda tetap): $-1 \\le x \\le 4$.',
+      ],
+      answer: '$-1 \\le x \\le 4$.',
+      trapNote: 'Jika ruas kanan negatif (misal $|2x - 3| \\le -1$), langsung tidak punya solusi karena nilai mutlak selalu $\\ge 0$.',
+    },
   },
   {
     id: 'pk-inti-kuantitas-pq',
@@ -47,13 +67,23 @@ export const PK_TOPICS: readonly SyllabusTopic[] = [
     keyFormulas: [
       '**Set angka uji wajib:** coba $x \\in \\{-2, -1, -\\frac{1}{2}, 0, \\frac{1}{2}, 1, 2\\}$ sesuai batas syarat soal',
       '**Metode selisih:** bandingkan $P - Q$ terhadap $0$; jika $P - Q > 0$ selalu berlaku, maka $P > Q$',
-      '**Kriteria opsi D:** cukup temukan 1 contoh $P > Q$ dan 1 contoh $P \\leq Q$ untuk memastikan informasi tidak cukup',
+      '**Kriteria opsi D:** cukup temukan 1 contoh $P > Q$ dan 1 contoh $P \\le Q$ untuk memastikan informasi tidak cukup',
     ],
     commonTraps: [
       'Hanya menguji bilangan bulat positif (misal $x = 2$), padahal pada pecahan $0 < x < 1$ berlaku $x^2 < x$.',
       'Menganggap $x$ pasti bilangan bulat padahal soal hanya menulis "bilangan real $x$".',
       'Membagi kedua kolom $P$ dan $Q$ dengan variabel yang bisa bernilai negatif atau nol.',
     ],
+    workedExample: {
+      prompt: 'Diketahui $x > 0$. Bandingkan kuantitas $P = x^2$ dan $Q = x$.',
+      steps: [
+        'Uji bilangan bulat $x = 2$: didapat $P = 4$ dan $Q = 2$, sehingga $P > Q$.',
+        'Uji pecahan murni $x = \\frac{1}{2}$ (tetap memenuhi $x > 0$): didapat $P = \\frac{1}{4}$ dan $Q = \\frac{1}{2}$, sehingga $P < Q$.',
+        'Karena arah hubungan berubah tergantung nilai $x$, hubungan $P$ dan $Q$ tidak dapat ditentukan.',
+      ],
+      answer: 'Informasi yang diberikan tidak cukup untuk memutuskan hubungan $P$ dan $Q$ (Opsi D).',
+      trapNote: 'Syarat $x > 0$ tidak otomatis berarti $x$ bilangan bulat! Selalu uji pecahan $\\frac{1}{2}$ dan $1$.',
+    },
   },
   {
     id: 'pk-inti-kecukupan-data',
@@ -72,23 +102,16 @@ export const PK_TOPICS: readonly SyllabusTopic[] = [
       'Mengira persamaan $x^2 = 16$ sudah cukup menentukan nilai $x$, padahal ada dua nilai ($x = 4$ atau $x = -4$) kecuali ada syarat $x > 0$.',
       'Menganggap dua persamaan ekuivalen (misal $x + y = 5$ dan $2x + 2y = 10$) sebagai dua informasi berbeda.',
     ],
-  },
-  {
-    id: 'pk-hots-fungsi-peluang',
-    subtest: 'PK',
-    tier: 'hots',
-    title: 'Fungsi Komposisi, Geometri Sudut & Peluang',
-    summary:
-      'Soal PK tingkat lanjut sering menggabungkan dua konsep singkat: misalnya mencari nilai $f(g(a))$ tanpa menyusun rumus lengkapnya, memakai sifat kesebangunan segitiga pada garis sejajar, atau menghitung peluang "minimal satu" lewat komplemen.\n\nBiasakan memasukkan angka langsung ke fungsi dari dalam ke luar, dan gambar ulang sketsa sudut berpelurus ($180^\\circ$) serta sudut dalam berseberangan.',
-    keyFormulas: [
-      '$$(f \\circ g)(x) = f(g(x)), \\quad f(a) = b \\iff f^{-1}(b) = a$$',
-      '**Invers pecahan linear:** $f(x) = \\frac{ax + b}{cx + d} \\implies f^{-1}(x) = \\frac{-dx + b}{cx - a}$',
-      '**Peluang komplemen:** $P(A^c) = 1 - P(A)$ dan $P(A \\cup B) = P(A) + P(B) - P(A \\cap B)$',
-    ],
-    commonTraps: [
-      'Tertukar urutan komposisi: $(f \\circ g)(x)$ dikerjakan dari kanan ($g$ dulu baru $f$), bukan sebaliknya.',
-      'Lupa bahwa jumlah sudut dalam segi-$n$ adalah $(n - 2) \\times 180^\\circ$, bukan selalu $180^\\circ$.',
-      'Salah membedakan permutasi (urutan penting: ketua-sekretaris) dan kombinasi (urutan bebas: tim/komite).',
-    ],
+    workedExample: {
+      prompt:
+        'Berapakah nilai bilangan real $x$? Pernyataan (1): $x^2 = 9$. Pernyataan (2): $x < 0$. Putuskan kecukupan pernyataan (1) dan (2).',
+      steps: [
+        'Uji (1) sendirian: $x^2 = 9 \\implies x = 3$ atau $x = -3$ (ada 2 nilai, tidak unik $\\to$ tidak cukup).',
+        'Lupakan (1), uji (2) sendirian: $x < 0$ memuat tak hingga banyak bilangan negatif $\\to$ tidak cukup.',
+        'Gabungkan (1) dan (2): dari $x \\in \\{-3, 3\\}$ dengan syarat $x < 0$, tersisa tunggal $x = -3$ $\\to$ cukup bersama-sama.',
+      ],
+      answer: 'Dua pernyataan bersama-sama cukup, tetapi satu pernyataan saja tidak cukup (Opsi C).',
+      trapNote: 'Pada persamaan kuadrat, selalu cek apakah ada akar negatif yang ikut memenuhi sebelum menyatakan pernyataan (1) cukup.',
+    },
   },
 ];

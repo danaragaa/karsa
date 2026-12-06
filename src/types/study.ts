@@ -4,6 +4,13 @@ export type TopicTier = 'fondasi' | 'inti' | 'hots';
 
 export type TopicMasteryStatus = 'belum' | 'paham' | 'lulus';
 
+export interface WorkedExample {
+  prompt: string;
+  steps: string[];
+  answer: string;
+  trapNote?: string;
+}
+
 export interface SyllabusTopic {
   id: string;
   subtest: SubtestCode;
@@ -12,6 +19,7 @@ export interface SyllabusTopic {
   summary: string;
   keyFormulas: string[];
   commonTraps: string[];
+  workedExample?: WorkedExample;
 }
 
 export interface TopicProgressRecord {

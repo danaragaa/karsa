@@ -1,17 +1,31 @@
 import type { SubtestCode } from '../../types/snbt';
 import type { SyllabusTopic, TopicTier } from '../../types/study';
-import { LITERASI_TOPICS } from './literasi.ts';
-import { PK_TOPICS } from './pk.ts';
-import { PM_TOPICS } from './pm.ts';
-import { PU_TOPICS } from './pu.ts';
-import { VERBAL_TOPICS } from './verbal.ts';
+import { LBE_TOPICS } from './lbe.ts';
+import { LBI_ADVANCED_TOPICS } from './lbi-advanced.ts';
+import { LBI_CORE_TOPICS } from './lbi-core.ts';
+import { PBM_ADVANCED_TOPICS } from './pbm-advanced.ts';
+import { PBM_CORE_TOPICS } from './pbm-core.ts';
+import { PK_ADVANCED_TOPICS } from './pk-advanced.ts';
+import { PK_CORE_TOPICS } from './pk-core.ts';
+import { PM_ADVANCED_TOPICS } from './pm-advanced.ts';
+import { PM_CORE_TOPICS } from './pm-core.ts';
+import { PPU_TOPICS } from './ppu.ts';
+import { PU_ADVANCED_TOPICS } from './pu-advanced.ts';
+import { PU_CORE_TOPICS } from './pu-core.ts';
 
 export const SYLLABUS_TOPICS: readonly SyllabusTopic[] = [
-  ...PU_TOPICS,
-  ...VERBAL_TOPICS,
-  ...PK_TOPICS,
-  ...LITERASI_TOPICS,
-  ...PM_TOPICS,
+  ...PU_CORE_TOPICS,
+  ...PU_ADVANCED_TOPICS,
+  ...PPU_TOPICS,
+  ...PBM_CORE_TOPICS,
+  ...PBM_ADVANCED_TOPICS,
+  ...PK_CORE_TOPICS,
+  ...PK_ADVANCED_TOPICS,
+  ...LBI_CORE_TOPICS,
+  ...LBI_ADVANCED_TOPICS,
+  ...LBE_TOPICS,
+  ...PM_CORE_TOPICS,
+  ...PM_ADVANCED_TOPICS,
 ];
 
 export const SUBTEST_FILTER_LIST: readonly {
