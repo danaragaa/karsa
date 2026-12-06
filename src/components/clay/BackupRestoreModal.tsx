@@ -129,7 +129,7 @@ export default function BackupRestoreModal({ onRestored, onClose }: BackupRestor
               Simpan paket soal, riwayat sesi, Error Bank, &amp; progres materi.
             </p>
           </div>
-          <button type="button" onClick={onClose} aria-label="Tutup" className="clay-btn p-2 text-[#1D2042]">
+          <button type="button" disabled={busy} onClick={onClose} aria-label="Tutup" className="clay-btn p-2 text-[#1D2042] disabled:opacity-40">
             <X size={16} />
           </button>
         </div>
