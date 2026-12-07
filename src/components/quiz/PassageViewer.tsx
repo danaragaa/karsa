@@ -82,12 +82,12 @@ export function PassageViewer({
 
       {showBody && (
         <div
-          className={`mt-3 ${
+          className={`allow-select mt-3 ${
             isPinned ? 'max-h-[36dvh] overflow-y-auto pr-1' : ''
           }`}
         >
           {passage.title && (
-            <h2 className="mb-2.5 text-[16px] font-semibold leading-snug text-[#1D2042]">
+            <h2 className="mb-2.5 text-base font-semibold leading-snug text-[#1D2042]">
               {passage.title}
             </h2>
           )}

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import type { ConfirmAction } from '../components/quiz/ConfirmSubmitModal';
 import { QuestionView } from '../components/quiz/QuestionView';
@@ -14,20 +14,14 @@ import { useScratchpad } from '../hooks/useScratchpad';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 import { useAppBackgrounded, useSimulationDraft } from '../hooks/useSimulationDraft';
 import type { Question, SubtestCode, UserAnswer } from '../types/snbt';
-import {
-  clearPracticeFlags, countFlaggedQuestions, loadPracticeFlags, savePracticeFlags, toggleFlaggedMap,
-} from '../utils/question-flags';
+import { clearPracticeFlags, countFlaggedQuestions, loadPracticeFlags, savePracticeFlags, toggleFlaggedMap } from '../utils/question-flags';
 import { evaluateQuestionAnswer, isAnswerComplete } from '../utils/quiz-evaluator';
 import { parseQuizParams, type LoadedQuizBundle } from '../utils/quiz-loader';
 import type { InitialSectionRemaining } from '../utils/quiz-timer-math';
 import { buildSessionRecord } from '../utils/session-stats';
 import { getSectionKey } from '../utils/strict-pu';
 
-interface QuizItem {
-  question: Question;
-  subtestCode: SubtestCode;
-  subtestName: string;
-}
+interface QuizItem { question: Question; subtestCode: SubtestCode; subtestName: string; }
 
 export default function QuizPage() {
   const navigate = useNavigate();
@@ -81,6 +75,12 @@ export default function QuizPage() {
   const isBackgrounded = useAppBackgrounded(Boolean(bundle));
 
   useScreenWakeLock(isSimulation && Boolean(bundle));
+
+  useEffect(() => {
+    if (!currentQuestionId) return;
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  }, [currentQuestionId]);
 
   const finalizeSession = async () => {
     if (!bundle || isSubmittingRef.current) return;

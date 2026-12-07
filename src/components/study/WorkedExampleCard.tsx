@@ -20,7 +20,7 @@ export function WorkedExampleCard({ example }: WorkedExampleCardProps) {
         Contoh Soal UTBK
       </h3>
 
-      <MathText text={example.prompt} className="text-[#1D2042]" />
+      <MathText text={example.prompt} className="allow-select text-[#1D2042]" />
 
       <button
         type="button"
@@ -33,7 +33,7 @@ export function WorkedExampleCard({ example }: WorkedExampleCardProps) {
       </button>
 
       {open && (
-        <div className="flex flex-col gap-3 pt-1 border-t border-[#7B84A6]/20">
+        <div className="allow-select flex flex-col gap-3 pt-1 border-t border-[#7B84A6]/20">
           <ol className="flex flex-col gap-2.5">
             {example.steps.map((step, idx) => (
               <li key={idx} className="flex items-start gap-2.5 text-[#1D2042]">

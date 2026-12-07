@@ -10,7 +10,7 @@ export function TopicContentBlocks({ topic }: TopicContentBlocksProps) {
   return (
     <>
       <section
-        className="reading-surface p-4 flex flex-col gap-2"
+        className="reading-surface allow-select p-4 flex flex-col gap-2"
         aria-label="Ringkasan konsep"
       >
         <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5D6BFF] flex items-center gap-1.5">
@@ -21,7 +21,7 @@ export function TopicContentBlocks({ topic }: TopicContentBlocksProps) {
       </section>
 
       <section
-        className="reading-surface p-4 flex flex-col gap-2.5"
+        className="reading-surface allow-select p-4 flex flex-col gap-2.5"
         aria-label="Rumus dan pola kunci"
       >
         <h3 className="text-xs font-semibold uppercase tracking-wide text-[#1D2042]">
@@ -40,7 +40,7 @@ export function TopicContentBlocks({ topic }: TopicContentBlocksProps) {
       </section>
 
       <section
-        className="clay-feedback-doubt rounded-2xl p-4 flex flex-col gap-2"
+        className="clay-feedback-doubt allow-select rounded-2xl p-4 flex flex-col gap-2"
         aria-label="Jebakan umum UTBK"
       >
         <h3 className="text-xs font-semibold uppercase tracking-wide flex items-center gap-1.5">

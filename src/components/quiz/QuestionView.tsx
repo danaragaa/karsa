@@ -89,7 +89,7 @@ export function QuestionView({
         />
       )}
 
-      <section className="reading-surface p-4" aria-label="Pertanyaan">
+      <section className="reading-surface allow-select p-4" aria-label="Pertanyaan">
         {question.topic && (
           <p className="mb-2 text-xs font-medium text-[#7B84A6]">
             {question.topic}
@@ -157,7 +157,7 @@ export function QuestionView({
             </span>
           </div>
 
-          <div className="reading-surface p-4">
+          <div className="reading-surface allow-select p-4">
             <h2 className="mb-3 text-sm font-semibold text-[#1D2042]">
               Pembahasan
             </h2>
