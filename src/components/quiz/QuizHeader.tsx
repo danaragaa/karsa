@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, Clock, LayoutGrid, Palette } from 'lucide-react';
+import { ArrowLeft, Clock, LayoutGrid, Palette, PenTool } from 'lucide-react';
 import type {
   Question,
   QuizSessionRecord,
@@ -25,7 +25,9 @@ interface QuizHeaderProps {
   sectionStepLabel?: string;
   remainingSeconds?: number;
   elapsedSeconds?: number;
+  hasScratch?: boolean;
   onSelectIndex: (idx: number) => void;
+  onOpenScratchpad?: () => void;
   onOpenDrawer?: () => void;
   onBack: () => void;
 }
@@ -42,7 +44,9 @@ export function QuizHeader({
   sectionStepLabel,
   remainingSeconds,
   elapsedSeconds,
+  hasScratch = false,
   onSelectIndex,
+  onOpenScratchpad,
   onOpenDrawer,
   onBack,
 }: QuizHeaderProps) {
@@ -56,11 +60,11 @@ export function QuizHeader({
         ? 'clay-feedback-doubt'
         : 'clay-inset text-[#1D2042]';
   const subtitleLabel = isSimulation
-    ? `${sectionStepLabel ? `${sectionStepLabel} · ` : ''}Soal ${currentIndex + 1}/${items.length}`
-    : `${mode === 'error_bank' ? 'Drill' : 'Latihan'} · Soal ${currentIndex + 1}/${items.length}`;
+    ? `${subtestCode} · ${sectionStepLabel ? `${sectionStepLabel} · ` : ''}${currentIndex + 1}/${items.length}`
+    : `${subtestCode} · ${mode === 'error_bank' ? 'Drill' : 'Latihan'} · ${currentIndex + 1}/${items.length}`;
 
   return (
-    <header className="clay-card p-4 flex flex-col gap-3">
+    <header className="clay-card px-3.5 py-3.5 flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2 min-w-0 flex-1">
           <button
@@ -71,9 +75,6 @@ export function QuizHeader({
           >
             <ArrowLeft size={17} strokeWidth={1.85} />
           </button>
-          <span className="clay-inset px-2 py-1 text-[11px] font-semibold text-[#5D6BFF] shrink-0">
-            {subtestCode}
-          </span>
           <div className="min-w-0 flex-1">
             <h1 className="text-sm font-semibold text-[#1D2042] truncate">
               {subtestName}
@@ -84,7 +85,7 @@ export function QuizHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 shrink-0">
           {isSimulation ? (
             <span
               className={`px-2 py-1.5 rounded-xl inline-flex items-center gap-1 text-xs font-semibold tabular-nums shrink-0 ${simulationTimerTone}`}
@@ -102,13 +103,29 @@ export function QuizHeader({
               {formatTimer(elapsedSeconds ?? 0)}
             </span>
           )}
+          {onOpenScratchpad && (
+            <button
+              type="button"
+              onClick={onOpenScratchpad}
+              aria-label="Buka kertas buram digital"
+              className="relative clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
+            >
+              <PenTool size={15} strokeWidth={1.9} />
+              {hasScratch && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#5D6BFF]"
+                />
+              )}
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setAppearanceOpen(true)}
             aria-label="Pengaturan tampilan baca"
             className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
           >
-            <Palette size={16} strokeWidth={1.85} />
+            <Palette size={15} strokeWidth={1.9} />
           </button>
           {onOpenDrawer && (
             <button
@@ -117,7 +134,7 @@ export function QuizHeader({
               aria-label="Daftar nomor soal"
               className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
             >
-              <LayoutGrid size={16} strokeWidth={1.85} />
+              <LayoutGrid size={15} strokeWidth={1.9} />
             </button>
           )}
         </div>

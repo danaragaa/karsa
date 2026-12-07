@@ -26,12 +26,12 @@ export function useQuizSessionLoader(
   params: ParsedQuizParams,
   onHydrated: (state: QuizHydratedState) => void,
 ) {
-  const { mode, source, packageId, subtest, resume, strictPu } = params;
+  const { mode, source, packageId, subtest, drillScope, reason, resume, strictPu } = params;
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    loadQuizBundle({ mode, source, packageId, subtest, resume, strictPu })
+    loadQuizBundle({ mode, source, packageId, subtest, drillScope, reason, resume, strictPu })
       .then((loaded) => {
         if (!active) return;
         const resumed = loaded.resumedDraft;
@@ -77,7 +77,7 @@ export function useQuizSessionLoader(
     return () => {
       active = false;
     };
-  }, [mode, source, packageId, subtest, resume, strictPu, onHydrated]);
+  }, [mode, source, packageId, subtest, drillScope, reason, resume, strictPu, onHydrated]);
 
   return { loadError };
 }

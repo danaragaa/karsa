@@ -1,6 +1,8 @@
+import type { ScratchpadController } from '../../hooks/useScratchpad';
 import type { Question, SubtestCode, SubtestSection, UserAnswer } from '../../types/snbt';
 import { ConfirmSubmitModal, type ConfirmAction } from './ConfirmSubmitModal';
 import { QuestionNavDrawer } from './QuestionNavDrawer';
+import { ScratchpadOverlay } from './ScratchpadOverlay';
 import { SectionTransitionBanner } from './SectionTransitionBanner';
 
 interface QuizOverlaysProps {
@@ -22,6 +24,8 @@ interface QuizOverlaysProps {
   subtestCode: SubtestCode;
   unansweredCount: number;
   doubtfulCount: number;
+  currentQuestionId: string | null;
+  scratchpad: ScratchpadController;
   onSelectIndex: (idx: number) => void;
   onRequestAdvance: () => void;
   onCloseDrawer: () => void;
@@ -52,6 +56,8 @@ export function QuizOverlays({
   subtestCode,
   unansweredCount,
   doubtfulCount,
+  currentQuestionId,
+  scratchpad,
   onSelectIndex,
   onRequestAdvance,
   onCloseDrawer,
@@ -106,6 +112,17 @@ export function QuizOverlays({
           onCancel={onCancelConfirm}
           onSaveAndExit={confirmAction === 'exit_exam' ? onSaveAndExit : undefined}
           onConfirm={handleConfirm}
+        />
+      )}
+
+      {scratchpad.isOpen && currentQuestionId && (
+        <ScratchpadOverlay
+          questionNumber={currentIndex + 1}
+          strokes={scratchpad.getStrokes(currentQuestionId)}
+          onAddStroke={(stroke) => scratchpad.addStroke(currentQuestionId, stroke)}
+          onUndo={() => scratchpad.undoStroke(currentQuestionId)}
+          onClear={() => scratchpad.clearStrokes(currentQuestionId)}
+          onClose={scratchpad.closeScratchpad}
         />
       )}
     </>

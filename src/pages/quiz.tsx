@@ -10,6 +10,7 @@ import { saveSessionAndSyncErrorBank } from '../db/error-bank';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import { useQuizSessionLoader, type QuizHydratedState } from '../hooks/useQuizSessionLoader';
 import { useQuizTimer } from '../hooks/useQuizTimer';
+import { useScratchpad } from '../hooks/useScratchpad';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 import { useAppBackgrounded, useSimulationDraft } from '../hooks/useSimulationDraft';
 import type { Question, SubtestCode, UserAnswer } from '../types/snbt';
@@ -46,6 +47,7 @@ export default function QuizPage() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
+  const scratchpad = useScratchpad();
   const [hydration, setHydration] = useState<{ startedAt: string; key: string; timeSpent?: Record<string, number>; sectionRemaining: InitialSectionRemaining | null }>({ startedAt: '', key: '', sectionRemaining: null });
   const answersRef = useRef<Record<string, UserAnswer>>({});
   const isSubmittingRef = useRef(false);
@@ -194,6 +196,7 @@ export default function QuizPage() {
         mode={isErrorDrill ? 'error_bank' : mode} subtestCode={subtestCode} subtestName={subtestName}
         currentIndex={currentIndex} items={items} answers={answers} checked={checked} doubtful={doubtful}
         sectionStepLabel={sectionStepLabel} remainingSeconds={remainingSeconds} elapsedSeconds={elapsedSeconds}
+        hasScratch={scratchpad.hasStrokes(question.id)} onOpenScratchpad={scratchpad.openScratchpad}
         onSelectIndex={setCurrentIndex} onOpenDrawer={() => setDrawerOpen(true)}
         onBack={() => (isSimulation ? setConfirmAction('exit_exam') : navigate(exitPath))}
       />
@@ -221,6 +224,7 @@ export default function QuizPage() {
         sectionStepLabel={sectionStepLabel} currentIndex={currentIndex} answers={answers} doubtful={doubtful}
         isLastSection={isLastSection} confirmAction={confirmAction} subtestCode={subtestCode}
         unansweredCount={unansweredInSection} doubtfulCount={doubtfulInSection}
+        currentQuestionId={question.id} scratchpad={scratchpad}
         onSelectIndex={setCurrentIndex} onRequestAdvance={requestAdvance}
         onCloseDrawer={() => setDrawerOpen(false)} onCancelConfirm={() => setConfirmAction(null)}
         onSaveAndExit={() => {

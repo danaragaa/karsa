@@ -36,24 +36,41 @@ export function createSeedSuffix(): string {
   return `${timePart}${randPart}`;
 }
 
-export function createInitialGeneratorConfig(topicIdParam: string | null): GeneratorConfig {
-  const matched =
-    (topicIdParam && SYLLABUS_TOPICS.find((t) => t.id === topicIdParam)) ||
-    SYLLABUS_TOPICS[0];
-  const difficulty: GeneratorDifficulty = !topicIdParam
+export function createInitialGeneratorConfig(
+  topicIdParam: string | null,
+  subtestParam?: SubtestCode | null,
+  focusParam?: string | null,
+): GeneratorConfig {
+  const byId = topicIdParam ? SYLLABUS_TOPICS.find((t) => t.id === topicIdParam) : undefined;
+  let matched = byId;
+  if (!matched && subtestParam) {
+    const inSubtest = SYLLABUS_TOPICS.filter((t) => t.subtest === subtestParam);
+    const focusLower = focusParam?.trim().toLowerCase() ?? '';
+    matched =
+      (focusLower
+        ? inSubtest.find(
+            (t) =>
+              t.title.toLowerCase().includes(focusLower) ||
+              focusLower.includes(t.title.toLowerCase()),
+          )
+        : undefined) ?? inSubtest[0];
+  }
+  const resolved = matched ?? SYLLABUS_TOPICS[0];
+  const difficulty: GeneratorDifficulty = !byId
     ? 'utbk'
-    : matched.tier === 'fondasi'
+    : resolved.tier === 'fondasi'
       ? 'fondasi'
-      : matched.tier === 'hots'
+      : resolved.tier === 'hots'
         ? 'hots'
         : 'utbk';
+  const focusNote = focusParam?.trim() ? `Fokus penguatan konsep: ${focusParam.trim()}` : '';
   return {
     sourceType: 'topic',
-    topicId: matched.id,
-    customNotes: '',
+    topicId: resolved.id,
+    customNotes: focusNote,
     youtubeUrl: '',
     sourceText: '',
-    subtests: [matched.subtest],
+    subtests: [subtestParam ?? resolved.subtest],
     questionCount: 5,
     difficulty,
     includeMixedTypes: true,

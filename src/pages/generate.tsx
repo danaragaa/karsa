@@ -7,7 +7,7 @@ import { AiSettingsModal } from '../components/generate/AiSettingsModal';
 import { AutoGeneratePanel } from '../components/generate/AutoGeneratePanel';
 import { GeneratorForm } from '../components/generate/GeneratorForm';
 import { ManualImportPanel } from '../components/generate/ManualImportPanel';
-import { SYLLABUS_TOPICS } from '../data/syllabus';
+import { SUBTEST_FILTER_LIST, SYLLABUS_TOPICS } from '../data/syllabus';
 import { DEFAULT_GEMINI_MODEL, getAiSettings, type AiSettings } from '../db/ai-settings';
 import { db, initAndSeedDb } from '../db/database';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
@@ -15,13 +15,16 @@ import type { TopicProgressRecord } from '../types/study';
 import { generatePackageWithGemini } from '../utils/gemini-client';
 import { copyTextWithFallback, type GeminiAttachment, type GeminiFailure, type GeminiStage } from '../utils/gemini-helpers';
 import { buildSnbtGeneratorPrompt, createInitialGeneratorConfig, createSeedSuffix, type GeneratorConfig } from '../utils/snbt-blueprint';
+import { countDueErrors } from '../utils/srs-scheduler';
 
 export default function GeneratePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const topicIdParam = searchParams.get('topicId');
+  const subtestParam = SUBTEST_FILTER_LIST.find((s) => s.code === searchParams.get('subtest'))?.code ?? null;
+  const focusParam = searchParams.get('focus');
 
-  const [config, setConfig] = useState<GeneratorConfig>(() => createInitialGeneratorConfig(topicIdParam));
+  const [config, setConfig] = useState<GeneratorConfig>(() => createInitialGeneratorConfig(topicIdParam, subtestParam, focusParam));
   const [attachment, setAttachment] = useState<GeminiAttachment | null>(null);
   const [aiSettings, setAiSettings] = useState<AiSettings>({ apiKey: '', modelId: DEFAULT_GEMINI_MODEL });
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -43,18 +46,14 @@ export default function GeneratePage() {
   useEffect(() => {
     let active = true;
     initAndSeedDb()
-      .then(() =>
-        Promise.all([db.topicProgress.toArray(), db.packages.toArray(), db.errorBank.toArray(), getAiSettings()]),
-      )
+      .then(() => Promise.all([db.topicProgress.toArray(), db.packages.toArray(), db.errorBank.toArray(), getAiSettings()]))
       .then(([records, pkgs, errors, loadedAi]) => {
         if (!active) return;
         const map: Record<string, TopicProgressRecord> = {};
-        records.forEach((rec) => {
-          map[rec.topicId] = rec;
-        });
+        records.forEach((rec) => { map[rec.topicId] = rec; });
         setProgressMap(map);
         setExistingPackageIds(pkgs.map((p) => p.id));
-        setUnmasteredErrorCount(errors.filter((e) => !e.mastered).length);
+        setUnmasteredErrorCount(countDueErrors(errors));
         setAiSettings(loadedAi);
 
         setConfig((prev) => ({

@@ -1,12 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppTopBar } from '../components/clay/AppTopBar';
+import { ResultErrorFeedback } from '../components/error-bank/ResultErrorFeedback';
 import { PacingAnalysisCard } from '../components/quiz/PacingAnalysisCard';
 import { QuestionView } from '../components/quiz/QuestionView';
 import { ResultOverview } from '../components/quiz/ResultOverview';
 import { db, initAndSeedDb } from '../db/database';
+import { updateErrorBankReason } from '../db/error-bank';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
-import type { Passage, Question, QuestionPackage, QuizSessionRecord } from '../types/snbt';
+import type {
+  ErrorBankItem,
+  MistakeReason,
+  Passage,
+  Question,
+  QuestionPackage,
+  QuizSessionRecord,
+} from '../types/snbt';
 
 type ReviewFilter = 'all' | 'wrong';
 
@@ -28,6 +37,7 @@ export default function ResultPage() {
 
   const [session, setSession] = useState<QuizSessionRecord | null>(null);
   const [packages, setPackages] = useState<QuestionPackage[]>([]);
+  const [errorBankMap, setErrorBankMap] = useState<Record<string, ErrorBankItem>>({});
   const [loading, setLoading] = useState(isValidId);
   const [errorText, setErrorText] = useState<string | null>(
     isValidId ? null : 'ID sesi tidak valid',
@@ -47,15 +57,20 @@ export default function ResultPage() {
           setLoading(false);
           return;
         }
-        const foundPackages =
+        const [foundPackages, ebItems] = await Promise.all([
           foundSession.mode === 'error_bank'
-            ? await db.packages.toArray()
-            : await db.packages
-                .get(foundSession.packageId)
-                .then((p) => (p ? [p] : []));
+            ? db.packages.toArray()
+            : db.packages.get(foundSession.packageId).then((p) => (p ? [p] : [])),
+          db.errorBank.bulkGet(foundSession.attempts.map((a) => a.questionId)),
+        ]);
         if (!active) return;
+        const ebMap: Record<string, ErrorBankItem> = {};
+        for (const item of ebItems) {
+          if (item) ebMap[item.questionId] = item;
+        }
         setSession(foundSession);
         setPackages(foundPackages);
+        setErrorBankMap(ebMap);
         setLoading(false);
       })
       .catch((err) => {
@@ -82,6 +97,18 @@ export default function ResultPage() {
     });
     return map;
   }, [packages]);
+
+  const handleReasonChange = (questionId: string, nextReason: MistakeReason | undefined) => {
+    setErrorBankMap((prev) => {
+      const existing = prev[questionId];
+      if (!existing) return prev;
+      const updated: ErrorBankItem = { ...existing };
+      if (nextReason) updated.mistakeReason = nextReason;
+      else delete updated.mistakeReason;
+      return { ...prev, [questionId]: updated };
+    });
+    void updateErrorBankReason(questionId, nextReason);
+  };
 
   if (loading || errorText || !session) {
     return (
@@ -181,6 +208,15 @@ export default function ResultPage() {
                   timeSpentSeconds={attempt.timeSpentSeconds}
                   defaultPassageExpanded={false}
                 />
+                {errorBankMap[attempt.questionId] && (
+                  <ResultErrorFeedback
+                    mode={session.mode}
+                    isCorrect={attempt.isCorrect}
+                    wasAnswered={attempt.answer !== null}
+                    item={errorBankMap[attempt.questionId]}
+                    onReasonChange={(reason) => handleReasonChange(attempt.questionId, reason)}
+                  />
+                )}
               </article>
             );
           })

@@ -15,6 +15,7 @@ import { db, initAndSeedDb, saveTopicProgress } from '../db/database';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { SubtestCode } from '../types/snbt';
 import type { TopicMasteryStatus, TopicProgressRecord } from '../types/study';
+import { countDueErrors } from '../utils/srs-scheduler';
 import { searchSyllabusTopics } from '../utils/syllabus-search';
 
 const STATUS_BADGE: Record<TopicMasteryStatus, { label: string; className: string }> = {
@@ -46,7 +47,7 @@ export default function MateriPage() {
           map[rec.topicId] = rec;
         });
         setProgressMap(map);
-        setUnmasteredErrorCount(errors.filter((e) => !e.mastered).length);
+        setUnmasteredErrorCount(countDueErrors(errors));
         setLoading(false);
       })
       .catch((err) => {

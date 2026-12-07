@@ -105,6 +105,8 @@ export interface QuizSessionRecord {
   attempts: QuestionAttemptRecord[];
 }
 
+export type MistakeReason = 'konsep' | 'teliti' | 'waktu' | 'jebakan';
+
 export interface ErrorBankItem {
   questionId: string;
   packageId: string;
@@ -113,4 +115,9 @@ export interface ErrorBankItem {
   consecutiveCorrect: number;
   lastWrongAt: string;
   mastered: boolean;
+  mistakeReason?: MistakeReason;
+  srsStage?: number;
+  nextReviewAt?: number;
+  lastReviewedAt?: number;
+  lapses?: number;
 }

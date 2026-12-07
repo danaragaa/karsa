@@ -5,9 +5,10 @@ import {
   resolveResumableDraft,
   type ResolvedSimulationDraft,
 } from '../db/simulation-drafts';
-import { buildErrorDrillBundle } from './error-drill-loader';
+import { buildErrorDrillBundle, type ErrorDrillScope } from './error-drill-loader';
 import { applyStrictPuSplit } from './strict-pu';
 import type {
+  MistakeReason,
   Passage,
   QuestionPackage,
   QuizSessionRecord,
@@ -24,12 +25,15 @@ const VALID_SUBTESTS: readonly SubtestCode[] = [
   'LBE',
   'PM',
 ];
+const VALID_REASONS: readonly MistakeReason[] = ['konsep', 'teliti', 'waktu', 'jebakan'];
 
 export interface ParsedQuizParams {
   mode: QuizSessionRecord['mode'];
   source: 'error-bank' | null;
   packageId: string | null;
   subtest: SubtestCode | null;
+  drillScope: ErrorDrillScope;
+  reason: MistakeReason | null;
   resume: boolean;
   strictPu: boolean;
 }
@@ -53,12 +57,19 @@ export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams
         : 'practice';
   const rawSubtest = searchParams.get('subtest');
   const subtest = VALID_SUBTESTS.find((code) => code === rawSubtest) ?? null;
+  const rawScope = searchParams.get('scope');
+  const drillScope: ErrorDrillScope =
+    rawScope === 'scheduled' ? 'scheduled' : rawScope === 'all' ? 'all' : 'due';
+  const rawReason = searchParams.get('reason');
+  const reason = VALID_REASONS.find((r) => r === rawReason) ?? null;
 
   return {
     mode,
     source: searchParams.get('source') === 'error-bank' ? 'error-bank' : null,
     packageId: searchParams.get('packageId'),
     subtest,
+    drillScope,
+    reason,
     resume: searchParams.get('resume') === '1',
     strictPu: searchParams.get('strictPu') === '1',
   };
@@ -75,7 +86,10 @@ export async function loadQuizBundle(
 
   if (params.source === 'error-bank' || params.mode === 'error_bank') {
     const errorItems = await db.errorBank.toArray();
-    return buildErrorDrillBundle(packages, errorItems, params.subtest);
+    return buildErrorDrillBundle(packages, errorItems, params.subtest, {
+      scope: params.drillScope,
+      reasonFilter: params.reason,
+    });
   }
 
   const matched = params.packageId

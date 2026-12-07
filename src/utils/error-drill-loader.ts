@@ -1,11 +1,25 @@
 import type {
   ErrorBankItem,
+  MistakeReason,
   Passage,
   Question,
   QuestionPackage,
   SubtestCode,
   SubtestSection,
 } from '../types/snbt';
+import {
+  getNormalizedSrsState,
+  isItemDue,
+  sortErrorBankForDrill,
+} from './srs-scheduler';
+
+export type ErrorDrillScope = 'due' | 'scheduled' | 'all';
+
+export interface ErrorDrillOptions {
+  scope?: ErrorDrillScope;
+  reasonFilter?: MistakeReason | null;
+  now?: number;
+}
 
 export interface ErrorDrillBundle {
   pkg: QuestionPackage;
@@ -25,10 +39,21 @@ export function buildErrorDrillBundle(
   packages: QuestionPackage[],
   errorItems: ErrorBankItem[],
   subtestFilter: SubtestCode | null,
+  options: ErrorDrillOptions = {},
 ): ErrorDrillBundle {
-  const activeErrors = errorItems
-    .filter((item) => !item.mastered && (!subtestFilter || item.subtest === subtestFilter))
-    .sort((a, b) => b.lastWrongAt.localeCompare(a.lastWrongAt));
+  const { scope = 'due', reasonFilter = null, now = Date.now() } = options;
+
+  const matching = errorItems.filter((item) => {
+    const state = getNormalizedSrsState(item, now);
+    if (state.mastered) return false;
+    if (scope === 'due' && !isItemDue(item, now)) return false;
+    if (scope === 'scheduled' && isItemDue(item, now)) return false;
+    if (subtestFilter && item.subtest !== subtestFilter) return false;
+    if (reasonFilter && item.mistakeReason !== reasonFilter) return false;
+    return true;
+  });
+
+  const activeErrors = sortErrorBankForDrill(matching, now);
 
   const byPkgQuestion = new Map<string, IndexedQuestion>();
   const globalByQuestion = new Map<string, IndexedQuestion>();

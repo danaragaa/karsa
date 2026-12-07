@@ -1,4 +1,9 @@
-import type { QuestionAttemptRecord, QuizSessionRecord } from '../types/snbt';
+import type {
+  ErrorBankItem,
+  MistakeReason,
+  QuestionAttemptRecord,
+  QuizSessionRecord,
+} from '../types/snbt';
 import { computeNextErrorBankItem } from '../utils/error-bank-rules';
 import { db } from './database';
 
@@ -49,5 +54,23 @@ export async function saveSessionAndSyncErrorBank(
       }
     }
     return Number(sessionId);
+  });
+}
+
+export async function updateErrorBankReason(
+  questionId: string,
+  reason: MistakeReason | undefined,
+): Promise<ErrorBankItem | null> {
+  return db.transaction('rw', db.errorBank, async () => {
+    const existing = await db.errorBank.get(questionId);
+    if (!existing) return null;
+    const next: ErrorBankItem = { ...existing };
+    if (reason) {
+      next.mistakeReason = reason;
+    } else {
+      delete next.mistakeReason;
+    }
+    await db.errorBank.put(next);
+    return next;
   });
 }

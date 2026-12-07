@@ -1,16 +1,21 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { History } from 'lucide-react';
+import { BarChart3, History, List } from 'lucide-react';
 import { AppTopBar } from '../components/clay/AppTopBar';
+import { AccuracyTrendCard } from '../components/history/AccuracyTrendCard';
 import { HistorySessionCard } from '../components/history/HistorySessionCard';
 import { SubtestMasteryCard } from '../components/history/SubtestMasteryCard';
 import { db, initAndSeedDb } from '../db/database';
 import type { QuizSessionRecord } from '../types/snbt';
 import type { TopicProgressRecord } from '../types/study';
+import {
+  filterSessionsByMode,
+  type HistoryModeFilter,
+} from '../utils/history-analytics';
 
-type HistoryFilter = 'all' | 'simulation' | 'practice';
+type HistoryViewTab = 'analytics' | 'list';
 
-const FILTER_OPTIONS: { id: HistoryFilter; label: string }[] = [
+const FILTER_OPTIONS: { id: HistoryModeFilter; label: string }[] = [
   { id: 'all', label: 'Semua' },
   { id: 'simulation', label: 'Simulasi' },
   { id: 'practice', label: 'Latihan' },
@@ -20,7 +25,8 @@ export default function HistoryPage() {
   const navigate = useNavigate();
   const [sessions, setSessions] = useState<QuizSessionRecord[]>([]);
   const [topicProgress, setTopicProgress] = useState<TopicProgressRecord[]>([]);
-  const [filter, setFilter] = useState<HistoryFilter>('all');
+  const [filter, setFilter] = useState<HistoryModeFilter>('all');
+  const [viewTab, setViewTab] = useState<HistoryViewTab>('analytics');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -42,19 +48,18 @@ export default function HistoryPage() {
     };
   }, []);
 
-  const filteredSessions = useMemo(() => {
-    if (filter === 'simulation') return sessions.filter((s) => s.mode === 'simulation');
-    if (filter === 'practice') return sessions.filter((s) => s.mode !== 'simulation');
-    return sessions;
-  }, [sessions, filter]);
+  const filteredSessions = useMemo(
+    () => filterSessionsByMode(sessions, filter),
+    [sessions, filter],
+  );
 
   const summary = useMemo(() => {
-    const totalQuestions = sessions.reduce((sum, s) => sum + s.totalQuestions, 0);
-    const totalCorrect = sessions.reduce((sum, s) => sum + s.correctCount, 0);
+    const totalQuestions = filteredSessions.reduce((sum, s) => sum + s.totalQuestions, 0);
+    const totalCorrect = filteredSessions.reduce((sum, s) => sum + s.correctCount, 0);
     const avgAccuracy =
       totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
-    return { totalSessions: sessions.length, totalQuestions, avgAccuracy };
-  }, [sessions]);
+    return { totalSessions: filteredSessions.length, totalQuestions, avgAccuracy };
+  }, [filteredSessions]);
 
   const handleDelete = async (id?: number) => {
     if (typeof id !== 'number') return;
@@ -62,11 +67,15 @@ export default function HistoryPage() {
     setSessions((prev) => prev.filter((item) => item.id !== id));
   };
 
+  const openResult = (sessionId: number) => {
+    navigate(`/result/${sessionId}?from=history`, { state: { from: '/history' } });
+  };
+
   return (
     <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom pb-8 flex flex-col gap-4">
       <AppTopBar
-        title="Riwayat Sesi"
-        subtitle="Pantau skor & kecepatan latihanmu"
+        title="Riwayat & Analitik"
+        subtitle="Tren akurasi & peta kecepatan SNBT"
         onBack={() => navigate('/')}
       />
 
@@ -88,14 +97,32 @@ export default function HistoryPage() {
         </div>
       </section>
 
-      {sessions.length > 0 && (
-        <SubtestMasteryCard
-          sessions={sessions}
-          topicProgress={topicProgress}
-          onOpenMateri={(code) => navigate(`/materi?subtest=${code}`)}
-          onOpenGenerate={(topicId) => navigate(`/generate?topicId=${encodeURIComponent(topicId)}`)}
-        />
-      )}
+      <div className="grid grid-cols-2 gap-2" role="tablist" aria-label="Tampilan riwayat">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={viewTab === 'analytics'}
+          onClick={() => setViewTab('analytics')}
+          className={`min-h-[44px] px-3 py-2 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 ${
+            viewTab === 'analytics' ? 'clay-pill-accent text-white' : 'clay-btn text-[#1D2042]'
+          }`}
+        >
+          <BarChart3 size={15} strokeWidth={2} />
+          Analitik
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={viewTab === 'list'}
+          onClick={() => setViewTab('list')}
+          className={`min-h-[44px] px-3 py-2 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 tabular-nums ${
+            viewTab === 'list' ? 'clay-pill-accent text-white' : 'clay-btn text-[#1D2042]'
+          }`}
+        >
+          <List size={15} strokeWidth={2} />
+          Daftar Sesi ({filteredSessions.length})
+        </button>
+      </div>
 
       <div
         className="flex items-center gap-2 overflow-x-auto no-scrollbar -mx-2 px-2 py-2.5 -my-1.5"
@@ -132,8 +159,24 @@ export default function HistoryPage() {
           </span>
           <p className="text-sm font-medium text-[#1D2042]">Belum ada sesi tersimpan</p>
           <p className="text-xs text-[#7B84A6]">
-            Selesaikan 1 sesi latihan atau simulasi untuk melihat riwayat dan analisis kecepatan.
+            Selesaikan sesi latihan atau simulasi untuk melihat tren akurasi dan peta kecepatan.
           </p>
+        </div>
+      ) : viewTab === 'analytics' ? (
+        <div className="flex flex-col gap-4">
+          <AccuracyTrendCard
+            sessions={sessions}
+            modeFilter={filter}
+            onOpenSession={openResult}
+          />
+          <SubtestMasteryCard
+            sessions={filteredSessions}
+            topicProgress={topicProgress}
+            onOpenMateri={(code) => navigate(`/materi?subtest=${code}`)}
+            onOpenGenerate={(code, topicId) =>
+              navigate(`/generate?subtest=${code}&topicId=${encodeURIComponent(topicId)}`)
+            }
+          />
         </div>
       ) : (
         <section className="flex flex-col gap-3" aria-label="Daftar riwayat sesi">
@@ -142,11 +185,7 @@ export default function HistoryPage() {
               key={session.id ?? `${session.packageId}-${session.completedAt}`}
               session={session}
               onOpen={() => {
-                if (typeof session.id === 'number') {
-                  navigate(`/result/${session.id}?from=history`, {
-                    state: { from: '/history' },
-                  });
-                }
+                if (typeof session.id === 'number') openResult(session.id);
               }}
               onDelete={() => void handleDelete(session.id)}
             />

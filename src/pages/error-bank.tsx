@@ -1,19 +1,32 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, CheckCircle2 } from 'lucide-react';
+import { CheckCircle2 } from 'lucide-react';
 import { AppTopBar } from '../components/clay/AppTopBar';
 import { BottomNav } from '../components/clay/BottomNav';
+import {
+  ErrorBankFilters,
+  type ErrorBankTab,
+} from '../components/error-bank/ErrorBankFilters';
+import { ErrorBankHeroCard } from '../components/error-bank/ErrorBankHeroCard';
+import { MistakeStatsCard } from '../components/error-bank/MistakeStatsCard';
 import { ErrorBankItemCard } from '../components/quiz/ErrorBankItemCard';
 import { db, initAndSeedDb } from '../db/database';
+import { updateErrorBankReason } from '../db/error-bank';
 import type {
   ErrorBankItem,
+  MistakeReason,
   Passage,
   Question,
   QuestionPackage,
   SubtestCode,
 } from '../types/snbt';
+import {
+  getNormalizedSrsState,
+  isItemDue,
+  sortErrorBankForDrill,
+} from '../utils/srs-scheduler';
 
-interface ActiveErrorEntry {
+interface ResolvedErrorEntry {
   item: ErrorBankItem;
   question: Question;
   passage: Passage | null;
@@ -21,9 +34,12 @@ interface ActiveErrorEntry {
 
 export default function ErrorBankPage() {
   const navigate = useNavigate();
+  const [referenceNow] = useState(() => Date.now());
   const [packages, setPackages] = useState<QuestionPackage[]>([]);
   const [errorItems, setErrorItems] = useState<ErrorBankItem[]>([]);
+  const [activeTab, setActiveTab] = useState<ErrorBankTab | null>(null);
   const [selectedSubtest, setSelectedSubtest] = useState<SubtestCode | 'ALL'>('ALL');
+  const [selectedReason, setSelectedReason] = useState<MistakeReason | 'ALL'>('ALL');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
@@ -63,42 +79,85 @@ export default function ErrorBankPage() {
     return map;
   }, [packages]);
 
-  const activeEntries = useMemo<ActiveErrorEntry[]>(() => {
-    return errorItems
-      .filter((item) => !item.mastered)
-      .map((item) => {
-        const found = questionEntryMap.get(item.questionId);
-        return found ? { item, question: found.question, passage: found.passage } : null;
-      })
-      .filter((entry): entry is ActiveErrorEntry => entry !== null)
-      .sort((a, b) => b.item.lastWrongAt.localeCompare(a.item.lastWrongAt));
-  }, [errorItems, questionEntryMap]);
+  const buckets = useMemo(() => {
+    const resolved: ResolvedErrorEntry[] = [];
+    for (const item of errorItems) {
+      const found = questionEntryMap.get(item.questionId);
+      if (found) resolved.push({ item, question: found.question, passage: found.passage });
+    }
+    const orderByDrill = (list: ResolvedErrorEntry[]) => {
+      const rank = new Map(
+        sortErrorBankForDrill(list.map((e) => e.item), referenceNow).map((it, idx) => [
+          it.questionId,
+          idx,
+        ]),
+      );
+      return [...list].sort(
+        (a, b) => (rank.get(a.item.questionId) ?? 0) - (rank.get(b.item.questionId) ?? 0),
+      );
+    };
+    const due = orderByDrill(resolved.filter((e) => isItemDue(e.item, referenceNow)));
+    const scheduled = orderByDrill(
+      resolved.filter(
+        (e) => !getNormalizedSrsState(e.item, referenceNow).mastered && !isItemDue(e.item, referenceNow),
+      ),
+    );
+    const mastered = resolved
+      .filter((e) => getNormalizedSrsState(e.item, referenceNow).mastered)
+      .sort((a, b) => (b.item.lastReviewedAt ?? 0) - (a.item.lastReviewedAt ?? 0));
+    return { due, scheduled, mastered };
+  }, [errorItems, questionEntryMap, referenceNow]);
 
-  const masteredCount = useMemo(
-    () => errorItems.filter((item) => item.mastered).length,
-    [errorItems],
+  const effectiveTab: ErrorBankTab =
+    activeTab ?? (buckets.due.length > 0 ? 'due' : buckets.scheduled.length > 0 ? 'scheduled' : 'due');
+  const currentBucket = buckets[effectiveTab];
+
+  const subtestsInBucket = useMemo(
+    () => Array.from(new Set(currentBucket.map((e) => e.item.subtest))),
+    [currentBucket],
   );
+  const effectiveSubtest =
+    selectedSubtest === 'ALL' || subtestsInBucket.includes(selectedSubtest) ? selectedSubtest : 'ALL';
 
-  const subtestsWithErrors = useMemo(() => {
-    const set = new Set<SubtestCode>();
-    activeEntries.forEach((entry) => set.add(entry.item.subtest));
-    return Array.from(set);
-  }, [activeEntries]);
+  const applyFilters = (list: ResolvedErrorEntry[]) =>
+    list.filter(
+      (e) =>
+        (effectiveSubtest === 'ALL' || e.item.subtest === effectiveSubtest) &&
+        (selectedReason === 'ALL' || e.item.mistakeReason === selectedReason),
+    );
 
-  const effectiveFilter =
-    selectedSubtest === 'ALL' || subtestsWithErrors.includes(selectedSubtest)
-      ? selectedSubtest
-      : 'ALL';
+  const visibleEntries = applyFilters(currentBucket);
+  const drillDueEntries = applyFilters(buckets.due);
+  const drillScheduledEntries = applyFilters(buckets.scheduled);
+  const statsPool = useMemo(() => {
+    const active = errorItems.filter((e) => !e.mastered);
+    return active.length > 0 ? active : errorItems;
+  }, [errorItems]);
 
-  const filteredEntries =
-    effectiveFilter === 'ALL'
-      ? activeEntries
-      : activeEntries.filter((entry) => entry.item.subtest === effectiveFilter);
+  const handleReasonChange = (questionId: string, nextReason: MistakeReason | undefined) => {
+    setErrorItems((prev) =>
+      prev.map((item) => {
+        if (item.questionId !== questionId) return item;
+        const next: ErrorBankItem = { ...item };
+        if (nextReason) next.mistakeReason = nextReason;
+        else delete next.mistakeReason;
+        return next;
+      }),
+    );
+    void updateErrorBankReason(questionId, nextReason);
+  };
 
-  const handleStartDrill = () => {
-    const params = new URLSearchParams({ source: 'error-bank', mode: 'practice' });
-    if (effectiveFilter !== 'ALL') params.set('subtest', effectiveFilter);
+  const startDrill = (scope: 'due' | 'scheduled') => {
+    const params = new URLSearchParams({ source: 'error-bank', mode: 'practice', scope });
+    if (effectiveSubtest !== 'ALL') params.set('subtest', effectiveSubtest);
+    if (selectedReason !== 'ALL') params.set('reason', selectedReason);
     navigate(`/quiz?${params.toString()}`);
+  };
+
+  const handleGenerateFresh = (subtest: SubtestCode, topic?: string) => {
+    const params = new URLSearchParams({ subtest });
+    if (topic) params.set('focus', topic);
+    navigate(`/generate?${params.toString()}`);
   };
 
   if (loading || loadError) {
@@ -116,100 +175,66 @@ export default function ErrorBankPage() {
   return (
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
-        <AppTopBar
-          title="Error Bank"
-          subtitle="Latih ulang soal salah & lambat"
-          onBack={() => navigate('/')}
+        <AppTopBar title="Error Bank" subtitle="Spaced Repetition & diagnosa salah" onBack={() => navigate('/')} />
+
+        <ErrorBankHeroCard
+          dueTotalCount={buckets.due.length}
+          scheduledTotalCount={buckets.scheduled.length}
+          masteredTotalCount={buckets.mastered.length}
+          drillDueCount={drillDueEntries.length}
+          drillScheduledCount={drillScheduledEntries.length}
+          filterSuffix={effectiveSubtest !== 'ALL' ? ` ${effectiveSubtest}` : ''}
+          onStartDueDrill={() => startDrill('due')}
+          onStartScheduledDrill={() => startDrill('scheduled')}
         />
 
-        <section className="clay-accent rounded-[24px] p-5 text-white flex flex-col gap-3.5" aria-label="Ringkasan Error Bank">
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-2xl font-semibold tracking-tight tabular-nums">{activeEntries.length} soal aktif</p>
-            <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-medium text-white tabular-nums shrink-0">
-              {masteredCount} dikuasai
-            </span>
-          </div>
-          <p className="text-xs text-white/85">Latih ulang &amp; jawab benar untuk langsung menandai soal sebagai Dikuasai</p>
-          <button
-            type="button"
-            disabled={filteredEntries.length === 0}
-            onClick={handleStartDrill}
-            className="clay-btn-hero w-full py-3 px-4 text-sm font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-45 disabled:pointer-events-none"
-          >
-            Latih Ulang ({filteredEntries.length} Soal)
-            <ArrowRight size={18} strokeWidth={1.75} />
-          </button>
-        </section>
+        <MistakeStatsCard items={statsPool} />
 
-        {subtestsWithErrors.length > 1 && (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-4 px-3 -my-4 -mx-3" role="tablist" aria-label="Filter subtes Error Bank">
-            <button
-              type="button"
-              onClick={() => setSelectedSubtest('ALL')}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 tabular-nums ${
-                effectiveFilter === 'ALL' ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
-              }`}
-            >
-              Semua ({activeEntries.length})
-            </button>
-            {subtestsWithErrors.map((code) => (
-              <button
-                key={code}
-                type="button"
-                onClick={() => setSelectedSubtest(code)}
-                className={`px-3 py-2 rounded-xl text-xs font-semibold shrink-0 ${
-                  effectiveFilter === code ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
-                }`}
-              >
-                {code}
-              </button>
-            ))}
-          </div>
-        )}
+        <ErrorBankFilters
+          activeTab={effectiveTab}
+          dueCount={buckets.due.length}
+          scheduledCount={buckets.scheduled.length}
+          masteredCount={buckets.mastered.length}
+          selectedReason={selectedReason}
+          selectedSubtest={effectiveSubtest}
+          subtestsInBucket={subtestsInBucket}
+          bucketTotal={currentBucket.length}
+          onSelectTab={setActiveTab}
+          onSelectReason={setSelectedReason}
+          onSelectSubtest={setSelectedSubtest}
+        />
 
-        {filteredEntries.length > 0 && (
-          <button
-            type="button"
-            onClick={handleStartDrill}
-            className="clay-accent w-full py-3 px-4 rounded-2xl text-sm font-semibold text-white flex items-center justify-center gap-2"
-          >
-            Latih Ulang ({filteredEntries.length} Soal{effectiveFilter !== 'ALL' ? ` ${effectiveFilter}` : ''})
-            <ArrowRight size={16} strokeWidth={2} />
-          </button>
-        )}
-
-        {filteredEntries.length === 0 ? (
-          <section className="clay-card p-6 flex flex-col items-center gap-3 text-center">
+        {visibleEntries.length === 0 ? (
+          <section className="clay-card p-6 flex flex-col items-center gap-2.5 text-center">
             <span className="clay-inset w-10 h-10 rounded-xl flex items-center justify-center text-[#16A34A]">
               <CheckCircle2 size={18} strokeWidth={1.75} />
             </span>
-            <h2 className="text-sm font-semibold text-[#1D2042]">Antrean Error Bank bersih</h2>
+            <h2 className="text-sm font-semibold text-[#1D2042]">
+              {effectiveTab === 'due' ? 'Tidak ada soal jatuh tempo' : 'Daftar masih kosong'}
+            </h2>
             <p className="text-xs leading-relaxed text-[#7B84A6]">
-              Soal yang dijawab salah atau melewati 120 detik saat latihan dan simulasi akan muncul di sini
+              {selectedReason !== 'ALL' || effectiveSubtest !== 'ALL'
+                ? 'Coba ubah filter penyebab atau subtes untuk melihat soal lainnya.'
+                : 'Soal salah atau lambat (>120 dtk) akan otomatis dijadwalkan di sini.'}
             </p>
-            <button
-              type="button"
-              onClick={() => navigate('/')}
-              className="clay-btn px-4 py-2 text-xs font-semibold text-[#1D2042]"
-            >
-              Kembali ke Beranda
-            </button>
           </section>
         ) : (
-          <section className="flex flex-col gap-3" aria-label="Daftar soal aktif">
-            {filteredEntries.map(({ item, question, passage }) => (
+          <section className="flex flex-col gap-3" aria-label="Daftar soal Error Bank">
+            {visibleEntries.map(({ item, question, passage }) => (
               <ErrorBankItemCard
                 key={item.questionId}
                 item={item}
                 question={question}
                 passage={passage}
+                onReasonChange={handleReasonChange}
+                onGenerateFresh={handleGenerateFresh}
               />
             ))}
           </section>
         )}
       </main>
 
-      <BottomNav activeTab="error-bank" errorCount={activeEntries.length} />
+      <BottomNav activeTab="error-bank" errorCount={buckets.due.length} />
     </div>
   );
 }

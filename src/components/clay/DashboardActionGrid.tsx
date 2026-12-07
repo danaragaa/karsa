@@ -4,7 +4,8 @@ interface DashboardActionGridProps {
   totalMinutes: number;
   simSessionCount: number;
   totalSessionCount: number;
-  unmasteredErrorCount: number;
+  dueErrorCount: number;
+  scheduledErrorCount: number;
   canStrictPu: boolean;
   strictPuEnabled: boolean;
   onToggleStrictPu: () => void;
@@ -17,7 +18,8 @@ export function DashboardActionGrid({
   totalMinutes,
   simSessionCount,
   totalSessionCount,
-  unmasteredErrorCount,
+  dueErrorCount,
+  scheduledErrorCount,
   canStrictPu,
   strictPuEnabled,
   onToggleStrictPu,
@@ -25,6 +27,12 @@ export function DashboardActionGrid({
   onOpenErrorBank,
   onOpenHistory,
 }: DashboardActionGridProps) {
+  const errorSubtext =
+    dueErrorCount > 0
+      ? `${dueErrorCount} jatuh tempo hari ini`
+      : scheduledErrorCount > 0
+        ? `Beres hari ini · ${scheduledErrorCount} terjadwal`
+        : '0 perlu diulang';
   return (
     <>
       <div className="col-span-1 clay-card p-4 flex flex-col justify-between gap-3">
@@ -64,13 +72,20 @@ export function DashboardActionGrid({
         onClick={onOpenErrorBank}
         className="col-span-1 clay-card p-4 flex flex-col justify-between gap-3 text-left transition-transform active:scale-98"
       >
-        <span className="clay-inset w-10 h-10 rounded-xl flex items-center justify-center text-[#1D2042]">
-          <RotateCcw size={18} strokeWidth={1.75} />
-        </span>
+        <div className="flex items-start justify-between gap-1.5">
+          <span className="clay-inset w-10 h-10 rounded-xl flex items-center justify-center text-[#1D2042] shrink-0">
+            <RotateCcw size={18} strokeWidth={1.75} />
+          </span>
+          {dueErrorCount > 0 && (
+            <span className="clay-feedback-doubt px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums shrink-0">
+              {dueErrorCount} due
+            </span>
+          )}
+        </div>
         <div>
           <h2 className="text-sm font-semibold text-[#1D2042]">Error Bank</h2>
-          <p className="mt-1 text-xs text-[#7B84A6] tabular-nums">
-            {unmasteredErrorCount} perlu diulang
+          <p className="mt-1 text-xs text-[#7B84A6] tabular-nums leading-snug">
+            {errorSubtext}
           </p>
         </div>
       </button>

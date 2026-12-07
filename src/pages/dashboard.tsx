@@ -13,6 +13,7 @@ import { clearActiveSimulationDraft, getActiveSimulationDraft } from '../db/simu
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { QuestionPackage, SubtestCode } from '../types/snbt';
 import type { SimulationDraftRecord } from '../types/tryout';
+import { countDueErrors, getNormalizedSrsState, isItemDue } from '../utils/srs-scheduler';
 import { canSplitPuStrictly } from '../utils/strict-pu';
 
 const ImportPackageModal = lazy(() => import('../components/clay/ImportPackageModal'));
@@ -28,11 +29,17 @@ async function fetchDashboardSnapshot() {
   ]);
   const validDraft = draft && pkgs.some((p) => p.id === draft.packageId) ? draft : null;
   if (draft && !validDraft) await clearActiveSimulationDraft();
+  const now = Date.now();
+  const dueErrorCount = countDueErrors(errors, now);
+  const scheduledErrorCount = errors.filter(
+    (e) => !getNormalizedSrsState(e, now).mastered && !isItemDue(e, now),
+  ).length;
   return {
     pkgs,
     simCount: sessions.filter((s) => s.mode === 'simulation').length,
     totalSessionCount: sessions.length,
-    errorCount: errors.filter((e) => !e.mastered).length,
+    dueErrorCount,
+    scheduledErrorCount,
     validDraft,
   };
 }
@@ -43,7 +50,8 @@ export default function DashboardPage() {
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const [simSessionCount, setSimSessionCount] = useState(0);
   const [totalSessionCount, setTotalSessionCount] = useState(0);
-  const [unmasteredErrorCount, setUnmasteredErrorCount] = useState(0);
+  const [dueErrorCount, setDueErrorCount] = useState(0);
+  const [scheduledErrorCount, setScheduledErrorCount] = useState(0);
   const [activeDraft, setActiveDraft] = useState<SimulationDraftRecord | null>(null);
   const [strictPuEnabled, setStrictPuEnabled] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -63,7 +71,8 @@ export default function DashboardPage() {
     setPackages(snap.pkgs);
     setSimSessionCount(snap.simCount);
     setTotalSessionCount(snap.totalSessionCount);
-    setUnmasteredErrorCount(snap.errorCount);
+    setDueErrorCount(snap.dueErrorCount);
+    setScheduledErrorCount(snap.scheduledErrorCount);
     setActiveDraft(snap.validDraft);
   }, []);
 
@@ -189,7 +198,8 @@ export default function DashboardPage() {
             totalMinutes={totalMinutes}
             simSessionCount={simSessionCount}
             totalSessionCount={totalSessionCount}
-            unmasteredErrorCount={unmasteredErrorCount}
+            dueErrorCount={dueErrorCount}
+            scheduledErrorCount={scheduledErrorCount}
             canStrictPu={canStrictPu}
             strictPuEnabled={strictPuEnabled}
             onToggleStrictPu={() => setStrictPuEnabled((prev) => !prev)}
@@ -206,7 +216,7 @@ export default function DashboardPage() {
         </div>
       </main>
 
-      <BottomNav activeTab="home" errorCount={unmasteredErrorCount} />
+      <BottomNav activeTab="home" errorCount={dueErrorCount} />
       <Snackbar message={notice} hasBottomNav />
 
       {importOpen && (
