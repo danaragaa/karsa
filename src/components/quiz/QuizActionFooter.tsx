@@ -37,6 +37,14 @@ export function QuizActionFooter({
       : 'Selesai'
     : 'Berikutnya';
 
+  const nextAriaLabel = isLastItem
+    ? isSimulation
+      ? isLastSection
+        ? 'Kumpulkan simulasi'
+        : 'Lanjut ke subtes berikutnya'
+      : 'Selesaikan sesi latihan'
+    : 'Soal berikutnya';
+
   const highlightNext =
     (!isSimulation && isCurrentChecked) || (isSimulation && isLastItem);
 
@@ -46,22 +54,24 @@ export function QuizActionFooter({
         <button
           type="button"
           disabled={!canCheck}
+          aria-label="Cek jawaban soal ini"
           onClick={onCheck}
-          className="clay-accent w-full min-h-11.5 py-3 px-5 text-[15px] font-semibold text-white disabled:opacity-45 disabled:pointer-events-none"
+          className="clay-accent w-full min-h-11 py-3 px-5 text-[15px] font-semibold text-white disabled:opacity-45 disabled:pointer-events-none"
         >
           Cek Jawaban
         </button>
       )}
 
-      <footer className="mt-auto pt-2 flex items-center gap-1.5">
+      <footer className="mt-auto pt-2 flex items-center gap-1.5 w-full min-w-0">
         <button
           type="button"
           disabled={isFirst}
+          aria-label="Soal sebelumnya"
           onClick={onPrev}
-          className="clay-btn flex-1 min-h-11 px-2.5 flex items-center justify-center gap-1 text-xs font-semibold text-[#1D2042] whitespace-nowrap disabled:opacity-40"
+          className="clay-btn flex-1 min-w-0 min-h-11 px-2 flex items-center justify-center gap-0.5 text-[11px] sm:text-xs font-semibold text-[#1D2042] disabled:opacity-40"
         >
-          <ChevronLeft size={15} strokeWidth={2} className="shrink-0" />
-          Sebelumnya
+          <ChevronLeft size={14} strokeWidth={2} className="shrink-0" />
+          <span className="truncate">Sebelumnya</span>
         </button>
 
         <button
@@ -69,28 +79,29 @@ export function QuizActionFooter({
           aria-pressed={isDoubtful}
           aria-label={isDoubtful ? 'Batalkan tanda ragu-ragu' : 'Tandai ragu-ragu'}
           onClick={onToggleDoubt}
-          className={`min-h-11 px-3 rounded-2xl shrink-0 flex items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
+          className={`min-h-11 px-2.5 rounded-2xl shrink-0 flex items-center justify-center gap-1 text-[11px] sm:text-xs font-semibold whitespace-nowrap ${
             isDoubtful ? 'clay-feedback-doubt' : 'clay-btn text-[#1D2042]'
           }`}
         >
           <Flag
-            size={14}
+            size={13}
             strokeWidth={2}
             className={`shrink-0 ${isDoubtful ? 'fill-current' : ''}`}
           />
-          Ragu-ragu
+          <span>Ragu-ragu</span>
         </button>
 
         <button
           type="button"
           disabled={!isSimulation && isLastItem && !isCurrentChecked}
+          aria-label={nextAriaLabel}
           onClick={onNext}
-          className={`flex-1 min-h-11 px-2.5 flex items-center justify-center gap-1 text-xs font-semibold whitespace-nowrap disabled:opacity-40 ${
+          className={`flex-1 min-w-0 min-h-11 px-2 flex items-center justify-center gap-0.5 text-[11px] sm:text-xs font-semibold disabled:opacity-40 ${
             highlightNext ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
           }`}
         >
-          {nextLabel}
-          <ChevronRight size={15} strokeWidth={2} className="shrink-0" />
+          <span className="truncate">{nextLabel}</span>
+          <ChevronRight size={14} strokeWidth={2} className="shrink-0" />
         </button>
       </footer>
     </>

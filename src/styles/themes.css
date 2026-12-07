@@ -6,7 +6,7 @@
   --border-reading: rgba(123, 132, 166, 0.22);
   --shadow-reading: 0 2px 8px rgba(29, 32, 66, 0.04);
   --text-primary: #1d2042;
-  --text-muted: #7b84a6;
+  --text-muted: #55607d;
   --accent-primary: #5d6bff;
   --link-color: #4f46e5;
   --clay-card-bg: linear-gradient(145deg, #f6f8ff, #e7ecf9);
@@ -136,8 +136,10 @@
   color: var(--text-primary);
 }
 
-[data-theme='sepia'] .text-\[\#7B84A6\],
-[data-theme='dark'] .text-\[\#7B84A6\] {
+:root .text-\[\#7B84A6\]:not(:active),
+[data-theme='light'] .text-\[\#7B84A6\]:not(:active),
+[data-theme='sepia'] .text-\[\#7B84A6\]:not(:active),
+[data-theme='dark'] .text-\[\#7B84A6\]:not(:active) {
   color: var(--text-muted);
 }
 
@@ -198,6 +200,14 @@
 [data-theme='dark'] textarea {
   color: var(--text-primary);
   caret-color: var(--accent-primary);
+}
+
+:root input::placeholder,
+:root textarea::placeholder,
+[data-theme='light'] input::placeholder,
+[data-theme='light'] textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 1;
 }
 
 [data-theme='sepia'] input::placeholder,

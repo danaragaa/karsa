@@ -140,7 +140,7 @@ export default function TryoutBuilderPage() {
 
   return (
     <div className="min-h-dvh">
-      <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom pb-8 flex flex-col gap-4">
+      <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex flex-col gap-4">
         <TryoutHeaderControls
           workspace={workspace}
           filledQuestions={progress.filledQuestions}

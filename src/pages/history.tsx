@@ -72,7 +72,7 @@ export default function HistoryPage() {
   };
 
   return (
-    <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom pb-8 flex flex-col gap-4">
+    <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex flex-col gap-4">
       <AppTopBar
         title="Perkembangan & Riwayat"
         subtitle="Grafik akurasi & kecepatan jawab 7 subtes"

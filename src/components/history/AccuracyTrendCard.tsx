@@ -68,15 +68,27 @@ export function AccuracyTrendCard({
     return { pt, x, y: yForPct(pt.accuracyPct) };
   });
 
-  const active =
-    coords.find((c) => c.pt.key === selectedKey) ?? coords[coords.length - 1];
+  const matchedIdx = selectedKey !== null ? coords.findIndex((c) => c.pt.key === selectedKey) : -1;
+  const currentIdx = matchedIdx >= 0 ? matchedIdx : coords.length - 1;
+  const active = coords[currentIdx];
   const polylinePts = coords.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
   const baseY = PAD_T + PLOT_H;
-  const areaPath = `M ${coords[0].x.toFixed(1)} ${baseY} ${coords
-    .map((c) => `L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`)
-    .join(' ')} L ${coords[coords.length - 1].x.toFixed(1)} ${baseY} Z`;
+  const areaPath = `M ${coords[0].x.toFixed(1)} ${baseY} ${coords.map((c) => `L ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ')} L ${coords[coords.length - 1].x.toFixed(1)} ${baseY} Z`;
   const target75Y = yForPct(75);
   const delta = trend.deltaPct ?? 0;
+
+  const selectNearestByClientX = (svg: SVGSVGElement, clientX: number) => {
+    const rect = svg.getBoundingClientRect();
+    if (rect.width <= 0 || coords.length === 0) return;
+    const svgX = ((clientX - rect.left) / rect.width) * SVG_W;
+    let nearest = coords[0];
+    let bestDist = Math.abs(svgX - nearest.x);
+    for (let i = 1; i < coords.length; i += 1) {
+      const dist = Math.abs(svgX - coords[i].x);
+      if (dist < bestDist) { bestDist = dist; nearest = coords[i]; }
+    }
+    setSelectedKey(nearest.pt.key);
+  };
 
   return (
     <section className="clay-card p-4 flex flex-col gap-3" aria-label="Grafik tren akurasi">
@@ -108,7 +120,13 @@ export function AccuracyTrendCard({
       </div>
 
       <div className="reading-surface p-2.5">
-        <svg viewBox={`0 0 ${SVG_W} ${SVG_H}`} className="w-full h-auto overflow-visible" role="img" aria-label="Grafik garis akurasi">
+        <svg
+          viewBox={`0 0 ${SVG_W} ${SVG_H}`}
+          className="w-full h-auto overflow-visible touch-pan-y cursor-pointer"
+          role="img"
+          aria-label="Grafik garis akurasi"
+          onClick={(e) => selectNearestByClientX(e.currentTarget, e.clientX)}
+        >
           <defs>
             <linearGradient id="karsa-trend-fill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="#5D6BFF" stopOpacity="0.28" />
@@ -128,62 +146,42 @@ export function AccuracyTrendCard({
             );
           })}
 
-          <line
-            x1={PAD_L}
-            y1={target75Y}
-            x2={SVG_W - PAD_R}
-            y2={target75Y}
-            stroke="#16A34A"
-            strokeOpacity="0.55"
-            strokeWidth="1"
-            strokeDasharray="3 3"
-          />
-          <text x={SVG_W - PAD_R} y={target75Y - 3} textAnchor="end" fontSize="8.5" fill="#16A34A">
-            Target 75%
-          </text>
+          <line x1={PAD_L} y1={target75Y} x2={SVG_W - PAD_R} y2={target75Y} stroke="#16A34A" strokeOpacity="0.55" strokeWidth="1" strokeDasharray="3 3" />
+          <text x={SVG_W - PAD_R} y={target75Y - 3} textAnchor="end" fontSize="8.5" fill="#16A34A">Target 75%</text>
 
           <path d={areaPath} fill="url(#karsa-trend-fill)" />
           <polyline fill="none" stroke="#5D6BFF" strokeWidth="2.25" strokeLinecap="round" strokeLinejoin="round" points={polylinePts} />
+          <line x1={active.x} y1={PAD_T} x2={active.x} y2={baseY} stroke="#5D6BFF" strokeOpacity="0.32" strokeWidth="1" strokeDasharray="2 2" />
 
-          {coords.map(({ pt, x, y }) => {
+          {coords.map(({ pt, x, y }, idx) => {
             const isSelected = pt.key === active.pt.key;
+            const left = idx === 0 ? 0 : (coords[idx - 1].x + x) / 2;
+            const right = idx === coords.length - 1 ? SVG_W : (x + coords[idx + 1].x) / 2;
             return (
               <g key={pt.key}>
-                <circle
-                  cx={x}
-                  cy={y}
-                  r={isSelected ? 5 : 3.25}
-                  fill={isSelected ? '#5D6BFF' : 'var(--bg-reading)'}
-                  stroke="#5D6BFF"
-                  strokeWidth="2"
-                />
-                <circle
-                  cx={x}
-                  cy={y}
-                  r="16"
+                <circle cx={x} cy={y} r={isSelected ? 5 : 3.25} fill={isSelected ? '#5D6BFF' : 'var(--bg-reading)'} stroke="#5D6BFF" strokeWidth="2" />
+                <rect
+                  x={left}
+                  y={0}
+                  width={Math.max(1, right - left)}
+                  height={SVG_H}
                   fill="transparent"
                   role="button"
                   tabIndex={0}
                   aria-label={`Sesi ${pt.dateLabel}: ${pt.accuracyPct}%`}
-                  className="cursor-pointer"
-                  onClick={() => setSelectedKey(pt.key)}
+                  aria-pressed={isSelected}
                   onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setSelectedKey(pt.key);
-                    }
+                    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedKey(pt.key); }
+                    else if (e.key === 'ArrowLeft' && currentIdx > 0) { e.preventDefault(); setSelectedKey(coords[currentIdx - 1].pt.key); }
+                    else if (e.key === 'ArrowRight' && currentIdx < coords.length - 1) { e.preventDefault(); setSelectedKey(coords[currentIdx + 1].pt.key); }
                   }}
                 />
               </g>
             );
           })}
 
-          <text x={coords[0].x} y={SVG_H - 5} textAnchor="start" fontSize="9" fill="var(--text-muted)">
-            {coords[0].pt.dateLabel}
-          </text>
-          <text x={coords[coords.length - 1].x} y={SVG_H - 5} textAnchor="end" fontSize="9" fill="var(--text-muted)">
-            {coords[coords.length - 1].pt.dateLabel}
-          </text>
+          <text x={coords[0].x} y={SVG_H - 5} textAnchor="start" fontSize="9" fill="var(--text-muted)">{coords[0].pt.dateLabel}</text>
+          <text x={coords[coords.length - 1].x} y={SVG_H - 5} textAnchor="end" fontSize="9" fill="var(--text-muted)">{coords[coords.length - 1].pt.dateLabel}</text>
         </svg>
       </div>
 
@@ -200,7 +198,7 @@ export function AccuracyTrendCard({
             type="button"
             onClick={() => onOpenSession(active.pt.sessionId!)}
             aria-label="Buka pembahasan sesi terpilih"
-            className="clay-pill px-2.5 py-1.5 text-[11px] font-semibold text-[#5D6BFF] inline-flex items-center gap-0.5 shrink-0"
+            className="clay-pill min-h-11 px-3 py-1.5 text-xs font-semibold text-[#5D6BFF] inline-flex items-center gap-0.5 shrink-0"
           >
             Buka
             <ChevronRight size={13} />

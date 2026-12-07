@@ -154,13 +154,13 @@ export function TopicDetailSheet({
             type="button"
             onClick={handleRequestClose}
             aria-label="Tutup detail materi"
-            className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
+            className="clay-btn min-h-11 min-w-11 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
           >
             <X size={18} strokeWidth={1.75} />
           </button>
         </header>
 
-        <div className="px-5 pt-1 pb-[calc(5rem+env(safe-area-inset-bottom))] overflow-y-auto flex flex-col gap-4">
+        <div className="px-5 pt-1 pb-[calc(1.5rem+env(safe-area-inset-bottom))] overflow-y-auto flex flex-col gap-4">
           <section className="flex flex-col gap-2" aria-label="Status penguasaan">
             <p className="text-xs font-semibold text-[#7B84A6]">Status Penguasaan</p>
             <div className="grid grid-cols-3 gap-2">

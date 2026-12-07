@@ -74,7 +74,7 @@ export function BottomSheet({
               disabled={closeDisabled}
               onClick={onClose}
               aria-label={`Tutup ${ariaLabel}`}
-              className="clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0 disabled:opacity-40"
+              className="clay-btn min-h-11 min-w-11 rounded-full flex items-center justify-center text-[#1D2042] shrink-0 disabled:opacity-40"
             >
               <X size={17} strokeWidth={2} />
             </button>
