@@ -1,4 +1,4 @@
-import { Database, RotateCcw, Settings, Sparkles, Square } from 'lucide-react';
+import { Database, Play, RotateCcw, Settings, Sparkles, Square } from 'lucide-react';
 import type { TryoutDifficulty, TryoutPresetId, TryoutWorkspaceRecord } from '../../types/tryout';
 import { TRYOUT_PRESETS } from '../../utils/tryout-presets';
 import { AppTopBar } from '../clay/AppTopBar';
@@ -9,6 +9,7 @@ interface TryoutHeaderControlsProps {
   targetQuestions: number;
   totalDurationSeconds: number;
   isComplete: boolean;
+  finalizing?: boolean;
   hasApiKey: boolean;
   isBusy: boolean;
   queueRunning: boolean;
@@ -22,6 +23,7 @@ interface TryoutHeaderControlsProps {
   onFillFromPool: () => void;
   onAutoFillApi: () => void;
   onStopQueue: () => void;
+  onStartSimulation?: () => void;
   onResetWorkspace: () => void;
 }
 
@@ -36,6 +38,7 @@ export function TryoutHeaderControls({
   targetQuestions,
   totalDurationSeconds,
   isComplete,
+  finalizing = false,
   hasApiKey,
   isBusy,
   queueRunning,
@@ -49,6 +52,7 @@ export function TryoutHeaderControls({
   onFillFromPool,
   onAutoFillApi,
   onStopQueue,
+  onStartSimulation,
   onResetWorkspace,
 }: TryoutHeaderControlsProps) {
   const pct = targetQuestions > 0 ? Math.min(100, Math.round((filledQuestions / targetQuestions) * 100)) : 0;
@@ -82,22 +86,25 @@ export function TryoutHeaderControls({
         <div className="flex flex-col gap-1.5">
           <div className="flex items-center justify-between text-xs text-white/90 tabular-nums">
             <span>Total soal terisi</span>
-            <span className="font-semibold">
-              {filledQuestions} / {targetQuestions} soal ({pct}%)
-            </span>
+            <span className="font-semibold">{filledQuestions} / {targetQuestions} soal ({pct}%)</span>
           </div>
           <div className="bg-white/25 h-2.5 w-full rounded-full overflow-hidden">
-            <div
-              className="bg-white h-full rounded-full transition-all duration-300"
-              style={{ width: `${Math.max(pct > 0 ? 4 : 0, pct)}%` }}
-            />
+            <div className="bg-white h-full rounded-full transition-all duration-300" style={{ width: `${Math.max(pct > 0 ? 4 : 0, pct)}%` }} />
           </div>
         </div>
 
-        {queueStatus && (
-          <p className="text-xs text-white/95 bg-white/15 rounded-xl px-3 py-2 font-medium">
-            {queueStatus}
-          </p>
+        {queueStatus && <p className="text-xs text-white/95 bg-white/15 rounded-xl px-3 py-2 font-medium">{queueStatus}</p>}
+
+        {isComplete && onStartSimulation && (
+          <button
+            type="button"
+            disabled={isBusy}
+            onClick={onStartSimulation}
+            className="clay-btn-hero w-full py-2.5 px-4 text-xs font-semibold text-white flex items-center justify-center gap-1.5 disabled:opacity-50"
+          >
+            <Play size={14} strokeWidth={2.2} />
+            {finalizing ? 'Menyusun Paket Try Out…' : 'Finalisasi & Mulai Simulasi'}
+          </button>
         )}
       </section>
 
@@ -144,22 +151,17 @@ export function TryoutHeaderControls({
                 { id: 'utbk', label: 'Standar UTBK' },
                 { id: 'hots', label: 'Hard (+1 Level)' },
               ] as { id: TryoutDifficulty; label: string }[]
-            ).map((opt) => {
-              const active = workspace.difficulty === opt.id;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  disabled={isBusy}
-                  onClick={() => onDifficultyChange(opt.id)}
-                  className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${
-                    active ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              );
-            })}
+            ).map((opt) => (
+              <button
+                key={opt.id}
+                type="button"
+                disabled={isBusy}
+                onClick={() => onDifficultyChange(opt.id)}
+                className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${workspace.difficulty === opt.id ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'}`}
+              >
+                {opt.label}
+              </button>
+            ))}
           </div>
         </div>
 

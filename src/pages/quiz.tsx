@@ -33,12 +33,12 @@ export default function QuizPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const parsed = useMemo(() => parseQuizParams(searchParams), [searchParams]);
-  const { mode, source, subtest } = parsed;
-  const isSimulation = mode === 'simulation';
-  const isErrorDrill = source === 'error-bank' || mode === 'error_bank';
-  const exitPath = isErrorDrill ? '/error-bank' : '/';
-
+  const { mode: urlMode, source, subtest } = parsed;
   const [bundle, setBundle] = useState<LoadedQuizBundle | null>(null);
+  const effectiveMode = bundle?.resolvedMode ?? urlMode;
+  const isSimulation = effectiveMode === 'simulation';
+  const isErrorDrill = source === 'error-bank' || effectiveMode === 'error_bank';
+  const exitPath = isErrorDrill ? '/error-bank' : '/';
   const [sectionIndex, setSectionIndex] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, UserAnswer>>({});
@@ -55,13 +55,13 @@ export default function QuizPage() {
   const handleHydrated = useCallback((state: QuizHydratedState) => {
     answersRef.current = state.answers;
     setAnswers(state.answers);
-    setDoubtful(isSimulation ? state.doubtful : loadPracticeFlags(state.hydrationKey));
+    setDoubtful(state.bundle.resolvedMode === 'simulation' ? state.doubtful : loadPracticeFlags(state.hydrationKey));
     setSectionIndex(state.sectionIndex);
     setCurrentIndex(state.currentIndex);
     setIsTransitioning(false);
     setHydration({ startedAt: state.startedAt, key: state.hydrationKey, timeSpent: state.initialTimeSpent, sectionRemaining: state.initialSectionRemaining });
     setBundle(state.bundle);
-  }, [isSimulation]);
+  }, []);
 
   const { loadError } = useQuizSessionLoader(parsed, handleHydrated);
   const activeSections = useMemo(() => bundle?.sections ?? [], [bundle]);
@@ -88,7 +88,7 @@ export default function QuizPage() {
     const finalTimeSpent = flushQuestionTime();
     const record = buildSessionRecord({
       pkg: bundle.pkg,
-      mode: isErrorDrill ? 'error_bank' : mode,
+      mode: isErrorDrill ? 'error_bank' : effectiveMode,
       subtest: subtest ?? 'ALL',
       startedAt: hydration.startedAt || new Date().toISOString(),
       questions: activeSections.flatMap((s) => s.questions),
@@ -154,7 +154,7 @@ export default function QuizPage() {
   if (loadError || !bundle || !currentItem) {
     return (
       <QuizStatusScreen
-        mode={isErrorDrill ? 'error_bank' : mode} subtest={subtest} loadError={loadError}
+        mode={isErrorDrill ? 'error_bank' : effectiveMode} subtest={subtest} loadError={loadError}
         isReadyEmpty={Boolean(bundle && !loadError)} onExit={() => navigate(exitPath)}
       />
     );
@@ -193,9 +193,10 @@ export default function QuizPage() {
   return (
     <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex flex-col gap-4">
       <QuizHeader
-        mode={isErrorDrill ? 'error_bank' : mode} subtestCode={subtestCode} subtestName={subtestName}
+        mode={isErrorDrill ? 'error_bank' : effectiveMode} subtestCode={subtestCode} subtestName={subtestName}
         currentIndex={currentIndex} items={items} answers={answers} checked={checked} doubtful={doubtful}
-        sectionStepLabel={sectionStepLabel} remainingSeconds={remainingSeconds} elapsedSeconds={elapsedSeconds}
+        sectionStepLabel={sectionStepLabel} remainingSeconds={remainingSeconds}
+        elapsedSeconds={isSimulation ? undefined : elapsedSeconds}
         hasScratch={scratchpad.hasStrokes(question.id)} onOpenScratchpad={scratchpad.openScratchpad}
         onSelectIndex={setCurrentIndex} onOpenDrawer={() => setDrawerOpen(true)}
         onBack={() => (isSimulation ? setConfirmAction('exit_exam') : navigate(exitPath))}
@@ -206,7 +207,7 @@ export default function QuizPage() {
         onAnswerChange={handleAnswerChange}
       />
       <QuizActionFooter
-        mode={mode} isFirst={currentIndex === 0} isLastItem={isLastItem} isLastSection={isLastSection}
+        mode={effectiveMode} isFirst={currentIndex === 0} isLastItem={isLastItem} isLastSection={isLastSection}
         canCheck={canCheck} isCurrentChecked={isCurrentChecked} isDoubtful={Boolean(doubtful[question.id])}
         onCheck={() => canCheck && setChecked((prev) => ({ ...prev, [question.id]: true }))}
         onToggleDoubt={handleToggleDoubt}

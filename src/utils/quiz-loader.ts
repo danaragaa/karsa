@@ -6,7 +6,8 @@ import {
   type ResolvedSimulationDraft,
 } from '../db/simulation-drafts';
 import { buildErrorDrillBundle, type ErrorDrillScope } from './error-drill-loader';
-import { applyStrictPuSplit } from './strict-pu';
+import { resolveSectionDurationSeconds } from './quiz-timer-math';
+import { applyStrictPuSplit, canSplitPuStrictly } from './strict-pu';
 import type {
   MistakeReason,
   Passage,
@@ -17,18 +18,13 @@ import type {
 } from '../types/snbt';
 
 const VALID_SUBTESTS: readonly SubtestCode[] = [
-  'PU',
-  'PPU',
-  'PBM',
-  'PK',
-  'LBI',
-  'LBE',
-  'PM',
+  'PU', 'PPU', 'PBM', 'PK', 'LBI', 'LBE', 'PM',
 ];
 const VALID_REASONS: readonly MistakeReason[] = ['konsep', 'teliti', 'waktu', 'jebakan'];
 
 export interface ParsedQuizParams {
   mode: QuizSessionRecord['mode'];
+  explicitMode: boolean;
   source: 'error-bank' | null;
   packageId: string | null;
   subtest: SubtestCode | null;
@@ -36,10 +32,12 @@ export interface ParsedQuizParams {
   reason: MistakeReason | null;
   resume: boolean;
   strictPu: boolean;
+  explicitStrictPu: boolean;
 }
 
 export interface LoadedQuizBundle {
   pkg: QuestionPackage;
+  resolvedMode: QuizSessionRecord['mode'];
   sections: SubtestSection[];
   passageMap: Map<string, Passage>;
   questionPackageMap: Record<string, string>;
@@ -47,10 +45,19 @@ export interface LoadedQuizBundle {
   strictPu?: boolean;
 }
 
+export function isTryoutPackage(pkg: Pick<QuestionPackage, 'id' | 'title'>): boolean {
+  return (
+    pkg.id.startsWith('to-full195-') ||
+    pkg.id.startsWith('to-half97-') ||
+    /\btry\s*-?\s*out\b/i.test(pkg.title)
+  );
+}
+
 export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams {
-  const rawMode = searchParams.get('mode');
+  const rawMode = searchParams.get('mode')?.trim().toLowerCase() ?? null;
+  const explicitMode = rawMode !== null && rawMode.length > 0;
   const mode: QuizSessionRecord['mode'] =
-    rawMode === 'simulation'
+    rawMode === 'simulation' || rawMode === 'tryout' || rawMode === 'exam'
       ? 'simulation'
       : rawMode === 'error_bank'
         ? 'error_bank'
@@ -65,6 +72,7 @@ export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams
 
   return {
     mode,
+    explicitMode,
     source: searchParams.get('source') === 'error-bank' ? 'error-bank' : null,
     packageId: searchParams.get('packageId'),
     subtest,
@@ -72,6 +80,7 @@ export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams
     reason,
     resume: searchParams.get('resume') === '1',
     strictPu: searchParams.get('strictPu') === '1',
+    explicitStrictPu: searchParams.has('strictPu'),
   };
 }
 
@@ -86,10 +95,11 @@ export async function loadQuizBundle(
 
   if (params.source === 'error-bank' || params.mode === 'error_bank') {
     const errorItems = await db.errorBank.toArray();
-    return buildErrorDrillBundle(packages, errorItems, params.subtest, {
+    const drill = buildErrorDrillBundle(packages, errorItems, params.subtest, {
       scope: params.drillScope,
       reasonFilter: params.reason,
     });
+    return { ...drill, resolvedMode: 'error_bank' };
   }
 
   const matched = params.packageId
@@ -99,22 +109,40 @@ export async function loadQuizBundle(
   const filtered = params.subtest
     ? pkg.subtests.filter((s) => s.code === params.subtest)
     : pkg.subtests;
-  const rawSections = filtered.filter((s) => s.questions.length > 0);
+
+  const rawSections: SubtestSection[] = filtered
+    .filter((s) => s.questions.length > 0)
+    .map((section) => ({
+      ...section,
+      durationSeconds: resolveSectionDurationSeconds(
+        section as SubtestSection & Record<string, unknown>,
+      ),
+    }));
+
+  const resolvedMode: QuizSessionRecord['mode'] =
+    params.mode === 'simulation'
+      ? 'simulation'
+      : !params.explicitMode && !params.subtest && isTryoutPackage(pkg)
+        ? 'simulation'
+        : 'practice';
 
   let savedDraft = null;
   let effectiveStrictPu = false;
-  if (params.mode === 'simulation') {
+  if (resolvedMode === 'simulation') {
+    const defaultStrictPu = params.explicitStrictPu
+      ? params.strictPu
+      : canSplitPuStrictly(rawSections);
     if (params.resume) {
       savedDraft = await getActiveSimulationDraft();
-      effectiveStrictPu = Boolean(savedDraft?.strictPu ?? params.strictPu);
+      effectiveStrictPu = Boolean(savedDraft?.strictPu ?? defaultStrictPu);
     } else {
-      effectiveStrictPu = Boolean(params.strictPu);
+      effectiveStrictPu = Boolean(defaultStrictPu);
       await clearActiveSimulationDraft();
     }
   }
 
   const sections =
-    params.mode === 'simulation'
+    resolvedMode === 'simulation'
       ? applyStrictPuSplit(rawSections, effectiveStrictPu)
       : rawSections;
 
@@ -129,17 +157,15 @@ export async function loadQuizBundle(
   });
 
   let resumedDraft: ResolvedSimulationDraft | null = null;
-  if (params.mode === 'simulation' && params.resume && savedDraft) {
+  if (resolvedMode === 'simulation' && params.resume && savedDraft) {
     const valid = resolveResumableDraft(savedDraft, pkg, sections);
-    if (valid) {
-      resumedDraft = valid;
-    } else {
-      await clearActiveSimulationDraft();
-    }
+    if (valid) resumedDraft = valid;
+    else await clearActiveSimulationDraft();
   }
 
   return {
     pkg,
+    resolvedMode,
     sections,
     passageMap,
     questionPackageMap,

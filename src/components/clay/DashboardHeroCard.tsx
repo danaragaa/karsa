@@ -9,7 +9,9 @@ interface DashboardHeroCardProps {
   activeTitle: string;
   availableSubtests: number;
   coveragePct: number;
+  isTryoutPackage?: boolean;
   onStartPractice: () => void;
+  onStartSimulation?: () => void;
   onOpenBackup: () => void;
 }
 
@@ -19,10 +21,13 @@ export function DashboardHeroCard({
   activeTitle,
   availableSubtests,
   coveragePct,
+  isTryoutPackage = false,
   onStartPractice,
+  onStartSimulation,
   onOpenBackup,
 }: DashboardHeroCardProps) {
   const [appearanceOpen, setAppearanceOpen] = useState(false);
+  const useSimulationPrimary = isTryoutPackage && Boolean(onStartSimulation);
 
   return (
     <>
@@ -75,12 +80,22 @@ export function DashboardHeroCard({
 
         <button
           type="button"
-          onClick={onStartPractice}
+          onClick={useSimulationPrimary ? onStartSimulation : onStartPractice}
           className="clay-btn-hero w-full py-3 px-4 text-sm font-semibold text-white flex items-center justify-center gap-2"
         >
-          Mulai Latihan
+          {useSimulationPrimary ? 'Mulai Simulasi Try Out' : 'Mulai Latihan'}
           <ArrowRight size={18} strokeWidth={1.75} />
         </button>
+
+        {useSimulationPrimary && (
+          <button
+            type="button"
+            onClick={onStartPractice}
+            className="self-center text-[11px] font-medium text-white/85 underline underline-offset-2 py-0.5"
+          >
+            Atau buka sebagai Latihan tanpa timer
+          </button>
+        )}
       </section>
 
       {appearanceOpen && (

@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { upsertPackageSafely } from '../../db/database';
 import { extractJsonFromAiOutput } from '../../utils/json-extractor';
+import { canSplitPuStrictly } from '../../utils/strict-pu';
 import { CopyRepairPromptButton } from './CopyRepairPromptButton';
 
 interface ManualImportPanelProps {
@@ -87,15 +88,14 @@ export function ManualImportPanel({
       await upsertPackageSafely(validation.pkg);
       onPackageSaved(validation.pkg.id);
 
-      const params = new URLSearchParams({ packageId: validation.pkg.id });
+      const params = new URLSearchParams({ packageId: validation.pkg.id, mode: targetMode });
       const activeSections = validation.pkg.subtests.filter(
         (section) => section.questions.length > 0,
       );
       if (activeSections.length === 1) {
         params.set('subtest', activeSections[0].code);
-      }
-      if (targetMode === 'simulation') {
-        params.set('mode', 'simulation');
+      } else if (targetMode === 'simulation' && canSplitPuStrictly(activeSections)) {
+        params.set('strictPu', '1');
       }
       navigate(`/quiz?${params.toString()}`);
     } finally {

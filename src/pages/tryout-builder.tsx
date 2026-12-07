@@ -147,6 +147,7 @@ export default function TryoutBuilderPage() {
           targetQuestions={progress.targetQuestions}
           totalDurationSeconds={progress.totalDurationSeconds}
           isComplete={progress.isComplete}
+          finalizing={finalizing}
           hasApiKey={Boolean(aiSettings.apiKey.trim())}
           isBusy={isBusy}
           queueRunning={queue.queueRunning}
@@ -160,6 +161,7 @@ export default function TryoutBuilderPage() {
           onFillFromPool={() => void handleFillFromPool()}
           onAutoFillApi={() => void queue.autoFillAllApi()}
           onStopQueue={queue.stopQueue}
+          onStartSimulation={() => void handleFinalizeAndStart()}
           onResetWorkspace={() => void resetTryoutWorkspace(workspace.preset, workspace.difficulty).then(setWorkspace)}
         />
 

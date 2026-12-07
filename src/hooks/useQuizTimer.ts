@@ -1,9 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   accumulateQuestionSlice,
-  computeRemainingMs,
-  computeRemainingSeconds,
-  resolveInitialDeadlineMs,
+  createSimulationClockState,
+  syncSimulationClock,
   type ActiveQuestionSlice,
   type InitialSectionRemaining,
 } from '../utils/quiz-timer-math';
@@ -36,9 +35,7 @@ export function useQuizTimer({
   const accumulatedMsRef = useRef<Record<string, number>>({});
   const seededKeyRef = useRef('');
   const activeSliceRef = useRef<ActiveQuestionSlice | null>(null);
-  const deadlineMapRef = useRef<Record<string, number>>({});
-  const pausedRemainingMsRef = useRef<Record<string, number>>({});
-  const expiredKeysRef = useRef<Set<string>>(new Set());
+  const clockStateRef = useRef(createSimulationClockState());
   const onExpireRef = useRef(onSectionExpire);
 
   const [isDocHidden, setIsDocHidden] = useState(
@@ -72,9 +69,6 @@ export function useQuizTimer({
       }
     }
     accumulatedMsRef.current = seeded;
-    deadlineMapRef.current = {};
-    pausedRemainingMsRef.current = {};
-    expiredKeysRef.current = new Set();
   }, [hydrationKey, initialTimeSpent]);
 
   const snapshotMsRef = useCallback((): Record<string, number> => {
@@ -122,73 +116,56 @@ export function useQuizTimer({
   }, [activeQuestionId, effectiveQuestionPaused, snapshotMsRef]);
 
   useEffect(() => {
-    if (!isSimulation || !sectionKey || sectionDurationSeconds <= 0) return;
+    if (!isSimulation || !sectionKey) return;
+    const safeDuration =
+      Number.isFinite(sectionDurationSeconds) && sectionDurationSeconds > 0
+        ? Math.round(sectionDurationSeconds)
+        : 60;
 
-    if (isPaused) {
-      const existingDeadline = deadlineMapRef.current[sectionKey];
-      if (existingDeadline !== undefined) {
-        const leftMs = computeRemainingMs(existingDeadline, Date.now());
-        pausedRemainingMsRef.current[sectionKey] = leftMs;
-        delete deadlineMapRef.current[sectionKey];
-        setCountdown({ key: sectionKey, seconds: Math.ceil(leftMs / 1000) });
-      }
-      return;
-    }
-
-    const now = Date.now();
-    if (deadlineMapRef.current[sectionKey] === undefined) {
-      const pausedMs = pausedRemainingMsRef.current[sectionKey];
-      if (pausedMs !== undefined) {
-        deadlineMapRef.current[sectionKey] = now + pausedMs;
-        delete pausedRemainingMsRef.current[sectionKey];
-      } else {
-        deadlineMapRef.current[sectionKey] = resolveInitialDeadlineMs(
-          sectionDurationSeconds,
-          initialSectionRemaining,
-          sectionKey,
-          now,
-        );
-      }
-    }
-
-    const syncCountdown = () => {
-      const deadlineMs = deadlineMapRef.current[sectionKey];
-      if (deadlineMs === undefined) return;
-      const left = computeRemainingSeconds(deadlineMs, Date.now());
-      setCountdown({ key: sectionKey, seconds: left });
-
-      if (left <= 0 && !expiredKeysRef.current.has(sectionKey)) {
-        expiredKeysRef.current.add(sectionKey);
+    const runSync = () => {
+      const tick = syncSimulationClock(clockStateRef.current, {
+        hydrationKey,
+        sectionKey,
+        durationSeconds: safeDuration,
+        isPaused,
+        initialRemaining: initialSectionRemaining,
+        nowMs: Date.now(),
+      });
+      setCountdown({ key: sectionKey, seconds: tick.remainingSeconds });
+      if (tick.didExpireNow) {
         onExpireRef.current();
       }
     };
 
-    syncCountdown();
-    const intervalId = window.setInterval(syncCountdown, 250);
+    runSync();
+    if (isPaused) return;
+
+    const intervalId = window.setInterval(runSync, 250);
     const onWake = () => {
-      if (document.visibilityState === 'visible') syncCountdown();
+      if (document.visibilityState === 'visible') runSync();
     };
     document.addEventListener('visibilitychange', onWake);
-    window.addEventListener('focus', syncCountdown);
-    window.addEventListener('pageshow', syncCountdown);
+    window.addEventListener('focus', runSync);
+    window.addEventListener('pageshow', runSync);
 
     return () => {
       window.clearInterval(intervalId);
       document.removeEventListener('visibilitychange', onWake);
-      window.removeEventListener('focus', syncCountdown);
-      window.removeEventListener('pageshow', syncCountdown);
+      window.removeEventListener('focus', runSync);
+      window.removeEventListener('pageshow', runSync);
     };
   }, [
     isSimulation,
     isPaused,
     sectionKey,
     sectionDurationSeconds,
+    hydrationKey,
     initialSectionRemaining,
   ]);
 
   const getActiveDeadlineMs = useCallback((): number | null => {
     if (!isSimulation || !sectionKey || isPaused) return null;
-    const deadlineMs = deadlineMapRef.current[sectionKey];
+    const deadlineMs = clockStateRef.current.deadlines[sectionKey];
     return typeof deadlineMs === 'number' && Number.isFinite(deadlineMs)
       ? deadlineMs
       : null;

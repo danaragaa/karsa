@@ -1,4 +1,5 @@
 import type { SubtestSection } from '../types/snbt';
+import { resolveSectionDurationSeconds } from './quiz-timer-math.ts';
 
 export const PU_STRICT_BLOCK_TITLES = [
   'PU · Penalaran Induktif',
@@ -36,11 +37,12 @@ export function applyStrictPuSplit(
     }
 
     const chunkSize = section.questions.length / 3;
-    const baseDuration = Math.max(1, Math.floor(section.durationSeconds / 3));
+    const totalDuration = resolveSectionDurationSeconds(section as SubtestSection & Record<string, unknown>);
+    const baseDuration = Math.max(1, Math.floor(totalDuration / 3));
     const durations: [number, number, number] = [
       baseDuration,
       baseDuration,
-      Math.max(1, section.durationSeconds - baseDuration * 2),
+      Math.max(1, totalDuration - baseDuration * 2),
     ];
 
     PU_STRICT_BLOCK_TITLES.forEach((title, blockIdx) => {

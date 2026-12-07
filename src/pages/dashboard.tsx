@@ -13,6 +13,7 @@ import { clearActiveSimulationDraft, getActiveSimulationDraft } from '../db/simu
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { QuestionPackage, SubtestCode } from '../types/snbt';
 import type { SimulationDraftRecord } from '../types/tryout';
+import { isTryoutPackage } from '../utils/quiz-loader';
 import { countDueErrors, getNormalizedSrsState, isItemDue } from '../utils/srs-scheduler';
 import { canSplitPuStrictly } from '../utils/strict-pu';
 
@@ -124,13 +125,10 @@ export default function DashboardPage() {
   const totalMinutes = Math.max(1, Math.round(activePackage.subtests.reduce((sum, s) => sum + s.durationSeconds, 0) / 60));
   const canStrictPu = canSplitPuStrictly(activePackage.subtests);
 
-  const handleOpenQuiz = (subtest?: SubtestCode, mode?: 'simulation') => {
-    const params = new URLSearchParams({ packageId: activePackage.id });
+  const handleOpenQuiz = (subtest?: SubtestCode, mode: 'practice' | 'simulation' = 'practice') => {
+    const params = new URLSearchParams({ packageId: activePackage.id, mode });
     if (subtest) params.set('subtest', subtest);
-    if (mode) params.set('mode', mode);
-    if (mode === 'simulation' && !subtest && canStrictPu && strictPuEnabled) {
-      params.set('strictPu', '1');
-    }
+    if (mode === 'simulation' && !subtest && canStrictPu && strictPuEnabled) params.set('strictPu', '1');
     navigate(`/quiz?${params.toString()}`);
   };
 
@@ -176,7 +174,9 @@ export default function DashboardPage() {
             activeTitle={activePackage.title}
             availableSubtests={availableSubtests}
             coveragePct={coveragePct}
-            onStartPractice={() => handleOpenQuiz()}
+            isTryoutPackage={isTryoutPackage(activePackage)}
+            onStartPractice={() => handleOpenQuiz(undefined, 'practice')}
+            onStartSimulation={() => handleOpenQuiz(undefined, 'simulation')}
             onOpenBackup={() => setBackupOpen(true)}
           />
 
