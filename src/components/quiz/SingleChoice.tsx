@@ -38,7 +38,7 @@ export function SingleChoice({
   };
 
   return (
-    <div className="flex flex-col gap-3" role="radiogroup" aria-label="Pilihan jawaban">
+    <div className="flex flex-col gap-3" role="radiogroup" aria-label={`Pilihan jawaban (${question.options.length} opsi)`}>
       {question.options.map((opt) => {
         const isSelected = selectedKey === opt.key;
         const isCorrectOption = opt.key === question.correctKey;
@@ -112,7 +112,7 @@ export function SingleChoice({
                     : `Coret opsi ${opt.key}`
                 }
                 aria-pressed={isEliminated}
-                className={`w-9 h-9 -mr-1 -my-0.5 rounded-full flex items-center justify-center shrink-0 transition-opacity ${
+                className={`min-h-11 min-w-11 -mr-1.5 -my-1.5 rounded-full flex items-center justify-center shrink-0 transition-opacity ${
                   isEliminated
                     ? 'clay-inset text-[#5D6BFF] opacity-100'
                     : 'text-[#7B84A6]/80 active:text-[#1D2042]'

@@ -65,7 +65,7 @@ export const LBE_TOPICS: readonly SyllabusTopic[] = [
     tier: 'hots',
     title: 'Online Forum Thread Synthesis, Assumption & Inference',
     summary:
-      'Format khas LBE UTBK adalah utas forum (*online thread*) berisi 4–6 komentar netizen dengan nama pengguna berbeda, serta pertanyaan inferensi.\n\nCatat sikap tiap komentator secara singkat (Pro / Kontra / Netral-Saran). Untuk soal **Inference** (*"It can be inferred that..."*), pilih opsi yang paling dekat dengan bukti teks tanpa mengarang skenario baru.',
+      'Salah satu format bacaan diskusi di LBE (termasuk pada pola latihan/rekonstruksi utas daring) adalah *online thread* berisi 4–6 komentar netizen dengan nama pengguna berbeda, serta pertanyaan inferensi.\n\nCatat sikap tiap komentator secara singkat (Pro / Kontra / Netral-Saran). Untuk soal **Inference** (*"It can be inferred that..."*), pilih opsi yang paling dekat dengan bukti teks tanpa mengarang skenario baru.',
     keyFormulas: [
       '**Peta Thread:** kelompokkan komentar menjadi 3 kubu $\\to$ Setuju, Menolak, atau Memberi Solusi/Pertanyaan',
       '**Relevant vs Irrelevant:** komentar relevan langsung menjawab inti topik OP (*original poster*), bukan curhat keluar topik',
@@ -107,10 +107,10 @@ export const LBE_TOPICS: readonly SyllabusTopic[] = [
     ],
     workedExample: {
       prompt:
-        'Passage 1 explains the general mechanism of urban heat islands in megacities. Passage 2 presents a 2025 case study of green-roof cooling results in Jakarta. How does Passage 2 relate to Passage 1?',
+        'Passage 1 explains the general mechanism of urban heat islands in megacities. Passage 2 presents a simulated case study of green-roof cooling results in a tropical city. How does Passage 2 relate to Passage 1?',
       steps: [
         'Identify Passage 1 scope: general scientific explanation of urban heat islands.',
-        'Identify Passage 2 scope: a specific real-world mitigation case study in Jakarta.',
+        'Identify Passage 2 scope: a specific simulated mitigation case study in a tropical city.',
         'Link them: Passage 2 illustrates a concrete, practical response to the phenomenon introduced in Passage 1.',
       ],
       answer: 'Passage 2 provides a specific real-world case study addressing the general issue explained in Passage 1.',

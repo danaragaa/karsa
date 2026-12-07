@@ -7,7 +7,7 @@ export const PK_ADVANCED_TOPICS: readonly SyllabusTopic[] = [
     tier: 'inti',
     title: 'Persamaan & Gradien Garis, Fungsi, Barisan & Taktik Isian Singkat',
     summary:
-      'PK terbaru memperbanyak soal **isian singkat numerik** yang menguji gradien garis lurus (sejajar vs tegak lurus), titik puncak/diskriminan fungsi kuadrat, dan suku barisan bilangan.\n\nBiasakan menuliskan persamaan garis dalam bentuk $y = mx + c$ untuk langsung membaca gradien $m$, dan cek syarat tegak lurus $m_1 \\cdot m_2 = -1$.',
+      'Latihan PK mencakup format **isian singkat numerik** yang menguji gradien garis lurus (sejajar vs tegak lurus), titik puncak/diskriminan fungsi kuadrat, dan suku barisan bilangan.\n\nBiasakan menuliskan persamaan garis dalam bentuk $y = mx + c$ untuk langsung membaca gradien $m$, dan cek syarat tegak lurus $m_1 \\cdot m_2 = -1$.',
     keyFormulas: [
       '**Gradien 2 titik:** $m = \\frac{y_2 - y_1}{x_2 - x_1}$; sejajar $m_1 = m_2$; tegak lurus $m_1 \\cdot m_2 = -1$',
       '**Persamaan garis:** melalui $(x_1, y_1)$ dengan gradien $m$ adalah $y - y_1 = m(x - x_1)$',
@@ -65,7 +65,7 @@ export const PK_ADVANCED_TOPICS: readonly SyllabusTopic[] = [
     tier: 'hots',
     title: 'Statistika Analisis Data & Permutasi Bersyarat',
     summary:
-      'Dua topik langganan skor tinggi PK adalah analisis perubahan data (efek penambahan/pengurangan data terhadap mean & median) serta **permutasi bersyarat** (posisi duduk berdampingan, terpisah, atau objek tertentu wajib di ujung).\n\nUntuk objek yang wajib berdampingan, **ikat menjadi 1 blok** dulu lalu kalikan dengan permutasi internal di dalam blok tersebut.',
+      'Dua topik analisis penting di PK adalah perubahan data statistika (efek penambahan/pengurangan data terhadap mean & median) serta **permutasi bersyarat** (posisi duduk berdampingan, terpisah, atau objek tertentu wajib di ujung).\n\nUntuk objek yang wajib berdampingan, **ikat menjadi 1 blok** dulu lalu kalikan dengan permutasi internal di dalam blok tersebut.',
     keyFormulas: [
       '**Permutasi berdampingan:** ikat $k$ objek jadi 1 blok $\\to$ total susunan $= (n - k + 1)! \\times k!$',
       '**Permutasi tidak berdampingan:** total semua susunan $-$ susunan berdampingan (atau sisipkan di sela objek lain)',

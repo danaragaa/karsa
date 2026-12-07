@@ -199,7 +199,7 @@ export function buildGeminiRepairPrompt(rawOutput: string, errors: ValidationIss
     'Daftar kesalahan validasi:',
     issueList,
     '',
-    'Aturan wajib: kembalikan HANYA 1 objek JSON valid, pastikan setiap pilihan ganda punya tepat 5 opsi unik A-E, semua LaTeX di-escape ganda (\\\\frac, \\\\implies), dan tanpa backtick Markdown.',
+    'Aturan wajib: kembalikan HANYA 1 objek JSON valid, pastikan setiap pilihan ganda punya 5 opsi unik A-E (atau tepat 4 opsi saling eksklusif A-D khusus soal Perbandingan Kuantitas P vs Q) dengan correctKey sesuai opsi tersedia, semua LaTeX di-escape ganda (\\\\frac, \\\\implies), dan tanpa backtick Markdown.',
     'Khusus error passageId / bacaan hilang atau terlalu singkat: WAJIB tulis teks wacana utuh lengkap (minimal 1-3 paragraf, bukan placeholder) ke dalam array "passages" lalu tautkan field camelCase "passageId" pada setiap soal yang merujuk paragraf, teks, tabel, atau kalimat bernomor.',
     '',
     'JSON sebelumnya:',

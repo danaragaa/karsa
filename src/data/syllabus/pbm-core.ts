@@ -7,14 +7,14 @@ export const PBM_CORE_TOPICS: readonly SyllabusTopic[] = [
     tier: 'fondasi',
     title: 'Ejaan (EYD V), Kapital, Baku & Imbuhan',
     summary:
-      'PBM menguji ketelitian ejaan sesuai EYD V dan KBBI. Prioritaskan aturan yang paling sering keluar: huruf kapital pada nama geografi, penulisan kata depan *di*/*ke* vs imbuhan *di-*/*ke-*, serta pasangan kata baku.\n\nTips cepat: jika kata setelah *di* menunjukkan **tempat/arah** (bisa diganti *ke*/*dari*), tulis terpisah (*di rumah*). Jika menunjukkan **tindakan pasif** (bisa diganti *me-*), tulis serangkai (*dibaca*).',
+      'PBM menguji ketelitian ejaan sesuai EYD Edisi V dan KBBI. Kuasai aturan dasar yang krusial: huruf kapital pada nama geografi dan turunan nama bangsa, penulisan kata depan *di*/*ke* vs imbuhan *di-*/*ke-*, serta pasangan kata baku.\n\nTips cepat: jika kata setelah *di* menunjukkan **tempat/arah** (bisa diganti *ke*/*dari*), tulis terpisah (*di rumah*). Jika menunjukkan **tindakan pasif** (bisa diganti *me-*), tulis serangkai (*dibaca*).',
     keyFormulas: [
       '**Kata depan vs imbuhan:** *di sini*, *ke atas* (pisah) vs *ditulis*, *keluar* (serangkai)',
       '**Kapital geografi:** kapital jika disertai nama diri (*Sungai Musi*), kecil jika jenis/produk (*gula jawa*, *mandi di sungai*)',
-      '**Kata baku langganan:** *aktivitas*, *analisis*, *apotek*, *atlet*, *izin*, *karier*, *praktik*, *risiko*, *sistem*, *teknik*',
+      '**Contoh kata baku KBBI:** *aktivitas*, *analisis*, *apotek*, *atlet*, *izin*, *karier*, *praktik*, *risiko*, *sistem*, *teknik*',
     ],
     commonTraps: [
-      'Menulis kapital nama bangsa/bahasa yang sudah berimbuhan (*Keindonesiaan* benar, tetapi *mengindonesiakan* dan *kearab-araban* huruf kecil).',
+      'Menulis kapital turunan nama bangsa/bahasa berimbuhan: sesuai EYD V, **keindonesiaan**, **mengindonesiakan**, dan **kearab-araban** ditulis **huruf kecil** (kecuali di awal kalimat atau bagian nama diri), sedangkan nama bangsa dasarnya (*bangsa Indonesia*) tetap kapital.',
       'Menulis *di mana* atau *ke mana* serangkai, padahal wajib dipisah.',
       'Lupa peluluhan huruf K-T-S-P saat bertemu awalan *me-* pada kata dasar 1 konsonan awal (*memengaruhi*, *memesona*; *mengkritik* tidak luluh karena gugus konsonan *kr*).',
     ],

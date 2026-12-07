@@ -65,9 +65,9 @@ export const PK_CORE_TOPICS: readonly SyllabusTopic[] = [
     summary:
       'Soal perbandingan kuantitas tidak selalu menuntut nilai eksak $P$ dan $Q$ — cukup pastikan tanda hubungannya ($P > Q$, $P < Q$, atau $P = Q$) selalu konsisten untuk **semua** nilai variabel yang memenuhi syarat.\n\nJika memungkinkan, sederhanakan kedua kolom secara serentak (kurangi konstanta sama atau bagi bilangan positif sama). Jika masih samar, uji nilai ekstrem dari domain yang diizinkan.',
     keyFormulas: [
+      '**4 opsi saling eksklusif:** A = $P > Q$; B = $Q > P$; C = $P = Q$; D = informasi yang diberikan tidak cukup',
       '**Set angka uji wajib:** coba $x \\in \\{-2, -1, -\\frac{1}{2}, 0, \\frac{1}{2}, 1, 2\\}$ sesuai batas syarat soal',
-      '**Metode selisih:** bandingkan $P - Q$ terhadap $0$; jika $P - Q > 0$ selalu berlaku, maka $P > Q$',
-      '**Kriteria opsi D:** cukup temukan 1 contoh $P > Q$ dan 1 contoh $P \\le Q$ untuk memastikan informasi tidak cukup',
+      '**Metode selisih & opsi D:** bandingkan $P - Q$ terhadap $0$; cukup temukan 1 contoh $P > Q$ dan 1 contoh $P \\le Q$ untuk memastikan opsi D',
     ],
     commonTraps: [
       'Hanya menguji bilangan bulat positif (misal $x = 2$), padahal pada pecahan $0 < x < 1$ berlaku $x^2 < x$.',

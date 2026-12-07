@@ -36,7 +36,7 @@ export const PM_ADVANCED_TOPICS: readonly SyllabusTopic[] = [
     tier: 'hots',
     title: 'Kaidah Pencacahan Terapan & Pemodelan Rasio Laju/Reaksi Ilmiah',
     summary:
-      'PM terbaru memadukan **kaidah pencacahan** (aturan perkalian rute/PIN, kombinasi pemilihan tim dengan syarat) dengan **pemodelan rasio ilmiah** (konsentrasi larutan, pengenceran, atau proporsi bahan reaksi sederhana).\n\nPada pencampuran/pengenceran, jaga jumlah **zat terlarut murni** tetap kekal ($C_1 V_1 + C_2 V_2 = C_{\\text{gab}} V_{\\text{gab}}$).',
+      'Soal terapan PM dapat memadukan **kaidah pencacahan** (aturan perkalian rute/PIN, kombinasi pemilihan tim dengan syarat) dengan **pemodelan rasio ilmiah** (konsentrasi larutan, pengenceran, atau proporsi bahan reaksi sederhana).\n\nPada pencampuran/pengenceran, jaga jumlah **zat terlarut murni** tetap kekal ($C_1 V_1 + C_2 V_2 = C_{\\text{gab}} V_{\\text{gab}}$).',
     keyFormulas: [
       '**Aturan perkalian & kombinasi:** $C(n, r) = \\frac{n!}{r!(n - r)!}$ untuk pemilihan tanpa memperhatikan urutan',
       '**Kekekalan zat campuran:** $C_1 V_1 + C_2 V_2 = C_{\\text{gab}}(V_1 + V_2)$ (untuk air murni, $C = 0\\%$)',

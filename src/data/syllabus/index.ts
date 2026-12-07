@@ -55,7 +55,7 @@ export const TIER_META: Record<
   inti: {
     label: 'Inti UTBK',
     badge: 'Inti',
-    hint: 'Format & pola soal paling sering keluar',
+    hint: 'Kompetensi inti sesuai kerangka subtes SNBT',
   },
   hots: {
     label: 'Pola HOTS',

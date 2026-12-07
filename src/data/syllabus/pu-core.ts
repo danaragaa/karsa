@@ -65,7 +65,7 @@ export const PU_CORE_TOPICS: readonly SyllabusTopic[] = [
     tier: 'inti',
     title: 'Memperkuat vs Memperlemah Argumen & Tabel',
     summary:
-      'Di UTBK terbaru, banyak soal PU berbentuk evaluasi argumen dan tabel pilihan ganda kompleks (Memperkuat / Memperlemah / Tidak Relevan).\n\nBedah dulu **klaim utama** penulis (sering berupa sebab $\\to$ akibat). Pernyataan yang **memperkuat** memberi bukti tambahan atau menyingkirkan faktor lain; pernyataan yang **memperlemah** menunjukkan penyebab alternatif atau kasus tandingan.',
+      'Dalam evaluasi penalaran induktif PU, banyak soal berbentuk analisis argumen dan tabel pilihan ganda kompleks (Memperkuat / Memperlemah / Tidak Relevan).\n\nBedah dulu **klaim utama** penulis (sering berupa sebab $\\to$ akibat). Pernyataan yang **memperkuat** memberi bukti tambahan atau menyingkirkan faktor lain; pernyataan yang **memperlemah** menunjukkan penyebab alternatif atau kasus tandingan.',
     keyFormulas: [
       '**Pola klaim:** $\\text{Sebab } X \\to \\text{Akibat } Y$ (uji apakah hubungan benar kausalitas atau sekadar korelasi)',
       '**Cara memperlemah:** tunjukkan $X$ terjadi tapi $Y$ tidak terjadi, atau $Y$ muncul karena faktor lain $Z$',
@@ -92,29 +92,29 @@ export const PU_CORE_TOPICS: readonly SyllabusTopic[] = [
     id: 'pu-inti-modalitas-simpulan',
     subtest: 'PU',
     tier: 'inti',
-    title: 'Modalitas Simpulan: Pasti Benar, Paling Mungkin Benar & Pasti Salah',
+    title: 'Modalitas Simpulan: Pasti Benar, Pasti Salah & Tidak Dapat Disimpulkan',
     summary:
-      'SNBT 2025–2026 sangat ketat membedakan tingkat kepastian simpulan. **Pasti benar** menuntut bukti deduktif 100% dari premis; **paling mungkin benar** memilih inferensi induktif yang paling dekat dengan tren/data teks tanpa lompatan asumsi; sedangkan **pasti salah** bertentangan langsung dengan fakta premis.\n\nJika sebuah pernyataan tidak disebut dan tidak bertentangan dengan premis, statusnya adalah **tidak dapat disimpulkan**, bukan pasti salah.',
+      'Soal evaluasi simpulan di PU menuntut ketelitian membedakan batas deduktif: **pasti benar** wajib dijamin 100% secara logis oleh premis, **pasti salah** wajib bertentangan langsung ($p \\land \\neg p$) dengan premis, sedangkan klaim yang tidak didukung maupun tidak dibantah premis berstatus **tidak dapat disimpulkan**.\n\nPada pertanyaan induktif yang menanyakan simpulan **paling mungkin benar**, pilih inferensi yang paling dekat dengan bukti teks tanpa memprediksi masa depan di luar dasar premis.',
     keyFormulas: [
       '**Pasti benar:** wajib bernilai benar pada 100% kemungkinan skenario yang memenuhi premis',
-      '**Paling mungkin benar:** didukung korelasi/kecenderungan kuat di teks, memakai modalitas terukur (*cenderung*, *berpotensi*)',
-      '**Pasti salah:** menghasilkan kontradiksi langsung ($p \\land \\neg p$) terhadap minimal satu pernyataan teks',
+      '**Pasti salah:** menghasilkan kontradiksi langsung ($p \\land \\neg p$) terhadap minimal satu pernyataan premis',
+      '**Tidak dapat disimpulkan:** klaim di luar jangkauan premis (bisa benar atau salah), jangan dilabeli "pasti salah"',
     ],
     commonTraps: [
-      'Menjawab "pasti salah" untuk klaim baru yang sebenarnya hanya tidak dibahas di teks.',
-      'Memilih simpulan bermodalitas ekstrem ("pasti gagal", "seluruhnya") saat soal meminta "paling mungkin benar".',
-      'Menganggap data survei 1 kota otomatis berlaku "pasti benar" untuk seluruh negara.',
+      'Menjawab "pasti salah" untuk klaim baru yang sebenarnya hanya tidak dibahas di premis (seharusnya tidak dapat disimpulkan).',
+      'Memprediksi kejadian masa depan ("tahun depan pasti/cenderung naik") tanpa adanya premis tentang proyeksi masa depan.',
+      'Menganggap data satu kelompok/kelas otomatis berlaku "pasti benar" untuk kelompok lain di luar premis.',
     ],
     workedExample: {
       prompt:
-        'Teks: "Dalam 3 tahun terakhir, penjualan buku cetak di Kota A turun 12% tiap tahun seiring naiknya langganan buku digital hingga 40%." Klasifikasikan: (I) Penjualan buku cetak Kota A turun dibanding 3 tahun lalu. (II) Tahun depan minat baca buku digital Kota A cenderung terus tumbuh. (III) Seluruh toko buku cetak di Kota A sudah tutup.',
+        'Premis: "Semua peserta pelatihan di Kelas A mengumpulkan proyek akhir. Sebagian peserta Kelas A menggunakan bahasa Python, dan tidak ada peserta Kelas A yang mengumpulkan proyek akhir terlambat." Klasifikasikan: (I) Sebagian peserta Kelas A menggunakan Python dan mengumpulkan proyek akhir tidak terlambat. (II) Ada peserta Kelas A yang tidak mengumpulkan proyek akhir. (III) Sebagian peserta di Kelas B juga menggunakan bahasa Python.',
       steps: [
-        'Pernyataan (I) langsung dijamin oleh fakta "turun 12% tiap tahun selama 3 tahun", sehingga statusnya **pasti benar**.',
-        'Pernyataan (II) memproyeksikan tren +40% dengan bahasa terukur ("cenderung"), sehingga statusnya **paling mungkin benar**.',
-        'Pernyataan (III) tidak ada di teks dan bahkan bertentangan dengan fakta masih adanya angka penjualan buku cetak (hanya turun 12%, bukan 100%), sehingga **pasti salah**.',
+        'Pernyataan (I) dijamin 100% oleh gabungan premis ("semua peserta Kelas A mengumpulkan proyek akhir tidak terlambat" dan "sebagian peserta Kelas A memakai Python"), sehingga **pasti benar**.',
+        'Pernyataan (II) adalah ingkaran langsung dari premis pertama ("Semua peserta Kelas A mengumpulkan proyek akhir"), sehingga menghasilkan kontradiksi dan berstatus **pasti salah**.',
+        'Pernyataan (III) membahas Kelas B yang sama sekali tidak disebut di premis (bisa benar, bisa salah), sehingga berstatus **tidak dapat disimpulkan** — bukan pasti salah.',
       ],
-      answer: '(I) Pasti benar, (II) Paling mungkin benar, (III) Pasti salah.',
-      trapNote: 'Perhatikan kata kuantitas seperti "turun 12%" — itu membuktikan penjualan masih ada, sehingga klaim "seluruh toko tutup" kontradiktif.',
+      answer: '(I) Pasti benar, (II) Pasti salah, (III) Tidak dapat disimpulkan.',
+      trapNote: 'Jangan pernah melabeli informasi yang tidak disebut di premis (seperti Kelas B) sebagai "pasti salah"; syarat "pasti salah" adalah kontradiksi langsung dengan premis.',
     },
   },
 ];

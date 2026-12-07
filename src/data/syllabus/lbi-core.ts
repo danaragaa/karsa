@@ -49,13 +49,13 @@ export const LBI_CORE_TOPICS: readonly SyllabusTopic[] = [
     ],
     workedExample: {
       prompt:
-        'Teks: "Data BPS 2025 menunjukkan 72% perjalanan komuter Jabodetabek masih memakai kendaraan pribadi. Menurut pengamat transportasi, tarif parkir progresif merupakan langkah paling efektif untuk mendorong warga beralih ke kereta." Mana yang fakta dan mana yang opini?',
+        'Teks ilustrasi latihan (Data Simulasi): "Berdasarkan data simulasi survei mobilitas perkotaan, 72% perjalanan komuter di Kota X menggunakan kendaraan pribadi. Menurut pengamat transportasi, tarif parkir progresif merupakan langkah paling efektif untuk mendorong warga beralih ke kereta." Mana yang fakta (dalam konteks teks) dan mana yang opini?',
       steps: [
-        'Kalimat pertama memuat angka terukur dari lembaga resmi (72% perjalanan komuter) yang bisa diverifikasi $\\to$ **Fakta**.',
+        'Kalimat pertama memuat angka terukur hasil pencatatan survei pada data simulasi teks (72% perjalanan komuter di Kota X) yang bersifat objektif $\\to$ **Fakta**.',
         'Kalimat kedua memuat kata penilaian subjektif ("paling efektif") dan rekomendasi kebijakan $\\to$ **Opini**.',
-        'Kesimpulan tersirat (inferensi) yang aman: mayoritas komuter Jabodetabek belum menggunakan transportasi umum.',
+        'Kesimpulan tersirat (inferensi) yang aman sesuai data simulasi teks: mayoritas komuter di Kota X belum menggunakan transportasi umum.',
       ],
-      answer: 'Kalimat 1 = Fakta; Kalimat 2 = Opini pengamat.',
+      answer: 'Kalimat 1 = Fakta (sesuai data simulasi teks); Kalimat 2 = Opini pengamat.',
       trapNote: 'Kehadiran kata "menurut pengamat" adalah penanda kuat bahwa isi pernyataannya berupa opini, bukan fakta objektif.',
     },
   },

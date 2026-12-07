@@ -36,7 +36,7 @@ export const PPU_TOPICS: readonly SyllabusTopic[] = [
     tier: 'fondasi',
     title: 'Pembentukan Kata (Imbuhan), Kelompok Kata & Makna Luas-Sempit',
     summary:
-      'PPU rutin menguji perubahan makna akibat afiksasi (misal *me-...-kan* kausatif vs *me-...-i* lokatif/berulang), hubungan makna lebih luas (**hipernim**) vs lebih sempit (**hiponim**), serta makna kelompok kata/frasa idiomatis.\n\nCek apakah dua kata berimbuhan memiliki proses pembentukan yang sama dari kata dasarnya.',
+      'Analisis pembentukan kata di PPU menguji perubahan makna akibat afiksasi (misal *me-...-kan* kausatif vs *me-...-i* lokatif/berulang), hubungan makna lebih luas (**hipernim**) vs lebih sempit (**hiponim**), serta makna kelompok kata/frasa idiomatis.\n\nCek apakah dua kata berimbuhan memiliki proses pembentukan yang sama dari kata dasarnya.',
     keyFormulas: [
       '**Hipernim vs Hiponim:** *kendaraan* (lebih luas/hipernim) mencakup *sepeda, bus, kereta* (lebih sempit/hiponim)',
       '**Imbuhan -kan vs -i:** *melemparkan batu* (objek bergerak) vs *melempari kaca* (objek sasaran diam/berulang)',
@@ -49,14 +49,14 @@ export const PPU_TOPICS: readonly SyllabusTopic[] = [
     ],
     workedExample: {
       prompt:
-        'Manakah kata berimbuhan *ke-...-an* yang bermakna sama dengan kata *kehujanan* pada kalimat "Ia kehujanan di jalan": (A) kebersihan, (B) kedinginan, atau (C) kelurahan?',
+        'Manakah kata berimbuhan *ke-...-an* yang memiliki relasi makna imbuhan setara dengan kata *kehujanan* pada kalimat "Ia kehujanan di jalan": (A) kebersihan, (B) kebanjiran, atau (C) kelurahan?',
       steps: [
-        'Tentukan makna gramatikal *kehujanan*: menyatakan "mengalami atau terkena sesuatu secara tidak sengaja".',
-        'Uji tiap opsi: *kebersihan* bermakna hal/keadaan abstrak; *kelurahan* bermakna tempat/wilayah.',
-        '*Kedinginan* bermakna "terkena/merasakan dingin secara tidak sengaja", persis sama dengan *kehujanan*.',
+        'Analisis pembentukan dan makna *kehujanan*: konfiks *ke-...-an* melekat pada nomina peristiwa alam (*hujan*) dengan makna "terkena peristiwa alam secara tidak sengaja".',
+        'Uji tiap opsi: *kebersihan* (dari adjektiva *bersih*) menyatakan hal/keadaan abstrak; *kelurahan* (dari nomina *lurah*) menyatakan tempat/wilayah kerja.',
+        '*Kebanjiran* (dari nomina peristiwa alam *banjir*) sama-sama bermakna "terkena peristiwa alam secara tidak sengaja", sehingga relasi makna imbuhannya setara dengan *kehujanan*.',
       ],
-      answer: '(B) kedinginan.',
-      trapNote: 'Jangan hanya melihat kesamaan bentuk imbuhan *ke-...-an*; uji fungsi maknanya di dalam kalimat.',
+      answer: '(B) kebanjiran.',
+      trapNote: 'Selain kesamaan bentuk *ke-...-an*, uji kesetaraan kelas kata dasar (*hujan* dan *banjir* sama-sama nomina peristiwa alam) serta fungsi maknanya di kalimat.',
     },
   },
   {
@@ -94,7 +94,7 @@ export const PPU_TOPICS: readonly SyllabusTopic[] = [
     tier: 'hots',
     title: 'Pola Frasa Setara & Bahasa Buatan (Bahasa Panda)',
     summary:
-      'Soal Bahasa Panda menguji pola morfologi dan urutan kata (hukum $D$-$M$ diterangkan-menerangkan vs $M$-$D$). Bandingkan dua kalimat yang punya **satu kata sama** untuk memetakan kamus mini.\n\nUntuk soal frasa berpola sama, pecah struktur intinya (misal "Nomina + Adjektiva", atau "Verba + Nomina") lalu cocokkan urutan dan maknanya.',
+      'Soal Bahasa Buatan (populer dikenal sebagai *Bahasa Panda* pada pola latihan dan rekonstruksi soal) melatih analisis morfologi serta urutan kata (hukum $D$-$M$ diterangkan-menerangkan vs $M$-$D$). Bandingkan dua kalimat yang punya **satu kata sama** untuk memetakan kamus mini.\n\nUntuk soal frasa berpola sama, pecah struktur intinya (misal "Nomina + Adjektiva", atau "Verba + Nomina") lalu cocokkan urutan dan maknanya.',
     keyFormulas: [
       '**Langkah dekoding:** cari irisan kata pada 2 kalimat $\\to$ tentukan urutan $S$-$P$-$O$ atau $D$-$M$ $\\to$ cek imbuhan jamak/kala',
       '**Hukum pola frasa:** samakan jenis unsur (N/V/Adj) **dan** posisi inti (diterangkan di depan atau di belakang)',

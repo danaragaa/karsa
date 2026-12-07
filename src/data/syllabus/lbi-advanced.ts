@@ -36,7 +36,7 @@ export const LBI_ADVANCED_TOPICS: readonly SyllabusTopic[] = [
     tier: 'hots',
     title: 'Bedah Bacaan Sains Populer, Ekonomi & Makna Teks Sastra',
     summary:
-      'UTBK-SNBT kini mendominasi LBI dengan **wacana literasi ilmu pengetahuan** (biologi, fisika/energi, kimia lingkungan, indikator ekonomi) serta kutipan **teks sastra**.\n\nUntuk bacaan sains/ekonomi, gambar rantai mekanisme ($A \\uparrow \\implies B \\downarrow \\implies C \\uparrow$) di coretan. Untuk teks sastra, tangkap konflik batin tokoh dan makna simbolik dari dialog/latar, bukan sekadar arti harfiah.',
+      'Sesuai kerangka SNPMB, bacaan LBI mencakup **wacana literasi ilmu pengetahuan** (biologi, fisika/energi, kimia lingkungan, indikator ekonomi) serta kutipan **teks sastra**.\n\nUntuk bacaan sains/ekonomi, gambar rantai mekanisme ($A \\uparrow \\implies B \\downarrow \\implies C \\uparrow$) di coretan. Untuk teks sastra, tangkap konflik batin tokoh dan makna simbolik dari dialog/latar, bukan sekadar arti harfiah.',
     keyFormulas: [
       '**Rantai mekanisme sains:** lacak urutan proses (pemicu $\\to$ reaksi/perantara $\\to$ dampak akhir) tanpa perlu hafal teori sekolah di luar teks',
       '**Logika indikator ekonomi:** bedakan inflasi (kenaikan harga), daya beli (kemampuan belanja), dan pertumbuhan (laju output)',

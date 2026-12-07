@@ -43,26 +43,28 @@ const BaseQuestionFields = {
   topic: z.string().optional(),
 };
 
-const SingleChoiceSchema = z.object({
-  ...BaseQuestionFields,
-  type: z.literal('single_choice'),
-  options: z
-    .array(
-      z.object({
-        key: OptionKeySchema,
-        text: nonEmpty('Teks opsi'),
-      }),
-    )
-    .length(5, 'Pilihan ganda wajib memiliki tepat 5 opsi (A-E)')
-    .refine(
-      (opts) => {
-        const keys = new Set(opts.map((o) => o.key));
-        return REQUIRED_OPTION_KEYS.every((k) => keys.has(k));
-      },
-      { message: 'Opsi pilihan ganda wajib memuat kunci unik A, B, C, D, dan E' },
-    ),
-  correctKey: OptionKeySchema,
-});
+const SingleChoiceSchema = z
+  .object({
+    ...BaseQuestionFields,
+    type: z.literal('single_choice'),
+    options: z
+      .array(z.object({ key: OptionKeySchema, text: nonEmpty('Teks opsi') }))
+      .min(4, 'Pilihan ganda minimal memiliki 4 opsi (A-D)')
+      .max(5, 'Pilihan ganda maksimal memiliki 5 opsi (A-E)')
+      .refine(
+        (opts) => {
+          const expected = REQUIRED_OPTION_KEYS.slice(0, opts.length);
+          const keys = new Set(opts.map((o) => o.key));
+          return keys.size === opts.length && expected.every((k) => keys.has(k));
+        },
+        { message: 'Opsi pilihan ganda wajib memuat kunci unik berurutan A-D (4 opsi) atau A-E (5 opsi)' },
+      ),
+    correctKey: OptionKeySchema,
+  })
+  .refine((q) => q.options.some((o) => o.key === q.correctKey), {
+    path: ['correctKey'],
+    message: 'correctKey wajib cocok dengan salah satu kunci opsi yang tersedia',
+  });
 
 const ComplexTableSchema = z.object({
   ...BaseQuestionFields,
@@ -213,12 +215,7 @@ export function parseAndValidatePackageJson(rawText: string): PackageValidationR
   } catch {
     return {
       ok: false,
-      errors: [
-        {
-          path: 'JSON',
-          message: 'Format sintaks JSON tidak valid (periksa tanda koma atau kurung)',
-        },
-      ],
+      errors: [{ path: 'JSON', message: 'Format sintaks JSON tidak valid (periksa tanda koma atau kurung)' }],
     };
   }
 
@@ -226,21 +223,15 @@ export function parseAndValidatePackageJson(rawText: string): PackageValidationR
   if (!result.success) {
     return {
       ok: false,
-      errors: result.error.issues.map((issue) => ({
-        path: formatPath(issue.path),
-        message: issue.message,
-      })),
+      errors: result.error.issues.map((issue) => ({ path: formatPath(issue.path), message: issue.message })),
     };
   }
 
   const pkg = result.data as QuestionPackage;
   const contextIssues = findMissingContextIssues(pkg);
-  if (contextIssues.length > 0) {
-    return { ok: false, errors: contextIssues };
-  }
+  if (contextIssues.length > 0) return { ok: false, errors: contextIssues };
 
   const subtestCount = pkg.subtests.filter((s) => s.questions.length > 0).length;
   const totalQuestions = pkg.subtests.reduce((sum, s) => sum + s.questions.length, 0);
-
   return { ok: true, pkg, subtestCount, totalQuestions };
 }

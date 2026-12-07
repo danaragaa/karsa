@@ -10,6 +10,14 @@ export const SNPMB_TARGET_SECONDS_PER_QUESTION: Record<SubtestCode, number> = {
   PM: 127.5,
 };
 
+export function calculateSubtestDurationSeconds(
+  code: SubtestCode,
+  questionCount: number,
+): number {
+  const safeCount = Math.max(1, Math.trunc(questionCount));
+  return Math.max(1, Math.round(safeCount * SNPMB_TARGET_SECONDS_PER_QUESTION[code]));
+}
+
 export type PaceStatus = 'ideal' | 'slightly_slow' | 'needs_speedup';
 
 export interface SubtestPaceItem {
