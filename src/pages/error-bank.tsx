@@ -55,7 +55,7 @@ export default function ErrorBankPage() {
       })
       .catch((err) => {
         if (!active) return;
-        setLoadError(err instanceof Error ? err.message : 'Gagal memuat Error Bank');
+        setLoadError(err instanceof Error ? err.message : 'Gagal memuat Ulasan Soal');
         setLoading(false);
       });
     return () => {
@@ -165,7 +165,7 @@ export default function ErrorBankPage() {
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex items-center justify-center">
         <div className="clay-card p-6 w-full text-center">
           <p className={`text-sm font-medium ${loadError ? 'text-[#DC2626]' : 'text-[#7B84A6]'}`}>
-            {loadError ?? 'Memuat Error Bank'}
+            {loadError ?? 'Memuat Ulasan Soal'}
           </p>
         </div>
       </main>
@@ -175,7 +175,7 @@ export default function ErrorBankPage() {
   return (
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
-        <AppTopBar title="Error Bank" subtitle="Spaced Repetition & diagnosa salah" onBack={() => navigate('/')} />
+        <AppTopBar title="Ulasan Soal" subtitle="Jadwal ulang otomatis & catatan salahmu" onBack={() => navigate('/')} />
 
         <ErrorBankHeroCard
           dueTotalCount={buckets.due.length}
@@ -210,16 +210,16 @@ export default function ErrorBankPage() {
               <CheckCircle2 size={18} strokeWidth={1.75} />
             </span>
             <h2 className="text-sm font-semibold text-[#1D2042]">
-              {effectiveTab === 'due' ? 'Tidak ada soal jatuh tempo' : 'Daftar masih kosong'}
+              {effectiveTab === 'due' ? 'Ulasan hari ini selesai!' : effectiveTab === 'scheduled' ? 'Belum ada jadwal berikutnya' : 'Belum ada soal yang dikuasai'}
             </h2>
             <p className="text-xs leading-relaxed text-[#7B84A6]">
               {selectedReason !== 'ALL' || effectiveSubtest !== 'ALL'
                 ? 'Coba ubah filter penyebab atau subtes untuk melihat soal lainnya.'
-                : 'Soal salah atau lambat (>120 dtk) akan otomatis dijadwalkan di sini.'}
+                : 'Soal yang masih salah atau dikerjakan lebih dari 2 menit otomatis masuk ke sini untuk diulang.'}
             </p>
           </section>
         ) : (
-          <section className="flex flex-col gap-3" aria-label="Daftar soal Error Bank">
+          <section className="flex flex-col gap-3" aria-label="Daftar ulasan soal">
             {visibleEntries.map(({ item, question, passage }) => (
               <ErrorBankItemCard
                 key={item.questionId}

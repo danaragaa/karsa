@@ -122,7 +122,7 @@ export function buildErrorDrillBundle(
   const sections = Array.from(sectionMap.values());
   const syntheticPkg: QuestionPackage = {
     id: activeErrors[0]?.packageId ?? packages[0]?.id ?? 'error-bank-drill',
-    title: subtestFilter ? `Drill Error Bank · ${subtestFilter}` : 'Drill Error Bank',
+    title: subtestFilter ? `Ulasan Soal · ${subtestFilter}` : 'Ulasan Soal',
     version: '1.0.0',
     createdAt: packages[0]?.createdAt ?? new Date().toISOString(),
     passages: Array.from(passageMap.values()),

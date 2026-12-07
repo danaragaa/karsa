@@ -2,7 +2,7 @@
 
 **Offline-first UTBK-SNBT exam simulator, structured syllabus roadmap, and hybrid multimodal AI question generator for Android & Web.**
 
-![Version](https://img.shields.io/badge/version-1.7.1-4F46E5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.7.2-4F46E5?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -24,8 +24,8 @@
   * **Path B (Free Mode — 1-Click Copy/Paste):** Shares the same 2026/2027 `snbt-blueprint` calibration engine (Data Sufficiency edge cases, `P` vs `Q`, 3-pillar PBM, scientific LBI, Formulating→Employing→Interpreting PM, anti-longest-option guardrails, plus optional **Few-Shot Real Exam / FR Style Reference**) with a string-aware JSON extractor and automatic `429` fallback.
 * **195-Minute Try Out Builder (`/tryout-builder`):** Assembles official **Full SNBT (160 questions / 195 min)** or **Half (80 questions / 97.5 min)** packages from deduplicated local question pools, resumable 10-question API batches, or **full-slot Free Mode batches** (with automatic ordered PU 3-block distributions), remapping question and passage IDs cleanly.
 * **Process-Kill Resilient CBT Exam Engine:** Continuous IndexedDB auto-save drafts (`activeDrafts`), anti-drift wall-clock deadline timer (`deadlineMs - Date.now()`) with instant `visibilitychange` resync & manual freeze on *"Simpan & Keluar"*, full **Ragu-ragu** flagging with amber strip/drawer counters & pre-submit warnings, Screen Wake Lock, optional **Strict PU 3×10 min** runtime split, and strict preflight `.json` backup restore validation.
-* **Mini Scratchpad & SVG Performance Analytics (`v1.7.0`):** Built-in 60fps HTML5 `<canvas>` **Digital Scratchpad** (transparent overlay & themed dot-grid paper modes, quadratic Bezier pen, undo-safe eraser, 3 theme-adaptive ink swatches, per-question memory) accessible across all quiz modes, plus pure-SVG **Accuracy Trend** (up to 12 chronological sessions with 75% target line & tap-to-inspect points) and **7-Subtest Pacing & Priority** analytics on `/history` (`Analitik` vs `Daftar Sesi`).
-* **Spaced Repetition (SRS) Error Bank & Mistake Diagnostics (`v1.6.0`):** Local-calendar SRS queue (`H+1 → H+3 → H+7 → H+14 → Tuntas`) with automatic **Membandel (Leech)** detection, 1-tap mistake reason tagging (**Salah Konsep**, **Kurang Teliti**, **Kehabisan Waktu**, **Terjebak Pengecoh**) across Error Bank and Results, pattern analytics card, 1-click **"Buat Soal Baru"** transfer to `/generate`, and daily due-count inbox badges on Dashboard & `BottomNav`, plus strict preflight `.json` backups.
+* **Mini Scratchpad (*Kertas Buram*) & SVG Performance Analytics (`v1.7.0`–`v1.7.2`):** Built-in 60fps HTML5 `<canvas>` **Kertas Buram** (*Tembus Pandang* & themed *Kertas Kotak* modes, quadratic Bezier pen, undo-safe eraser, 3 theme-adaptive ink swatches, per-question memory) accessible across all quiz modes, plus pure-SVG **Tren Akurasi** (up to 12 chronological sessions with 75% target line & tap-to-inspect points) and **Kecepatan Jawab & Subtes Prioritas** analytics on `/history` (*Perkembangan* vs *Riwayat*).
+* **Spaced Repetition *Ulasan Soal* & Humanized UX Copy (`v1.6.0`–`v1.7.2`):** Local-calendar spaced repetition queue (*Hari Ini* · *Nanti* · *Dikuasai*) with automatic **Sering Salah** detection, 1-tap mistake tagging (**Belum Paham Konsep**, **Kurang Teliti**, **Kepepet Waktu**, **Kena Jebakan**), warm peer-mentor AI explanations across *Jelaskan Ulang* and question generation, and 1-click **"Buat Soal Baru"** transfer to `/generate`.
 
 ### Screenshots
 

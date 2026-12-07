@@ -3,7 +3,6 @@ import type { ErrorBankItem, MistakeReason, QuizSessionRecord } from '../../type
 import {
   formatNextReviewLabel,
   getNormalizedSrsState,
-  MAX_SRS_STAGE,
 } from '../../utils/srs-scheduler';
 import { MistakeReasonPills } from './MistakeReasonPills';
 
@@ -51,14 +50,14 @@ export function ResultErrorFeedback({
             )}
             <span className="truncate">
               {srs.mastered
-                ? 'Tuntas dikuasai!'
+                ? 'Sudah dikuasai!'
                 : isCorrect
-                  ? `Naik ke Tahap ${srs.srsStage}/${MAX_SRS_STAGE}`
-                  : `Reset ke Tahap 0 (${srs.lapses}× meleset)`}
+                  ? 'Jawaban tepat!'
+                  : 'Belum tepat, kita ulang lagi'}
             </span>
           </span>
           <span className="shrink-0 tabular-nums opacity-90">
-            {srs.mastered ? 'Tuntas' : `Ulang: ${reviewLabel}`}
+            {srs.mastered ? 'Selesai diulang' : reviewLabel}
           </span>
         </div>
       )}
@@ -66,7 +65,7 @@ export function ResultErrorFeedback({
       {showReasonPicker && (
         <div className="flex flex-col gap-1.5">
           <span className="text-[11px] font-semibold text-[#7B84A6]">
-            Diagnosa penyebab salah (1 ketuk)
+            Kenapa tadi sempat keliru? (pilih 1)
           </span>
           <MistakeReasonPills value={item.mistakeReason} onChange={onReasonChange} />
         </div>

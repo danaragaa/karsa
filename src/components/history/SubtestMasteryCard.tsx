@@ -23,8 +23,8 @@ const PACE_BADGE_CLASS: Record<AnalyticsPaceStatus, string> = {
 
 const PACE_SHORT_LABEL: Record<AnalyticsPaceStatus, string> = {
   fast: 'Cepat',
-  ideal: 'Ideal',
-  slow: 'Lambat',
+  ideal: 'Pas',
+  slow: 'Terlalu Lama',
 };
 
 export function SubtestMasteryCard({
@@ -43,22 +43,22 @@ export function SubtestMasteryCard({
   return (
     <section
       className="clay-card p-4 flex flex-col gap-3.5"
-      aria-label="Peta akurasi dan kecepatan 7 subtes"
+      aria-label="Kecepatan jawab dan akurasi 7 subtes"
     >
       <div className="flex items-center gap-2">
         <span className="clay-inset w-8 h-8 rounded-xl flex items-center justify-center text-[#5D6BFF] shrink-0">
           <Target size={16} strokeWidth={2} />
         </span>
         <div>
-          <h2 className="text-sm font-semibold text-[#1D2042]">Peta Kecepatan &amp; Akurasi</h2>
-          <p className="text-[11px] text-[#7B84A6]">7 subtes SNBT vs patokan waktu SNPMB</p>
+          <h2 className="text-sm font-semibold text-[#1D2042]">Kecepatan Jawab &amp; Akurasi</h2>
+          <p className="text-[11px] text-[#7B84A6]">Perbandingan waktu jawabmu dengan patokan resmi UTBK</p>
         </div>
       </div>
 
       {perf.priorities.length > 0 && (
         <div className="reading-surface p-3.5 flex flex-col gap-2.5 border border-[#5D6BFF]/20">
           <span className="text-[11px] font-bold uppercase tracking-wide text-[#5D6BFF]">
-            Prioritas Latihan Berikutnya
+            Subtes Prioritas
           </span>
           <div className="flex flex-col gap-2">
             {perf.priorities.map((item) => (

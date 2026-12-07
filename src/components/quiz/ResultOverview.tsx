@@ -31,7 +31,7 @@ export function ResultOverview({ session }: ResultOverviewProps) {
             {session.mode === 'simulation'
               ? 'Hasil Simulasi UTBK'
               : session.mode === 'error_bank'
-                ? 'Hasil Drill Error Bank'
+                ? 'Hasil Ulasan Soal'
                 : 'Hasil Latihan'}
           </span>
           <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold text-white tabular-nums">

@@ -11,9 +11,9 @@ interface PacingAnalysisCardProps {
 }
 
 const STATUS_BADGE_CLASS: Record<PaceStatus, string> = {
-  ideal: 'bg-[#DCFCE7] text-[#16A34A]',
-  slightly_slow: 'bg-[#FEF3C7] text-[#D97706]',
-  needs_speedup: 'bg-[#FEE2E2] text-[#DC2626]',
+  ideal: 'clay-feedback-correct',
+  slightly_slow: 'clay-option-selected text-[#1D2042]',
+  needs_speedup: 'clay-feedback-wrong',
 };
 
 export function PacingAnalysisCard({ session }: PacingAnalysisCardProps) {
@@ -23,7 +23,7 @@ export function PacingAnalysisCard({ session }: PacingAnalysisCardProps) {
   return (
     <section
       className="clay-card p-4 flex flex-col gap-3"
-      aria-label="Analisis kecepatan per subtes"
+      aria-label="Kecepatan jawab per subtes"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -31,11 +31,11 @@ export function PacingAnalysisCard({ session }: PacingAnalysisCardProps) {
             <Gauge size={16} strokeWidth={1.9} />
           </span>
           <h2 className="text-sm font-semibold text-[#1D2042]">
-            Analisis Kecepatan
+            Kecepatan Jawab
           </h2>
         </div>
         <span className="text-[11px] font-medium text-[#7B84A6]">
-          Target SNPMB
+          Patokan UTBK
         </span>
       </div>
 
@@ -54,7 +54,7 @@ export function PacingAnalysisCard({ session }: PacingAnalysisCardProps) {
                   {formatPaceSeconds(item.actualAvgSeconds)}/soal
                 </p>
                 <p className="text-[11px] text-[#7B84A6] tabular-nums">
-                  Target ≤ {formatPaceSeconds(item.targetSeconds)}
+                  Patokan ≤ {formatPaceSeconds(item.targetSeconds)}
                 </p>
               </div>
             </div>

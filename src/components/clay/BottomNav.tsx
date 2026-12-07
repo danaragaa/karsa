@@ -15,7 +15,7 @@ const NAV_ITEMS: readonly {
   { id: 'home', label: 'Beranda', path: '/', icon: LayoutGrid },
   { id: 'materi', label: 'Materi', path: '/materi', icon: BookOpen },
   { id: 'generate', label: 'Buat Soal', path: '/generate', icon: Sparkles },
-  { id: 'error-bank', label: 'Error Bank', path: '/error-bank', icon: RotateCcw },
+  { id: 'error-bank', label: 'Ulasan', path: '/error-bank', icon: RotateCcw },
 ];
 
 export function BottomNav({ activeTab, errorCount }: BottomNavProps) {

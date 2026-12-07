@@ -27,13 +27,13 @@ export function classifyPaceStatus(
   targetSeconds: number,
 ): { status: PaceStatus; label: string } {
   const safeActual = Number.isFinite(actualAvgSeconds) && actualAvgSeconds >= 0 ? actualAvgSeconds : 0;
-  if (safeActual <= targetSeconds) {
-    return { status: 'ideal', label: 'Cepat / Ideal' };
+  if (safeActual <= targetSeconds * 0.85) {
+    return { status: 'ideal', label: 'Cepat' };
   }
-  if (safeActual <= targetSeconds * 1.25) {
-    return { status: 'slightly_slow', label: 'Sedikit Lambat' };
+  if (safeActual <= targetSeconds * 1.15) {
+    return { status: 'slightly_slow', label: 'Pas' };
   }
-  return { status: 'needs_speedup', label: 'Perlu Dipercepat' };
+  return { status: 'needs_speedup', label: 'Terlalu Lama' };
 }
 
 export function formatPaceSeconds(seconds: number): string {

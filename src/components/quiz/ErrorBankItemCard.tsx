@@ -77,7 +77,7 @@ export function ErrorBankItemCard({
           {leech && (
             <span className="clay-feedback-wrong px-2 py-0.5 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1 shrink-0">
               <Flame size={11} strokeWidth={2.2} />
-              Membandel
+              Sering Salah
             </span>
           )}
         </div>

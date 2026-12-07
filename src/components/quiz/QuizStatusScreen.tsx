@@ -17,7 +17,7 @@ export function QuizStatusScreen({
 }: QuizStatusScreenProps) {
   const emptyText =
     mode === 'error_bank'
-      ? 'Tidak ada soal Error Bank yang perlu diulang'
+      ? 'Belum ada soal yang perlu diulang saat ini'
       : `Belum ada soal untuk subtes ${subtest ?? 'pilihan ini'}`;
   const statusText = loadError ?? (isReadyEmpty ? emptyText : 'Memuat paket latihan');
 
@@ -41,7 +41,7 @@ export function QuizStatusScreen({
                 : 'clay-btn px-5 py-3 text-sm font-semibold text-[#1D2042]'
             }
           >
-            {mode === 'error_bank' ? 'Kembali ke Error Bank' : 'Kembali ke Dashboard'}
+            {mode === 'error_bank' ? 'Kembali ke Ulasan Soal' : 'Kembali ke Beranda'}
           </button>
         )}
       </div>

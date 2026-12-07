@@ -23,7 +23,7 @@ function formatSessionDate(iso: string): string {
 
 function getModeLabel(mode: QuizSessionRecord['mode']): string {
   if (mode === 'simulation') return 'Simulasi';
-  if (mode === 'error_bank') return 'Error Bank';
+  if (mode === 'error_bank') return 'Ulasan Soal';
   return 'Latihan';
 }
 

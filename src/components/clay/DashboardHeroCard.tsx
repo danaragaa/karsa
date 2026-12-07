@@ -49,7 +49,7 @@ export function DashboardHeroCard({
             <button
               type="button"
               onClick={onOpenBackup}
-              aria-label="Backup dan Pulihkan Data"
+              aria-label="Cadangkan dan Pulihkan Data"
               className="clay-btn-hero w-9 h-9 rounded-full flex items-center justify-center text-white"
             >
               <HardDriveDownload size={16} strokeWidth={2} />
@@ -83,18 +83,21 @@ export function DashboardHeroCard({
           onClick={useSimulationPrimary ? onStartSimulation : onStartPractice}
           className="clay-btn-hero w-full py-3 px-4 text-sm font-semibold text-white flex items-center justify-center gap-2"
         >
-          {useSimulationPrimary ? 'Mulai Simulasi Try Out' : 'Mulai Latihan'}
+          {useSimulationPrimary ? 'Mulai Try Out' : 'Mulai Latihan'}
           <ArrowRight size={18} strokeWidth={1.75} />
         </button>
 
         {useSimulationPrimary && (
-          <button
-            type="button"
-            onClick={onStartPractice}
-            className="self-center text-[11px] font-medium text-white/85 underline underline-offset-2 py-0.5"
-          >
-            Atau buka sebagai Latihan tanpa timer
-          </button>
+          <div className="-mt-1.5 flex flex-col items-center gap-1 text-center">
+            <p className="text-[11px] text-white/80">Pakai waktu resmi UTBK</p>
+            <button
+              type="button"
+              onClick={onStartPractice}
+              className="text-xs font-semibold text-white/95 underline underline-offset-2 py-0.5"
+            >
+              Kerjakan santai tanpa waktu
+            </button>
+          </div>
         )}
       </section>
 

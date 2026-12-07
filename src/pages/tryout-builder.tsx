@@ -81,7 +81,7 @@ export default function TryoutBuilderPage() {
     return (
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex items-center justify-center">
         <div className="clay-card p-6 w-full text-center">
-          <p className="text-sm font-medium text-[#7B84A6]">Memuat perakit Try Out</p>
+          <p className="text-sm font-medium text-[#7B84A6]">Memuat Susun Try Out</p>
         </div>
       </main>
     );
@@ -99,8 +99,8 @@ export default function TryoutBuilderPage() {
     await persistWorkspace(nextWs);
     setNotice(
       addedTotal > 0
-        ? `${addedTotal} soal unik berhasil ditarik dari bank soal lokal.`
-        : 'Tidak ada soal baru yang cocok di bank lokal. Lanjutkan lewat AI atau Mode Gratis.',
+        ? `${addedTotal} soal berhasil diambil dari koleksi paketmu.`
+        : 'Belum ada soal tambahan yang cocok di paketmu. Lanjutkan pakai AI atau Masukkan Banyak Soal.',
     );
   };
 
@@ -116,7 +116,7 @@ export default function TryoutBuilderPage() {
     if (addedCount > 0) {
       void persistWorkspace(nextWs);
       queue.clearApiError();
-      setNotice(`+${addedCount} soal ${manualSlotCode} ditambahkan lewat Mode Gratis.`);
+      setNotice(`+${addedCount} soal ${manualSlotCode} berhasil dimasukkan.`);
     }
     return addedCount;
   };
@@ -177,7 +177,7 @@ export default function TryoutBuilderPage() {
               className="clay-btn py-2 px-3 text-xs font-semibold text-[#1D2042] inline-flex items-center justify-center gap-1.5"
             >
               <ClipboardPaste size={14} />
-              Lanjut Slot {queue.apiError.subtest} via Mode Gratis
+              Isi {queue.apiError.subtest} lewat Masukkan Banyak Soal
             </button>
           </div>
         )}
@@ -208,9 +208,9 @@ export default function TryoutBuilderPage() {
         >
           <Play size={16} strokeWidth={2.2} />
           {finalizing
-            ? 'Menyusun Paket Try Out…'
+            ? 'Menyimpan Try Out…'
             : progress.isComplete
-              ? 'Finalisasi & Mulai Simulasi'
+              ? 'Simpan & Mulai Try Out'
               : `Lengkapi ${progress.targetQuestions - progress.filledQuestions} Soal Lagi`}
         </button>
       </main>

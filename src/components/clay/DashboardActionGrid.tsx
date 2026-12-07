@@ -29,9 +29,9 @@ export function DashboardActionGrid({
 }: DashboardActionGridProps) {
   const errorSubtext =
     dueErrorCount > 0
-      ? `${dueErrorCount} jatuh tempo hari ini`
+      ? `${dueErrorCount} soal siap diulang`
       : scheduledErrorCount > 0
-        ? `Beres hari ini · ${scheduledErrorCount} terjadwal`
+        ? `Aman hari ini · ${scheduledErrorCount} soal menyusul`
         : '0 perlu diulang';
   return (
     <>
@@ -62,7 +62,7 @@ export function DashboardActionGrid({
                 : 'clay-inset text-[#7B84A6]'
             }`}
           >
-            PU Ketat 3×: {strictPuEnabled ? 'ON' : 'OFF'}
+            Aturan Resmi PU: {strictPuEnabled ? 'Aktif' : 'Mati'}
           </button>
         )}
       </div>
@@ -78,12 +78,12 @@ export function DashboardActionGrid({
           </span>
           {dueErrorCount > 0 && (
             <span className="clay-feedback-doubt px-2 py-0.5 rounded-full text-[10px] font-semibold tabular-nums shrink-0">
-              {dueErrorCount} due
+              {dueErrorCount} perlu diulang
             </span>
           )}
         </div>
         <div>
-          <h2 className="text-sm font-semibold text-[#1D2042]">Error Bank</h2>
+          <h2 className="text-sm font-semibold text-[#1D2042]">Ulasan Soal</h2>
           <p className="mt-1 text-xs text-[#7B84A6] tabular-nums leading-snug">
             {errorSubtext}
           </p>
@@ -100,9 +100,9 @@ export function DashboardActionGrid({
             <History size={18} strokeWidth={1.85} />
           </span>
           <div className="min-w-0">
-            <h2 className="text-sm font-semibold text-[#1D2042] truncate">Riwayat Sesi</h2>
+            <h2 className="text-sm font-semibold text-[#1D2042] truncate">Perkembangan &amp; Riwayat</h2>
             <p className="text-xs text-[#7B84A6] tabular-nums truncate">
-              {totalSessionCount} sesi tersimpan · Analisis kecepatan SNPMB
+              {totalSessionCount} sesi selesai · Grafik nilai &amp; kecepatan jawab
             </p>
           </div>
         </div>

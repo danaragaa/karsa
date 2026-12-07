@@ -65,11 +65,11 @@ export function ResumeSimulationCard({
         <button
           type="button"
           onClick={onDiscard}
-          aria-label="Buang draft simulasi"
+          aria-label="Hapus simulasi tertunda"
           className="clay-btn px-3.5 py-2.5 text-xs font-semibold text-[#DC2626] inline-flex items-center gap-1 shrink-0"
         >
           <Trash2 size={14} strokeWidth={1.75} />
-          Buang
+          Hapus
         </button>
       </div>
     </section>

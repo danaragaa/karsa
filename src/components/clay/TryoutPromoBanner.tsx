@@ -17,10 +17,10 @@ export function TryoutPromoBanner({ onOpen }: TryoutPromoBannerProps) {
         </span>
         <div className="min-w-0">
           <h2 className="text-sm font-semibold text-[#1D2042] truncate">
-            Rakit Try Out 195 Menit
+            Susun Try Out
           </h2>
           <p className="text-xs text-[#7B84A6] truncate">
-            Gabungkan bank lokal &amp; AI jadi 160 soal resmi
+            Gabungkan soal tersimpan &amp; AI jadi 160 soal waktu resmi UTBK
           </p>
         </div>
       </div>

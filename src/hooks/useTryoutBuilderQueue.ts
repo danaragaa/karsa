@@ -177,7 +177,7 @@ export function useTryoutBuilderQueue({
       }
 
       if (!controller.signal.aborted && getWorkspaceProgress(currentWs).isComplete) {
-        onNotice(`Semua slot penuh! Total +${totalAdded} soal baru siap difinalisasi.`);
+        onNotice(`Semua bagian lengkap! +${totalAdded} soal baru siap dimulai.`);
       }
     } finally {
       if (abortRef.current === controller) abortRef.current = null;

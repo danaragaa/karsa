@@ -117,13 +117,13 @@ export function computeNextSrsAfterDrill(
 
 export function formatNextReviewLabel(item: ErrorBankItem, now = Date.now()): string {
   const state = getNormalizedSrsState(item, now);
-  if (state.mastered) return 'Tuntas';
-  if (now >= state.nextReviewAt) return 'Jatuh tempo';
+  if (state.mastered) return 'Sudah dikuasai!';
+  if (now >= state.nextReviewAt) return 'Perlu diulang';
 
   const diffDays = Math.round(
     (startOfLocalDayMs(state.nextReviewAt) - startOfLocalDayMs(now)) / DAY_MS,
   );
-  return diffDays <= 1 ? 'Besok' : `${diffDays} hari lagi`;
+  return diffDays <= 1 ? 'Diulang lagi besok' : `Ketemu ${diffDays} hari lagi`;
 }
 
 export function sortErrorBankForDrill(

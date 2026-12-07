@@ -72,7 +72,7 @@ function AppRoutes() {
       <Route
         path="/error-bank"
         element={
-          <Suspense fallback={<RouteFallback label="Memuat Error Bank" />}>
+          <Suspense fallback={<RouteFallback label="Memuat Ulasan Soal" />}>
             <ErrorBankPage />
           </Suspense>
         }
@@ -88,7 +88,7 @@ function AppRoutes() {
       <Route
         path="/generate"
         element={
-          <Suspense fallback={<RouteFallback label="Memuat generator soal" />}>
+          <Suspense fallback={<RouteFallback label="Memuat Buat Soal" />}>
             <GeneratePage />
           </Suspense>
         }
@@ -96,7 +96,7 @@ function AppRoutes() {
       <Route
         path="/tryout-builder"
         element={
-          <Suspense fallback={<RouteFallback label="Memuat perakit Try Out" />}>
+          <Suspense fallback={<RouteFallback label="Memuat Susun Try Out" />}>
             <TryoutBuilderPage />
           </Suspense>
         }
@@ -104,7 +104,7 @@ function AppRoutes() {
       <Route
         path="/history"
         element={
-          <Suspense fallback={<RouteFallback label="Memuat riwayat sesi" />}>
+          <Suspense fallback={<RouteFallback label="Memuat Perkembangan & Riwayat" />}>
             <HistoryPage />
           </Suspense>
         }

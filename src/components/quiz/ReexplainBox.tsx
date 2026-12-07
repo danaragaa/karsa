@@ -44,7 +44,7 @@ export function ReexplainBox({ question, passage, userAnswer }: ReexplainBoxProp
     const ok = await copyTextWithFallback(prompt);
     setCopiedNotice(
       ok
-        ? (customMessage ?? 'Prompt penjelasan ulang tersalin! Tempel ke ChatGPT, Gemini, atau Claude.')
+        ? (customMessage ?? 'Perintah Jelaskan Ulang tersalin! Tempel ke ChatGPT, Gemini, atau Claude.')
         : 'Gagal menyalin otomatis. Coba ulangi.',
     );
   };
@@ -63,7 +63,7 @@ export function ReexplainBox({ question, passage, userAnswer }: ReexplainBoxProp
     const settings = await getAiSettings();
     if (!settings.apiKey) {
       await handleCopyPrompt(
-        'API Key Gemini belum diatur — prompt penjelasan ulang langsung disalin! Tempel ke AI gratis.',
+        'Kunci API Gemini belum diisi — perintah Jelaskan Ulang langsung disalin untuk ditempel ke AI gratis.',
       );
       return;
     }
@@ -91,22 +91,25 @@ export function ReexplainBox({ question, passage, userAnswer }: ReexplainBoxProp
   };
 
   return (
-    <div className="flex flex-col gap-2.5 pt-1">
+    <div className="flex flex-col gap-2 pt-1">
+      <p className="text-[11px] font-medium text-[#7B84A6] px-0.5">
+        Masih bingung? Minta penjelasan lebih sederhana
+      </p>
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => void handleReexplain()}
-          className="clay-btn flex-1 min-w-[180px] py-2.5 px-3 text-xs font-semibold text-[#1D2042] inline-flex items-center justify-center gap-1.5"
+          className="clay-btn flex-1 min-w-[160px] py-2.5 px-3 text-xs font-semibold text-[#1D2042] inline-flex items-center justify-center gap-1.5"
         >
           {loading ? (
             <>
               <Loader2 size={14} strokeWidth={2} className="animate-spin text-[#5D6BFF]" />
-              Menjelaskan ulang... (Batal)
+              Menyiapkan penjelasan... (Batal)
             </>
           ) : (
             <>
               <HelpCircle size={14} strokeWidth={2} className="text-[#5D6BFF]" />
-              Masih bingung? Jelaskan ulang
+              Jelaskan Ulang
             </>
           )}
         </button>
@@ -121,7 +124,7 @@ export function ReexplainBox({ question, passage, userAnswer }: ReexplainBoxProp
           ) : (
             <Copy size={13} strokeWidth={2} className="text-[#5D6BFF]" />
           )}
-          Salin Prompt (Gratis)
+          Salin ke AI Gratis
         </button>
       </div>
 
@@ -142,7 +145,7 @@ export function ReexplainBox({ question, passage, userAnswer }: ReexplainBoxProp
         <div className="reading-surface p-4 flex flex-col gap-2.5">
           <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5D6BFF] inline-flex items-center gap-1.5">
             <Sparkles size={13} strokeWidth={2} />
-            Penjelasan Ulang AI
+            Penjelasan Lebih Sederhana
           </h3>
           <MathText text={aiText} spaced className="text-[#1D2042]" />
         </div>

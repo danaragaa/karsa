@@ -44,14 +44,14 @@ export type BackupValidationResult =
 
 export function validateBackupPayloadObject(parsed: unknown): BackupValidationResult {
   if (!isRecord(parsed) || parsed.app !== 'karsa' || parsed.schemaVersion !== 1) {
-    return { ok: false, error: 'File ini bukan backup Karsa v1 yang dikenali.' };
+    return { ok: false, error: 'File ini bukan file cadangan Karsa yang dikenali.' };
   }
   if (!isNonEmptyString(parsed.exportedAt)) {
-    return { ok: false, error: 'Tanggal ekspor backup tidak valid.' };
+    return { ok: false, error: 'Tanggal file cadangan tidak valid.' };
   }
   const rawData = parsed.data;
   if (!isRecord(rawData)) {
-    return { ok: false, error: 'Struktur objek data backup tidak ditemukan.' };
+    return { ok: false, error: 'Isi data cadangan tidak ditemukan.' };
   }
 
   const { packages, sessions, errorBank } = rawData;
@@ -67,7 +67,7 @@ export function validateBackupPayloadObject(parsed: unknown): BackupValidationRe
   ) {
     return {
       ok: false,
-      error: 'Backup tidak lengkap: salah satu daftar data utama hilang atau rusak.',
+      error: 'File cadangan tidak lengkap: salah satu daftar data utama hilang atau rusak.',
     };
   }
 
@@ -95,7 +95,7 @@ export function validateBackupPayloadObject(parsed: unknown): BackupValidationRe
   const validErrorBank: ErrorBankItem[] = [];
   for (let i = 0; i < errorBank.length; i += 1) {
     if (!isValidErrorBankItem(errorBank[i])) {
-      return { ok: false, error: `Entri Error Bank #${i + 1} rusak atau tidak lengkap.` };
+      return { ok: false, error: `Data ulasan soal #${i + 1} rusak atau tidak lengkap.` };
     }
     validErrorBank.push(errorBank[i]);
   }
@@ -112,7 +112,7 @@ export function validateBackupPayloadObject(parsed: unknown): BackupValidationRe
   const validWorkspaces: TryoutWorkspaceRecord[] = [];
   for (let i = 0; i < tryoutWorkspaces.length; i += 1) {
     if (!isValidWorkspace(tryoutWorkspaces[i])) {
-      return { ok: false, error: `Workspace Try Out #${i + 1} rusak atau tidak valid.` };
+      return { ok: false, error: `Susunan Try Out #${i + 1} rusak atau tidak valid.` };
     }
     validWorkspaces.push(tryoutWorkspaces[i]);
   }
@@ -149,7 +149,7 @@ export function validateBackupJson(rawText: string): BackupValidationResult {
   try {
     parsed = JSON.parse(rawText);
   } catch {
-    return { ok: false, error: 'File bukan JSON yang valid.' };
+    return { ok: false, error: 'File yang dipilih bukan file cadangan (.json) yang valid.' };
   }
   return validateBackupPayloadObject(parsed);
 }

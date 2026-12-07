@@ -61,7 +61,7 @@ export function QuizHeader({
         : 'clay-inset text-[#1D2042]';
   const subtitleLabel = isSimulation
     ? `${subtestCode} · ${sectionStepLabel ? `${sectionStepLabel} · ` : ''}${currentIndex + 1}/${items.length}`
-    : `${subtestCode} · ${mode === 'error_bank' ? 'Drill' : 'Latihan'} · ${currentIndex + 1}/${items.length}`;
+    : `${subtestCode} · ${mode === 'error_bank' ? 'Ulasan' : 'Latihan'} · ${currentIndex + 1}/${items.length}`;
 
   return (
     <header className="clay-card px-3.5 py-3.5 flex flex-col gap-3">
@@ -107,7 +107,7 @@ export function QuizHeader({
             <button
               type="button"
               onClick={onOpenScratchpad}
-              aria-label="Buka kertas buram digital"
+              aria-label="Buka Kertas Buram"
               className="relative clay-btn w-9 h-9 rounded-full flex items-center justify-center text-[#1D2042] shrink-0"
             >
               <PenTool size={15} strokeWidth={1.9} />

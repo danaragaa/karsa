@@ -14,8 +14,8 @@ interface ScratchpadToolbarProps {
 
 const COLOR_SLOTS: readonly { slot: ScratchColorSlot; label: string }[] = [
   { slot: 0, label: 'Tinta utama' },
-  { slot: 1, label: 'Tinta indigo' },
-  { slot: 2, label: 'Tinta aksen' },
+  { slot: 1, label: 'Tinta biru' },
+  { slot: 2, label: 'Tinta merah' },
 ];
 
 export function ScratchpadToolbar({
@@ -30,10 +30,14 @@ export function ScratchpadToolbar({
 }: ScratchpadToolbarProps) {
   return (
     <footer className="relative z-10 max-w-md w-full mx-auto px-3 safe-bottom pb-3 pointer-events-none">
-      <div className="clay-card pointer-events-auto p-1.5 flex items-center justify-between gap-1">
+      <div
+        role="toolbar"
+        aria-label="Alat Kertas Buram"
+        className="clay-card pointer-events-auto p-1.5 flex items-center justify-between gap-1"
+      >
         <button
           type="button"
-          aria-label="Mode pena"
+          aria-label="Pena"
           aria-pressed={tool === 'pen'}
           onClick={() => onSelectTool('pen')}
           className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
@@ -44,7 +48,7 @@ export function ScratchpadToolbar({
         </button>
         <button
           type="button"
-          aria-label="Mode penghapus"
+          aria-label="Penghapus"
           aria-pressed={tool === 'eraser'}
           onClick={() => onSelectTool('eraser')}
           className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${
@@ -86,7 +90,7 @@ export function ScratchpadToolbar({
         <button
           type="button"
           disabled={!canUndo}
-          aria-label="Urungkan goresan terakhir"
+          aria-label="Batalkan coretan terakhir"
           onClick={onUndo}
           className="clay-btn w-11 h-11 rounded-2xl flex items-center justify-center text-[#1D2042] shrink-0 disabled:opacity-40"
         >
@@ -95,7 +99,7 @@ export function ScratchpadToolbar({
         <button
           type="button"
           disabled={!canUndo}
-          aria-label="Bersihkan semua coretan"
+          aria-label="Hapus semua coretan"
           onClick={onClear}
           className="clay-btn w-11 h-11 rounded-2xl flex items-center justify-center text-[#DC2626] shrink-0 disabled:opacity-40"
         >

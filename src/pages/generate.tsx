@@ -169,8 +169,8 @@ export default function GeneratePage() {
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
         <AppTopBar
-          title="Generator Soal"
-          subtitle="Gemini API & Mode Gratis"
+          title="Buat Soal"
+          subtitle="Otomatis via Gemini atau Mode Gratis"
           onBack={() => navigate('/')}
           trailing={
             <button
@@ -184,9 +184,9 @@ export default function GeneratePage() {
           }
         />
 
-        <section className="clay-accent rounded-[24px] p-4 text-white flex flex-col gap-3" aria-label="Pintasan perakit Try Out">
+        <section className="clay-accent rounded-[24px] p-4 text-white flex flex-col gap-3" aria-label="Pintasan susun Try Out">
           <p className="text-xs leading-relaxed text-white/95">
-            Buat paket soal UTBK-SNBT terkalibrasi otomatis via Gemini API atau Mode Gratis salin-tempel tanpa kuota.
+            Buat paket soal UTBK-SNBT otomatis via Gemini atau Mode Gratis salin-tempel tanpa batas kuota.
           </p>
           <button
             type="button"
@@ -194,7 +194,7 @@ export default function GeneratePage() {
             className="clay-btn-hero w-full py-2.5 px-3.5 text-xs font-semibold text-white flex items-center justify-center gap-1.5"
           >
             <Layers size={14} strokeWidth={2} />
-            Rakit Try Out 195 Menit (160 Soal)
+            Susun Try Out (160 Soal · 195 Menit)
           </button>
         </section>
 

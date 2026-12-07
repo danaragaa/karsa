@@ -47,18 +47,18 @@ export default function ImportPackageModal({
 
   return (
     <BottomSheet
-      ariaLabel="Impor paket JSON"
-      title="Impor Paket JSON"
+      ariaLabel="Tambah paket soal"
+      title="Tambah Paket Soal"
       onClose={onClose}
     >
 
         <label className="clay-inset p-4 rounded-2xl flex flex-col items-center gap-2 cursor-pointer text-center">
           <FileUp size={20} strokeWidth={1.75} className="text-[#5D6BFF]" />
           <span className="text-sm font-semibold text-[#1D2042]">
-            {fileName ?? 'Pilih file .json dari perangkat'}
+            {fileName ?? 'Pilih file paket soal (.json) dari HP'}
           </span>
           <span className="text-xs text-[#7B84A6]">
-            Format sesuai skema QuestionPackage SNBT
+            Masukkan file paket soal Karsa untuk latihan offline
           </span>
           <input
             type="file"
@@ -72,7 +72,7 @@ export default function ImportPackageModal({
           <div className="clay-feedback-wrong rounded-2xl p-4 flex flex-col gap-2">
             <p className="inline-flex items-center gap-2 text-xs font-semibold">
               <AlertCircle size={16} strokeWidth={1.75} />
-              Validasi gagal ({validation.errors.length} masalah)
+              File belum sesuai format ({validation.errors.length} kendala)
             </p>
             <ul className="max-h-44 overflow-y-auto flex flex-col gap-1 text-xs">
               {validation.errors.slice(0, 10).map((err, idx) => (
@@ -102,7 +102,7 @@ export default function ImportPackageModal({
             {willOverwrite && (
               <p className="clay-feedback-doubt rounded-xl p-3 text-xs leading-relaxed">
                 Paket dengan ID <span className="font-mono font-semibold">{validation.pkg.id}</span>{' '}
-                sudah ada dan akan ditimpa. Entri Error Bank untuk soal yang dihapus akan dibersihkan.
+                sudah ada dan isinya akan diperbarui. Catatan ulasan untuk soal yang terhapus akan ikut dirapikan.
               </p>
             )}
           </div>
@@ -122,7 +122,7 @@ export default function ImportPackageModal({
             onClick={() => void handleSave()}
             className="clay-accent py-3 px-4 text-sm font-semibold text-white disabled:opacity-45 disabled:pointer-events-none"
           >
-            {saving ? 'Menyimpan...' : 'Simpan Paket'}
+            {saving ? 'Menyimpan...' : 'Tambahkan Paket'}
           </button>
         </div>
     </BottomSheet>

@@ -12,30 +12,30 @@ export interface MistakeReasonMeta {
 export const MISTAKE_REASON_LIST: readonly MistakeReasonMeta[] = [
   {
     id: 'konsep',
-    label: 'Salah Konsep',
+    label: 'Belum Paham Konsep',
     shortLabel: 'Konsep',
-    tip: 'Tinjau ulang materi inti lalu uji transfer dengan soal baru.',
+    tip: 'Buka lagi materi dasarnya sebentar, lalu coba soal serupa yang baru.',
     icon: BookOpen,
   },
   {
     id: 'teliti',
     label: 'Kurang Teliti',
     shortLabel: 'Teliti',
-    tip: 'Biasakan cek ulang tanda minus, satuan, dan pertanyaan akhir.',
+    tip: 'Biasakan cek lagi tanda minus, angka, dan apa yang sebenarnya ditanyakan.',
     icon: Eye,
   },
   {
     id: 'waktu',
-    label: 'Kehabisan Waktu',
+    label: 'Kepepet Waktu',
     shortLabel: 'Waktu',
-    tip: 'Latih strategi skip soal panjang dan kunci bacaan lebih cepat.',
+    tip: 'Jangan terpaku di satu soal panjang—tandai Ragu-ragu lalu amankan soal mudah dulu.',
     icon: Clock,
   },
   {
     id: 'jebakan',
-    label: 'Terjebak Pengecoh',
+    label: 'Kena Jebakan',
     shortLabel: 'Jebakan',
-    tip: 'Gunakan fitur coret opsi (eliminasi) untuk menyaring pengecoh.',
+    tip: 'Pakai tombol coret opsi untuk menyingkirkan pilihan yang mirip tapi mengecoh.',
     icon: AlertTriangle,
   },
 ];

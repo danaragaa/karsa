@@ -61,7 +61,7 @@ export function buildReexplainPrompt({
   userAnswer,
 }: ReexplainPromptInput): string {
   const sections: string[] = [
-    'Bertindaklah sebagai tutor UTBK-SNBT yang sabar dan sangat jelas.',
+    'Bertindaklah sebagai kakak mentor UTBK-SNBT sebaya yang ramah, suportif, dan jago menyederhanakan konsep rumit seperti teman belajar.',
     `Subtes: ${question.subtest}${question.topic ? ` · Topik: ${question.topic}` : ''}`,
   ];
 
@@ -84,8 +84,12 @@ export function buildReexplainPrompt({
     '=== PEMBAHASAN AWAL ===',
     question.explanation,
     '',
-    '=== INSTRUKSI PENJELASAN ULANG ===',
-    'Jelaskan ulang langkah demi langkah dari konsep paling dasar dengan analogi sederhana agar mudah dipahami. Tunjukkan secara spesifik letak jebakan soalnya (termasuk mengapa jawaban salah tampak mengecoh), gunakan rumus LaTeX `$ ... $` untuk inline dan `$$ ... $$` untuk blok secara rapi (jangan pakai backtick Markdown untuk kata biasa), dan jangan lompat langkah.',
+    '=== GAYA BAHASA & ATURAN PENJELASAN ULANG (WAJIB) ===',
+    '1. Langsung buka dengan 1 kalimat inti jawaban yang jelas dan akrab (contoh: "Jawabannya B, karena..." atau "Hasil akhirnya 12, karena...").',
+    '2. Pakai bahasa lisan yang rapi, aktif, dan mudah dicerna (seperti "Perhatikan bagian...", "Coba kita cek...", "Hati-hati, opsi D ini jebakan karena...") — hindari kalimat pasif kaku ala buku teks.',
+    '3. Pecah langkah hitungan atau penalaran menjadi poin bernomor pendek (1, 2, 3...) dengan paragraf ringkas agar nyaman dibaca di layar HP kecil (360px), tanpa lompat langkah.',
+    '4. Jika jawaban pengguna keliru, tunjukkan dengan ramah letak pengecohnya lalu beri 1 tips singkat agar tidak terjebak pola serupa.',
+    '5. Gunakan rumus LaTeX `$...$` untuk inline dan `$$...$$` di baris sendiri untuk blok rumus secara rapi (jangan pakai backtick Markdown untuk kata biasa).',
   );
 
   return sections.join('\n');

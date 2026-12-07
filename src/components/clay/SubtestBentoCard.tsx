@@ -92,11 +92,11 @@ export function SubtestBentoCard({
         <button
           type="button"
           onClick={onImportClick}
-          aria-label="Impor paket JSON"
-          className="clay-inset rounded-2xl p-3 min-h-[84px] flex flex-col items-center justify-center gap-1 text-[#1D2042] transition-transform active:scale-98"
+          aria-label="Tambah paket soal"
+          className="clay-inset rounded-2xl p-2.5 min-h-[84px] flex flex-col items-center justify-center gap-1 text-[#1D2042] transition-transform active:scale-98"
         >
           <Plus size={18} strokeWidth={1.75} />
-          <span className="text-xs font-semibold">Impor</span>
+          <span className="text-[11px] font-semibold leading-tight text-center">Tambah Paket</span>
         </button>
       </div>
     </section>

@@ -74,8 +74,8 @@ export default function HistoryPage() {
   return (
     <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom pb-8 flex flex-col gap-4">
       <AppTopBar
-        title="Riwayat & Analitik"
-        subtitle="Tren akurasi & peta kecepatan SNBT"
+        title="Perkembangan & Riwayat"
+        subtitle="Grafik akurasi & kecepatan jawab 7 subtes"
         onBack={() => navigate('/')}
       />
 
@@ -108,7 +108,7 @@ export default function HistoryPage() {
           }`}
         >
           <BarChart3 size={15} strokeWidth={2} />
-          Analitik
+          Perkembangan
         </button>
         <button
           type="button"
@@ -120,7 +120,7 @@ export default function HistoryPage() {
           }`}
         >
           <List size={15} strokeWidth={2} />
-          Daftar Sesi ({filteredSessions.length})
+          Riwayat ({filteredSessions.length})
         </button>
       </div>
 
@@ -150,16 +150,16 @@ export default function HistoryPage() {
 
       {loading ? (
         <div className="clay-card p-6 text-center">
-          <p className="text-sm text-[#7B84A6]">Memuat riwayat sesi…</p>
+          <p className="text-sm text-[#7B84A6]">Memuat riwayat belajar…</p>
         </div>
       ) : filteredSessions.length === 0 ? (
         <div className="clay-card p-6 flex flex-col items-center gap-3 text-center">
           <span className="clay-inset w-11 h-11 rounded-2xl flex items-center justify-center text-[#7B84A6]">
             <History size={20} />
           </span>
-          <p className="text-sm font-medium text-[#1D2042]">Belum ada sesi tersimpan</p>
+          <p className="text-sm font-medium text-[#1D2042]">Belum ada latihan yang selesai</p>
           <p className="text-xs text-[#7B84A6]">
-            Selesaikan sesi latihan atau simulasi untuk melihat tren akurasi dan peta kecepatan.
+            Selesaikan sesi latihan atau Try Out dulu untuk melihat grafik perkembangan dan kecepatan jawabmu.
           </p>
         </div>
       ) : viewTab === 'analytics' ? (

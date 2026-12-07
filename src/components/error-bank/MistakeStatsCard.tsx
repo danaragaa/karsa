@@ -39,10 +39,10 @@ export function MistakeStatsCard({ items }: MistakeStatsCardProps) {
   return (
     <section
       className="clay-card p-4 flex flex-col gap-3"
-      aria-label="Pola penyebab salah"
+      aria-label="Penyebab sering salah"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold text-[#1D2042]">Pola Penyebab Salah</h2>
+        <h2 className="text-sm font-semibold text-[#1D2042]">Penyebab Sering Salah</h2>
         <span className="text-[11px] font-medium text-[#7B84A6] tabular-nums">
           {taggedTotal}/{items.length} ditandai
         </span>
@@ -82,11 +82,11 @@ export function MistakeStatsCard({ items }: MistakeStatsCardProps) {
       <p className="text-xs leading-relaxed text-[#7B84A6]">
         {topMeta ? (
           <>
-            Dominan <strong className="text-[#1D2042]">{topMeta.label}</strong> ({topPct}%):{' '}
+            Paling sering karena <strong className="text-[#1D2042]">{topMeta.label}</strong> ({topPct}%):{' '}
             {topMeta.tip}
           </>
         ) : (
-          'Ketuk 1 tag penyebab pada kartu soal di bawah untuk memetakan pola kebocoran skormu.'
+          'Pilih alasan salah di tiap kartu soal bawah supaya kelihatan kebiasaan yang paling perlu dibenahi.'
         )}
       </p>
     </section>

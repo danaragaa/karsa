@@ -79,13 +79,13 @@ export async function restoreKarsaBackup(
 ): Promise<{ addedSessions: number }> {
   const preflight = validateBackupPayloadObject(backup);
   if (!preflight.ok) {
-    throw new Error(`Validasi backup gagal sebelum pemulihan: ${preflight.error}`);
+    throw new Error(`Validasi file cadangan gagal sebelum pemulihan: ${preflight.error}`);
   }
   const safeBackup = preflight.payload;
 
   if (mode === 'replace' && safeBackup.data.packages.length === 0) {
     throw new Error(
-      'Mode Timpa ditolak karena backup tidak berisi paket soal (minimal 1 paket wajib ada). Gunakan mode Gabung Aman.',
+      'Gagal mengganti semua data karena file cadangan tidak berisi paket soal. Pilih Gabungkan Data.',
     );
   }
 

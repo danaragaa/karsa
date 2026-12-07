@@ -112,7 +112,7 @@ export default function DashboardPage() {
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex items-center justify-center">
         <div className="clay-card p-6 w-full text-center">
           <p className={`text-sm font-medium ${loadError ? 'text-[#DC2626]' : 'text-[#7B84A6]'}`}>
-            {loadError ?? (loading ? 'Memuat dashboard latihan' : 'Belum ada paket soal')}
+            {loadError ?? (loading ? 'Memuat beranda belajar' : 'Belum ada paket soal')}
           </p>
         </div>
       </main>
@@ -136,24 +136,24 @@ export default function DashboardPage() {
     setImportOpen(false);
     await refreshData();
     setSelectedPackageId(importedPkg.id);
-    setNotice(`Paket "${importedPkg.title}" berhasil diimpor`);
+    setNotice(`Paket "${importedPkg.title}" berhasil ditambahkan`);
   };
 
   const handleDeletePackage = async (packageId: string) => {
     const deleted = await deletePackageSafely(packageId);
     if (!deleted) {
-      setNotice('Minimal 1 paket harus tetap tersimpan');
+      setNotice('Minimal 1 paket soal harus tetap tersimpan');
       return;
     }
     await refreshData();
     setSelectedPackageId(null);
-    setNotice('Paket berhasil dihapus');
+    setNotice('Paket soal dihapus');
   };
 
   const handleDiscardDraft = async () => {
     await clearActiveSimulationDraft();
     setActiveDraft(null);
-    setNotice('Draft simulasi dibuang');
+    setNotice('Simulasi tertunda dihapus');
   };
 
   return (

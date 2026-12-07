@@ -69,13 +69,13 @@ export function ManualImportPanel({
       }
       const text = await navigator.clipboard.readText();
       if (!text.trim()) {
-        setPasteHint('Clipboard masih kosong — salin jawaban JSON dari AI dulu.');
+        setPasteHint('Belum ada teks tersalin — salin jawaban dari AI dulu ya.');
         return;
       }
       onRawJsonChange(text);
     } catch {
       setPasteHint(
-        'Akses baca clipboard dibatasi WebView — ketuk tahan lalu pilih Tempel di kotak bawah.',
+        'Tempel langsung dibatasi perangkat — ketuk tahan di kotak bawah lalu pilih Tempel.',
       );
       textareaRef.current?.focus();
     }
@@ -111,7 +111,7 @@ export function ManualImportPanel({
     >
       <div className="flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-[#1D2042]">
-          Hasil Paket · Tempel / Cek JSON
+          Masukkan Hasil Soal dari AI
         </h2>
         {rawJson.trim().length > 0 && (
           <button
@@ -135,7 +135,7 @@ export function ManualImportPanel({
         className="clay-btn w-full py-2.5 px-4 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-2"
       >
         <ClipboardPaste size={16} strokeWidth={1.75} className="text-[#5D6BFF]" />
-        Tempel dari Clipboard
+        Tempel Hasil Salinan
       </button>
 
       {pasteHint && (
@@ -152,7 +152,7 @@ export function ManualImportPanel({
           onRawJsonChange(e.target.value);
           if (pasteHint) setPasteHint(null);
         }}
-        placeholder="Tempel seluruh balasan AI di sini (atau otomatis terisi saat Jalur A selesai)..."
+        placeholder="Tempel seluruh balasan dari AI di sini (atau terisi otomatis saat pakai Gemini)..."
         className="clay-inset w-full p-3.5 text-xs leading-relaxed text-[#1D2042] placeholder:text-[#7B84A6] focus:outline-none focus:ring-2 focus:ring-[#5D6BFF]/40"
       />
 
@@ -160,7 +160,7 @@ export function ManualImportPanel({
         <div className="clay-feedback-wrong rounded-2xl p-4 flex flex-col gap-2">
           <p className="inline-flex items-center gap-2 text-xs font-semibold">
             <AlertCircle size={15} strokeWidth={2} />
-            Validasi JSON gagal ({validation.errors.length} masalah)
+            Format jawaban AI belum pas ({validation.errors.length} bagian)
           </p>
           <ul className="max-h-40 overflow-y-auto flex flex-col gap-1 text-xs">
             {validation.errors.slice(0, 8).map((err, idx) => (
@@ -178,7 +178,7 @@ export function ManualImportPanel({
           <div className="reading-surface p-4 flex flex-col gap-1.5">
             <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#16A34A]">
               <CheckCircle2 size={14} strokeWidth={2} />
-              Paket valid & siap disimpan
+              Paket soal siap dikerjakan!
             </p>
             <p className="text-sm font-semibold text-[#1D2042]">{validation.pkg.title}</p>
             <p className="text-xs text-[#7B84A6] tabular-nums">

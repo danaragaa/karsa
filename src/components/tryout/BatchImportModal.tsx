@@ -72,7 +72,7 @@ export function BatchImportModal({
   const handleCopyPrompt = async () => {
     const ok = await copyTextWithFallback(promptText);
     if (ok) {
-      setCopyNotice('Prompt batch tersalin! Tempel ke ChatGPT, Gemini, atau Claude.');
+      setCopyNotice('Perintah tersalin! Tempel ke ChatGPT, Gemini, atau Claude, lalu salin hasilnya ke bawah.');
       setSeedSuffix(createSeedSuffix());
     } else {
       setCopyNotice('Gagal menyalin otomatis. Coba ulangi atau gunakan browser modern.');
@@ -95,9 +95,9 @@ export function BatchImportModal({
 
   return (
     <BottomSheet
-      ariaLabel={`Impor batch ${slot.subtest}`}
-      title={`Mode Gratis · ${slot.subtest} (+${batchCount} soal)`}
-      subtitle={slot.name}
+      ariaLabel={`Masukkan banyak soal ${slot.subtest}`}
+      title={`Masukkan Banyak Soal · ${slot.subtest}`}
+      subtitle={`${slot.name} (+${batchCount} soal)`}
       onClose={onClose}
     >
 
@@ -136,7 +136,7 @@ export function BatchImportModal({
           className="clay-accent w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-2"
         >
           <Copy size={14} strokeWidth={2} />
-          1. Salin Prompt Batch ({batchCount} Soal {slot.subtest})
+          1. Salin Perintah AI ({batchCount} Soal {slot.subtest})
         </button>
 
         {batchCount >= 20 && (
@@ -153,7 +153,7 @@ export function BatchImportModal({
 
         <label className="flex flex-col gap-1.5">
           <span className="text-xs font-semibold text-[#1D2042]">
-            2. Tempel Output JSON dari AI
+            2. Tempel Jawaban dari AI
           </span>
           <textarea
             rows={6}
@@ -188,7 +188,7 @@ export function BatchImportModal({
           <div className="bg-[#DCFCE7] text-[#16A34A] px-3 py-2 rounded-xl text-xs flex items-center gap-2 font-medium">
             <CheckCircle2 size={15} className="shrink-0" />
             <span>
-              JSON valid · {matchingQuestions.length} soal cocok untuk {slot.subtest}
+              Siap dimasukkan · {matchingQuestions.length} soal cocok untuk {slot.subtest}
             </span>
           </div>
         )}
@@ -207,7 +207,7 @@ export function BatchImportModal({
           className="clay-btn w-full py-3 px-4 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-2 disabled:opacity-45"
         >
           <PlusCircle size={15} strokeWidth={2} />
-          Tambahkan ke Slot {slot.subtest}
+          Masukkan ke {slot.subtest}
         </button>
     </BottomSheet>
   );

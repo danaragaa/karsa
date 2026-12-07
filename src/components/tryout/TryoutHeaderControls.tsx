@@ -60,8 +60,8 @@ export function TryoutHeaderControls({
   return (
     <div className="flex flex-col gap-3">
       <AppTopBar
-        title="Perakit Try Out"
-        subtitle="Susun simulasi 160 atau 80 soal"
+        title="Susun Try Out"
+        subtitle="Siapkan paket 160 atau 80 soal waktu resmi"
         onBack={onBack}
         trailing={
           <button
@@ -75,9 +75,9 @@ export function TryoutHeaderControls({
         }
       />
 
-      <section className="clay-accent rounded-[24px] p-5 text-white flex flex-col gap-3" aria-label="Ringkasan perakitan">
+      <section className="clay-accent rounded-[24px] p-5 text-white flex flex-col gap-3" aria-label="Ringkasan susunan Try Out">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-semibold text-white/95">Progres Perakitan</span>
+          <span className="text-sm font-semibold text-white/95">Kelengkapan Soal</span>
           <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold text-white tabular-nums shrink-0">
             {formatTotalMinutes(totalDurationSeconds)}
           </span>
@@ -103,7 +103,7 @@ export function TryoutHeaderControls({
             className="clay-btn-hero w-full py-2.5 px-4 text-xs font-semibold text-white flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
             <Play size={14} strokeWidth={2.2} />
-            {finalizing ? 'Menyusun Paket Try Out…' : 'Finalisasi & Mulai Simulasi'}
+            {finalizing ? 'Menyimpan Try Out…' : 'Simpan & Mulai Try Out'}
           </button>
         )}
       </section>
@@ -122,7 +122,7 @@ export function TryoutHeaderControls({
         </label>
 
         <div className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold text-[#1D2042]">Preset Resmi SNBT</span>
+          <span className="text-xs font-semibold text-[#1D2042]">Pilihan Paket Try Out</span>
           <div className="grid grid-cols-2 gap-2">
             {(['full_195', 'half_97'] as TryoutPresetId[]).map((presetId) => {
               const active = workspace.preset === presetId;
@@ -173,10 +173,10 @@ export function TryoutHeaderControls({
         >
           <div className="min-w-0">
             <p className="text-xs font-semibold text-[#1D2042]">
-              Mode Ketat PU ({workspace.preset === 'full_195' ? '3×10 mnt' : '3×5 mnt'})
+              Aturan Resmi PU ({workspace.preset === 'full_195' ? '3 bagian × 10 menit' : '3 bagian × 5 menit'})
             </p>
             <p className="text-[11px] text-[#7B84A6]">
-              Pecah PU jadi Induktif · Deduktif · Kuantitatif
+              Dibagi jadi Induktif · Deduktif · Kuantitatif
             </p>
           </div>
           <span
@@ -198,7 +198,7 @@ export function TryoutHeaderControls({
             className="clay-btn py-2.5 px-3 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
             <Database size={14} strokeWidth={2} />
-            Isi Bank Lokal
+            Ambil Soal Tersimpan
           </button>
 
           {queueRunning ? (
@@ -218,7 +218,7 @@ export function TryoutHeaderControls({
               className="clay-accent py-2.5 px-3 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               <Sparkles size={14} strokeWidth={2} />
-              Auto-Isi API
+              Isi Otomatis AI
             </button>
           )}
         </div>
@@ -230,7 +230,7 @@ export function TryoutHeaderControls({
           className="text-xs font-medium text-[#7B84A6] active:text-[#DC2626] inline-flex items-center justify-center gap-1.5 py-2 disabled:opacity-40"
         >
           <RotateCcw size={13} />
-          Kosongkan Semua Slot
+          Kosongkan Semua Bagian
         </button>
       </section>
     </div>

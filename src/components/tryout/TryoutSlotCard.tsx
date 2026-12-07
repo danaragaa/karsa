@@ -67,14 +67,14 @@ export function TryoutSlotCard({
 
       {nextBatch?.subBlockFocus && (
         <p className="text-[11px] font-medium text-[#5D6BFF] bg-[#EEF1FF] px-2.5 py-1 rounded-lg self-start">
-          Fokus batch berikut: {nextBatch.subBlockFocus} ({nextBatch.count} soal)
+          Bagian berikutnya: {nextBatch.subBlockFocus} ({nextBatch.count} soal)
         </p>
       )}
 
       {isGeneratingThis ? (
         <div className="reading-surface px-3 py-2.5 flex items-center gap-2 text-xs font-medium text-[#5D6BFF]">
           <Loader2 size={14} className="animate-spin shrink-0" />
-          Menyusun batch soal {slot.subtest} lewat Gemini API…
+          Menyiapkan soal {slot.subtest} lewat Gemini…
         </div>
       ) : (
         <div className="flex items-center gap-2">
@@ -84,19 +84,19 @@ export function TryoutSlotCard({
                 type="button"
                 disabled={isAnyBusy}
                 onClick={onGenerateBatchApi}
-                className="clay-btn flex-1 py-2.5 px-2.5 text-xs font-semibold text-[#5D6BFF] flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="clay-btn shrink-0 py-2.5 px-3 text-xs font-semibold text-[#5D6BFF] flex items-center justify-center gap-1.5 disabled:opacity-50"
               >
                 <Sparkles size={13} strokeWidth={2} />
-                + {nextBatch.count} API
+                +{nextBatch.count} AI
               </button>
               <button
                 type="button"
                 disabled={isAnyBusy}
                 onClick={onOpenManualModal}
-                className="clay-btn flex-1 py-2.5 px-2.5 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-1.5 disabled:opacity-50"
+                className="clay-btn flex-1 py-2.5 px-2.5 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-1.5 whitespace-nowrap disabled:opacity-50"
               >
                 <ClipboardPaste size={13} strokeWidth={2} />
-                Mode Gratis
+                Masukkan Banyak Soal
               </button>
             </>
           )}
