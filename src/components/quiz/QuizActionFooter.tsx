@@ -47,7 +47,7 @@ export function QuizActionFooter({
           type="button"
           disabled={!canCheck}
           onClick={onCheck}
-          className="clay-accent w-full min-h-[46px] py-3 px-5 text-[15px] font-semibold text-white disabled:opacity-45 disabled:pointer-events-none"
+          className="clay-accent w-full min-h-11.5 py-3 px-5 text-[15px] font-semibold text-white disabled:opacity-45 disabled:pointer-events-none"
         >
           Cek Jawaban
         </button>
@@ -58,7 +58,7 @@ export function QuizActionFooter({
           type="button"
           disabled={isFirst}
           onClick={onPrev}
-          className="clay-btn flex-1 min-h-[44px] px-2.5 flex items-center justify-center gap-1 text-xs font-semibold text-[#1D2042] whitespace-nowrap disabled:opacity-40"
+          className="clay-btn flex-1 min-h-11 px-2.5 flex items-center justify-center gap-1 text-xs font-semibold text-[#1D2042] whitespace-nowrap disabled:opacity-40"
         >
           <ChevronLeft size={15} strokeWidth={2} className="shrink-0" />
           Sebelumnya
@@ -69,7 +69,7 @@ export function QuizActionFooter({
           aria-pressed={isDoubtful}
           aria-label={isDoubtful ? 'Batalkan tanda ragu-ragu' : 'Tandai ragu-ragu'}
           onClick={onToggleDoubt}
-          className={`min-h-[44px] px-3 rounded-2xl shrink-0 flex items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
+          className={`min-h-11 px-3 rounded-2xl shrink-0 flex items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
             isDoubtful ? 'clay-feedback-doubt' : 'clay-btn text-[#1D2042]'
           }`}
         >
@@ -85,7 +85,7 @@ export function QuizActionFooter({
           type="button"
           disabled={!isSimulation && isLastItem && !isCurrentChecked}
           onClick={onNext}
-          className={`flex-1 min-h-[44px] px-2.5 flex items-center justify-center gap-1 text-xs font-semibold whitespace-nowrap disabled:opacity-40 ${
+          className={`flex-1 min-h-11 px-2.5 flex items-center justify-center gap-1 text-xs font-semibold whitespace-nowrap disabled:opacity-40 ${
             highlightNext ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
           }`}
         >

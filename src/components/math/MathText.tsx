@@ -35,7 +35,7 @@ function renderInline(segment: string, keyPrefix: string): ReactNode[] {
           target="_blank"
           rel="noopener noreferrer"
           onClick={(e) => e.stopPropagation()}
-          className="text-[#4F46E5] underline decoration-[#4F46E5]/50 underline-offset-2 [overflow-wrap:anywhere] break-words"
+          className="text-[#4F46E5] underline decoration-[#4F46E5]/50 underline-offset-2 wrap-anywhere wrap-break-word"
         >
           {tok.label}
         </a>
@@ -126,7 +126,7 @@ export function MathText({
   if (inline) {
     return (
       <span
-        className={['min-w-0 max-w-full [overflow-wrap:anywhere]', className]
+        className={['min-w-0 max-w-full wrap-anywhere', className]
           .filter(Boolean)
           .join(' ')}
       >
@@ -222,7 +222,7 @@ export function MathText({
   return (
     <div
       className={[
-        'space-y-3 min-w-0 max-w-full [overflow-wrap:anywhere]',
+        'space-y-3 min-w-0 max-w-full wrap-anywhere',
         className,
       ]
         .filter(Boolean)

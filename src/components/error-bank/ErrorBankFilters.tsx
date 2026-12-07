@@ -46,7 +46,7 @@ export function ErrorBankFilters({
             role="tab"
             aria-selected={activeTab === tab.id}
             onClick={() => onSelectTab(tab.id)}
-            className={`min-h-[46px] px-1.5 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-center ${
+            className={`min-h-11.5 px-1.5 py-1.5 rounded-2xl flex flex-col items-center justify-center gap-0.5 text-center ${
               activeTab === tab.id ? 'clay-pill-accent text-white' : 'clay-btn text-[#1D2042]'
             }`}
           >

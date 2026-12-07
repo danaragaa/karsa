@@ -169,7 +169,7 @@ export function ScratchpadOverlay({
             type="button"
             aria-label={bgMode === 'overlay' ? 'Ganti latar ke Kertas Kotak' : 'Ganti latar ke Tembus Pandang'}
             onClick={() => setBgMode((prev) => (prev === 'overlay' ? 'paper' : 'overlay'))}
-            className="clay-btn min-h-[44px] px-2.5 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5 whitespace-nowrap"
+            className="clay-btn min-h-11 px-2.5 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5 whitespace-nowrap"
           >
             {bgMode === 'overlay' ? <Grid3x3 size={15} /> : <Layers size={15} />}
             {bgMode === 'overlay' ? 'Kertas Kotak' : 'Tembus Pandang'}

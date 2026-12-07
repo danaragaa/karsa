@@ -122,7 +122,7 @@ export default function MateriPage() {
         />
 
         <section
-          className="clay-accent rounded-[24px] p-5 text-white flex flex-col gap-3"
+          className="clay-accent rounded-3xl p-5 text-white flex flex-col gap-3"
           aria-label="Ringkasan progres materi"
         >
           <div className="flex items-center justify-between gap-2">

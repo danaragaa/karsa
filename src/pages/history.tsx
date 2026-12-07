@@ -103,7 +103,7 @@ export default function HistoryPage() {
           role="tab"
           aria-selected={viewTab === 'analytics'}
           onClick={() => setViewTab('analytics')}
-          className={`min-h-[44px] px-3 py-2 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 ${
+          className={`min-h-11 px-3 py-2 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 ${
             viewTab === 'analytics' ? 'clay-pill-accent text-white' : 'clay-btn text-[#1D2042]'
           }`}
         >
@@ -115,7 +115,7 @@ export default function HistoryPage() {
           role="tab"
           aria-selected={viewTab === 'list'}
           onClick={() => setViewTab('list')}
-          className={`min-h-[44px] px-3 py-2 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 tabular-nums ${
+          className={`min-h-11 px-3 py-2 rounded-2xl text-xs font-semibold inline-flex items-center justify-center gap-1.5 tabular-nums ${
             viewTab === 'list' ? 'clay-pill-accent text-white' : 'clay-btn text-[#1D2042]'
           }`}
         >

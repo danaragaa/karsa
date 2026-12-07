@@ -75,7 +75,7 @@ export function TryoutHeaderControls({
         }
       />
 
-      <section className="clay-accent rounded-[24px] p-5 text-white flex flex-col gap-3" aria-label="Ringkasan susunan Try Out">
+      <section className="clay-accent rounded-3xl p-5 text-white flex flex-col gap-3" aria-label="Ringkasan susunan Try Out">
         <div className="flex items-center justify-between gap-2">
           <span className="text-sm font-semibold text-white/95">Kelengkapan Soal</span>
           <span className="bg-white/20 px-3 py-1 rounded-full text-xs font-semibold text-white tabular-nums shrink-0">

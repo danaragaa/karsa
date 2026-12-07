@@ -72,7 +72,7 @@ export function AutoGeneratePanel({
           <h2 className="text-sm font-semibold text-[#1D2042]">
             Jalur A · Otomatis (Gemini API)
           </h2>
-          <span className="text-[11px] font-medium text-[#7B84A6] truncate max-w-[140px]">
+          <span className="text-[11px] font-medium text-[#7B84A6] truncate max-w-35">
             {aiSettings.modelId}
           </span>
         </div>
@@ -203,7 +203,7 @@ export function AutoGeneratePanel({
         )}
 
         {showPreview && (
-          <pre className="reading-surface allow-select p-3.5 max-h-56 overflow-y-auto whitespace-pre-wrap break-words text-xs leading-relaxed text-[#1D2042] font-sans">
+          <pre className="reading-surface allow-select p-3.5 max-h-56 overflow-y-auto whitespace-pre-wrap wrap-break-word text-xs leading-relaxed text-[#1D2042] font-sans">
             {builtPrompt}
           </pre>
         )}

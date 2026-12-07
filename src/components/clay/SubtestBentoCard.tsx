@@ -70,7 +70,7 @@ export function SubtestBentoCard({
               title={label}
               aria-label={`${label}, ${count} soal`}
               onClick={() => onSelectSubtest(code)}
-              className={`rounded-2xl p-3 min-h-[84px] flex flex-col items-center justify-between gap-1 ${
+              className={`rounded-2xl p-3 min-h-21 flex flex-col items-center justify-between gap-1 ${
                 isAvailable
                   ? 'clay-btn text-[#1D2042]'
                   : 'clay-inset opacity-50 cursor-not-allowed text-[#7B84A6]'
@@ -93,7 +93,7 @@ export function SubtestBentoCard({
           type="button"
           onClick={onImportClick}
           aria-label="Tambah paket soal"
-          className="clay-inset rounded-2xl p-2.5 min-h-[84px] flex flex-col items-center justify-center gap-1 text-[#1D2042] transition-transform active:scale-98"
+          className="clay-inset rounded-2xl p-2.5 min-h-21 flex flex-col items-center justify-center gap-1 text-[#1D2042] transition-transform active:scale-98"
         >
           <Plus size={18} strokeWidth={1.75} />
           <span className="text-[11px] font-semibold leading-tight text-center">Tambah Paket</span>

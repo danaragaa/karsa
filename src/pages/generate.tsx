@@ -184,7 +184,7 @@ export default function GeneratePage() {
           }
         />
 
-        <section className="clay-accent rounded-[24px] p-4 text-white flex flex-col gap-3" aria-label="Pintasan susun Try Out">
+        <section className="clay-accent rounded-3xl p-4 text-white flex flex-col gap-3" aria-label="Pintasan susun Try Out">
           <p className="text-xs leading-relaxed text-white/95">
             Buat paket soal UTBK-SNBT otomatis via Gemini atau Mode Gratis salin-tempel tanpa batas kuota.
           </p>

@@ -25,7 +25,7 @@ export function ErrorBankHeroCard({
 
   return (
     <section
-      className="clay-accent rounded-[24px] p-5 text-white flex flex-col gap-3.5"
+      className="clay-accent rounded-3xl p-5 text-white flex flex-col gap-3.5"
       aria-label="Ringkasan ulasan soal"
     >
       <div className="flex items-start justify-between gap-2">

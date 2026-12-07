@@ -118,7 +118,7 @@ export function SourceInputSection({
               type="button"
               onClick={() => setTopicPickerOpen(true)}
               aria-label="Pilih topik dari Peta Materi"
-              className="clay-btn w-full min-h-[48px] px-3.5 py-2.5 flex items-center justify-between gap-2 text-left"
+              className="clay-btn w-full min-h-12 px-3.5 py-2.5 flex items-center justify-between gap-2 text-left"
             >
               <div className="min-w-0 flex-1 flex flex-col gap-0.5">
                 <span className="text-[11px] font-semibold text-[#5D6BFF]">

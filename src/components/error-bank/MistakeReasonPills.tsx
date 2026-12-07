@@ -21,7 +21,7 @@ export function MistakeReasonPills({ value, onChange }: MistakeReasonPillsProps)
             type="button"
             aria-pressed={active}
             onClick={() => onChange(active ? undefined : id)}
-            className={`min-h-[34px] px-2.5 py-1.5 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1.5 transition-transform active:scale-97 ${
+            className={`min-h-8.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold inline-flex items-center gap-1.5 transition-transform active:scale-97 ${
               active ? 'clay-option-selected text-[#1D2042]' : 'clay-pill text-[#7B84A6]'
             }`}
           >

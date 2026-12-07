@@ -23,14 +23,14 @@ export function MarkdownTable({
   renderCell,
 }: MarkdownTableProps) {
   return (
-    <div className="my-2.5 max-w-full overflow-x-auto no-scrollbar rounded-2xl border border-[var(--border-reading)]">
-      <table className="w-full min-w-[240px] border-collapse text-[14px] leading-relaxed">
+    <div className="my-2.5 max-w-full overflow-x-auto no-scrollbar rounded-2xl border border-(--border-reading)">
+      <table className="w-full min-w-60 border-collapse text-[14px] leading-relaxed">
         <thead className="bg-[#EEF2FC]/80">
           <tr>
             {header.map((cell, cIdx) => (
               <th
                 key={`${keyPrefix}-h-${cIdx}`}
-                className={`px-3 py-2 font-semibold text-[#1D2042] border-b border-[var(--border-reading)] ${ALIGN_CLASS[align[cIdx] ?? 'left']}`}
+                className={`px-3 py-2 font-semibold text-[#1D2042] border-b border-(--border-reading) ${ALIGN_CLASS[align[cIdx] ?? 'left']}`}
               >
                 {renderCell(cell, `${keyPrefix}-h-${cIdx}`)}
               </th>
@@ -41,7 +41,7 @@ export function MarkdownTable({
           {rows.map((row, rIdx) => (
             <tr
               key={`${keyPrefix}-r-${rIdx}`}
-              className="border-b border-[var(--border-reading)] last:border-b-0"
+              className="border-b border-(--border-reading) last:border-b-0"
             >
               {row.map((cell, cIdx) => (
                 <td
