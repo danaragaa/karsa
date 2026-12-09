@@ -1,6 +1,6 @@
 import type { SyllabusTopic } from '../../types/study';
 
-export const PPU_TOPICS: readonly SyllabusTopic[] = [
+export const PPU_CORE_TOPICS: readonly SyllabusTopic[] = [
   {
     id: 'ppu-fondasi-makna-kata',
     subtest: 'PPU',
@@ -60,61 +60,63 @@ export const PPU_TOPICS: readonly SyllabusTopic[] = [
     },
   },
   {
-    id: 'ppu-inti-kepaduan',
+    id: 'ppu-inti-hubungan-antarkata',
     subtest: 'PPU',
     tier: 'inti',
-    title: 'Hubungan Antarparagraf & Sikap Penulis',
+    title: 'Hubungan Antarkata & Analogi Verbal',
     summary:
-      'Untuk menentukan hubungan dua paragraf, cukup baca kalimat utama dan kalimat penutup paragraf pertama lalu bandingkan dengan kalimat pembuka paragraf kedua.\n\nKenali fungsi paragraf: memperinci/menjelaskan, memberi contoh konkret, membandingkan/mempertentangkan, memaparkan penyebab, atau menyajikan dampak/solusi.',
+      'Soal hubungan antarkata menguji relasi *leksikal*: sinonim, antonim, hiponim–hipernim, meronim (bagian–keseluruhan), alat–fungsi, pelaku–tindakan, tempat–kegiatan, bahan–produk, dan sebab–akibat. Kuncinya satu **kalimat relasi** yang arahnya tetap, lalu diuji pada setiap pasangan opsi.\n\nJangan berhenti pada "satu tema". Pasangan *gunting : kain* dan *cangkul : tanah* sama-sama alat dan objek, tetapi fungsi spesifiknya berbeda (memotong vs menggali).',
     keyFormulas: [
-      '**Rumus kepaduan:** cari kata rujukan ("hal tersebut", "fenomena ini") dan konjungsi antarparagraf untuk melacak alur gagasan',
-      '**Sikap penulis:** deteksi lewat diksi bermuatan nilai (kritis, optimis, prihatin, netral/informatif)',
-      '**Kalimat sumbang:** kalimat yang keluar dari satu ide pokok paragraf meski memakai kata kunci yang mirip',
+      '**Kalimat relasi:** rumuskan "$A$ adalah alat untuk memotong $B$" (bukan sekadar "$A$ berhubungan dengan $B$"); kalimat yang sama harus berlaku persis pada pasangan jawaban, dengan arah yang sama',
+      '**Antonim:** kontradiktif (*hidup–mati*, tidak ada nilai tengah) vs gradasi (*panas–dingin*, masih ada *hangat/sejuk*); keduanya harus sama jenis dengan pasangan soal',
+      '**Meronim vs hiponim:** *roda* bagian dari *mobil* (bagian–keseluruhan) tidak sama dengan *sedan* jenis dari *mobil* (jenis–kelompok)',
+      '**Saring bertahap:** samakan kelas kata $\\to$ samakan jenis relasi $\\to$ samakan arah ($A \\to B$ tidak boleh menjadi $B \\to A$)',
     ],
     commonTraps: [
-      'Menyimpulkan hubungan sebab-akibat padahal paragraf kedua hanya memberi rincian contoh dari paragraf pertama.',
-      'Menilai sikap penulis sebagai "mendukung" padahal teks hanya memaparkan data secara netral/objektif.',
-      'Mengira kalimat pembuka paragraf selalu merupakan ide pokok, padahal ada paragraf induktif yang intinya di akhir.',
+      'Memilih pasangan yang hanya satu tema dengan soal tanpa memeriksa jenis relasinya (alat–objek umum vs alat–fungsi spesifik).',
+      'Menyamakan meronim (bagian) dengan hiponim (jenis) karena keduanya terasa "di bawah" kata yang lebih besar.',
+      'Terbalik arah relasi: soal pelaku : tindakan, opsi jawaban tindakan : pelaku.',
     ],
     workedExample: {
       prompt:
-        'Paragraf 1 memaparkan bahwa 60% sampah kota berasal dari sisa makanan rumah tangga. Paragraf 2 dibuka dengan "Untuk menekan angka tersebut, beberapa kota mulai menerapkan sistem kompos komunal." Apa hubungan Paragraf 2 terhadap Paragraf 1?',
+        'GERGAJI : KAYU = ... (A) kunci : pintu, (B) cangkul : tanah, (C) gunting : kain, (D) pensil : buku, (E) sapu : lantai.',
       steps: [
-        'Rangkum inti Paragraf 1: memaparkan masalah utama (tingginya sampah sisa makanan).',
-        'Perhatikan frasa penghubung di awal Paragraf 2: "Untuk menekan angka tersebut" merujuk langsung pada masalah di Paragraf 1.',
-        'Isi Paragraf 2 menawarkan langkah penanganan (kompos komunal), sehingga fungsinya menyajikan solusi.',
+        'Langkah 1 — Rumuskan relasi spesifik: gergaji adalah alat untuk **memotong** kayu (alat $\\to$ objek yang dipotong).',
+        'Langkah 2 — Uji tiap opsi dengan kalimat yang sama: kunci membuka/mengunci pintu; cangkul menggali/mengolah tanah; pensil menulis di buku; sapu membersihkan lantai.',
+        'Langkah 3 — Hanya *gunting : kain* yang cocok: gunting adalah alat untuk memotong kain, dengan arah alat $\\to$ objek yang sama.',
       ],
-      answer: 'Paragraf 2 memaparkan solusi atas permasalahan yang diuraikan pada Paragraf 1.',
-      trapNote: 'Jangan terjebak memilih "memaparkan penyebab" karena kompos adalah upaya mengatasi, bukan penyebab sampah.',
+      answer: '(C) gunting : kain.',
+      trapNote: 'Opsi (B) paling menjebak karena sama-sama alat dan objek yang dikerjai. Perbedaan fungsi (menggali vs memotong) baru terlihat bila kalimat relasinya dibuat spesifik.',
     },
   },
   {
-    id: 'ppu-hots-bahasa-panda',
+    id: 'ppu-inti-frasa-klausa-konjungsi',
     subtest: 'PPU',
-    tier: 'hots',
-    title: 'Pola Frasa Setara & Bahasa Buatan (Bahasa Panda)',
+    tier: 'inti',
+    title: 'Frasa vs Klausa & Fungsi Konjungsi',
     summary:
-      'Soal Bahasa Buatan (populer dikenal sebagai *Bahasa Panda* pada pola latihan dan rekonstruksi soal) melatih analisis morfologi serta urutan kata (hukum $D$-$M$ diterangkan-menerangkan vs $M$-$D$). Bandingkan dua kalimat yang punya **satu kata sama** untuk memetakan kamus mini.\n\nUntuk soal frasa berpola sama, pecah struktur intinya (misal "Nomina + Adjektiva", atau "Verba + Nomina") lalu cocokkan urutan dan maknanya.',
+      '**Frasa** adalah gabungan dua kata atau lebih yang tidak berpredikat. **Klausa** memiliki predikat (subjek boleh dilesapkan). **Kalimat** adalah klausa yang berdiri sendiri dengan intonasi final. Pembeda tercepatnya adalah uji predikat: ada gerak/keadaan yang diprediksikan tentang subjek atau tidak.\n\nKonjungsi koordinatif (*dan, atau, tetapi*) menyetarakan dua unsur. Konjungsi subordinatif (*karena, jika, meskipun, agar, setelah*) menaruh satu klausa sebagai anak kalimat dari klausa induk.',
     keyFormulas: [
-      '**Langkah dekoding:** cari irisan kata pada 2 kalimat $\\to$ tentukan urutan $S$-$P$-$O$ atau $D$-$M$ $\\to$ cek imbuhan jamak/kala',
-      '**Hukum pola frasa:** samakan jenis unsur (N/V/Adj) **dan** posisi inti (diterangkan di depan atau di belakang)',
-      '**Kode huruf/angka:** cek pergeseran alfabet ($+k$ / $-k$), pembalikan urutan huruf, atau pemetaan vokal-konsonan',
+      '**Uji predikat:** ada predikat inti (verba atau predikat bukan verba) $\\to$ klausa; hanya nomina/adjektiva/keterangan tanpa predikat $\\to$ frasa',
+      '**Koordinatif vs subordinatif:** *dan/atau/tetapi* menyetarakan; *karena/jika/meskipun/agar* membentuk anak kalimat yang bisa dipindah ke depan induk dengan makna sama',
+      '**Klausa relatif:** *yang* membuka klausa di dalam frasa nomina (*pemuda yang rajin itu*), sehingga keseluruhannya tetap frasa jika belum ada predikat utama',
     ],
     commonTraps: [
-      'Menganggap urutan kata bahasa buatan selalu sama dengan bahasa Indonesia ($D$-$M$), padahal sering dibalik seperti bahasa Inggris ($M$-$D$).',
-      'Lupa mengecek perubahan imbuhan (misal penanda waktu lampau atau kepemilikan) yang menempel di awal/akhir kata.',
-      'Menyamakan frasa yang hanya punya jumlah kata sama tanpa mengecek kelas kata masing-masing unsurnya.',
+      'Menganggap rangkaian yang diawali konjungsi atau kata depan pasti frasa; "setelah bel berbunyi" memuat subjek dan predikat sehingga klausa.',
+      'Menganggap kata *dan* selalu menghubungkan dua klausa, padahal sering hanya menghubungkan dua kata atau frasa (*guru dan murid*).',
+      'Mengira rangkaian panjang dengan *yang* otomatis kalimat, padahal belum ada predikat utama.',
     ],
     workedExample: {
       prompt:
-        'Dalam bahasa buatan: "kora teli" = rumah besar; "sana kora" = atap rumah; "teli moku" = pintu besar. Bagaimana cara menulis "atap pintu"?',
+        'Manakah yang berupa klausa, bukan frasa? (A) kursi kayu jati yang kokoh, (B) di bawah pohon mangga itu, (C) sebelum bel berbunyi, (D) para pelajar teladan.',
       steps: [
-        'Bandingkan "kora teli" (rumah besar) dan "teli moku" (pintu besar). Irisannya adalah "teli" = besar. Maka "kora" = rumah, "moku" = pintu.',
-        'Bandingkan "sana kora" (atap rumah): karena "kora" = rumah, maka "sana" = atap. Perhatikan urutan frasa benda-kepemilikan: "sana kora" = atap rumah ($D$-$M$).',
-        'Susun "atap pintu" dengan pola $D$-$M$ yang sama: "sana" (atap) + "moku" (pintu).',
+        'Langkah 1 — Uji predikat pada tiap opsi, bukan melihat panjangnya.',
+        'Langkah 2 — (A) frasa nomina: inti *kursi*, diperluas *kayu jati* dan *yang kokoh*, tanpa predikat utama.',
+        'Langkah 3 — (B) frasa preposisional; (D) frasa nomina. Keduanya tidak memuat predikat.',
+        'Langkah 4 — (C) memuat *bel* (subjek) dan *berbunyi* (predikat), dibuka konjungsi subordinatif *sebelum*, sehingga ia klausa (anak kalimat).',
       ],
-      answer: 'sana moku.',
-      trapNote: 'Perhatikan bahwa kata sifat "teli" (besar) bisa di belakang ("kora teli") atau di depan ("teli moku") — cek pola urutan spesifik tiap jenis frasa.',
+      answer: '(C) sebelum bel berbunyi.',
+      trapNote: 'Pengecoh terkuatnya adalah (A): ada kata *yang* dan rangkaiannya panjang sehingga terkesan klausa. Tanpa predikat utama, ia tetap frasa.',
     },
   },
 ];

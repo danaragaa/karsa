@@ -1,6 +1,7 @@
 import type { SubtestCode } from '../../types/snbt';
 import type { SyllabusTopic, TopicTier } from '../../types/study';
-import { LBE_TOPICS } from './lbe.ts';
+import { LBE_ADVANCED_TOPICS } from './lbe-advanced.ts';
+import { LBE_CORE_TOPICS } from './lbe-core.ts';
 import { LBI_ADVANCED_TOPICS } from './lbi-advanced.ts';
 import { LBI_CORE_TOPICS } from './lbi-core.ts';
 import { PBM_ADVANCED_TOPICS } from './pbm-advanced.ts';
@@ -9,21 +10,24 @@ import { PK_ADVANCED_TOPICS } from './pk-advanced.ts';
 import { PK_CORE_TOPICS } from './pk-core.ts';
 import { PM_ADVANCED_TOPICS } from './pm-advanced.ts';
 import { PM_CORE_TOPICS } from './pm-core.ts';
-import { PPU_TOPICS } from './ppu.ts';
+import { PPU_ADVANCED_TOPICS } from './ppu-advanced.ts';
+import { PPU_CORE_TOPICS } from './ppu-core.ts';
 import { PU_ADVANCED_TOPICS } from './pu-advanced.ts';
 import { PU_CORE_TOPICS } from './pu-core.ts';
 
 export const SYLLABUS_TOPICS: readonly SyllabusTopic[] = [
   ...PU_CORE_TOPICS,
   ...PU_ADVANCED_TOPICS,
-  ...PPU_TOPICS,
+  ...PPU_CORE_TOPICS,
+  ...PPU_ADVANCED_TOPICS,
   ...PBM_CORE_TOPICS,
   ...PBM_ADVANCED_TOPICS,
   ...PK_CORE_TOPICS,
   ...PK_ADVANCED_TOPICS,
   ...LBI_CORE_TOPICS,
   ...LBI_ADVANCED_TOPICS,
-  ...LBE_TOPICS,
+  ...LBE_CORE_TOPICS,
+  ...LBE_ADVANCED_TOPICS,
   ...PM_CORE_TOPICS,
   ...PM_ADVANCED_TOPICS,
 ];

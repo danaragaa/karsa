@@ -78,7 +78,7 @@ export const PU_CORE_TOPICS: readonly SyllabusTopic[] = [
     ],
     workedExample: {
       prompt:
-        'Klaim: "Program makan siang bergizi di Sekolah X meningkatkan nilai ujian matematika sebesar 15%." Pernyataan mana yang paling MEMPERLEMAH klaim tersebut? (1) Sekolah X baru merenovasi kantin. (2) Pada semester yang sama, Sekolah X mewajibkan les tambahan matematika 4 jam per minggu.',
+        'Klaim: "Program makan siang bergizi di Sekolah X (data fiktif) meningkatkan nilai ujian matematika sebesar 15%." Pernyataan mana yang paling MEMPERLEMAH klaim tersebut? (1) Sekolah X baru merenovasi kantin. (2) Pada semester yang sama, Sekolah X mewajibkan les tambahan matematika 4 jam per minggu.',
       steps: [
         'Identifikasi hubungan sebab-akibat klaim: program makan siang ($X$) menyebabkan kenaikan nilai matematika ($Y$).',
         'Pernyataan (1) soal renovasi kantin tidak menjelaskan perubahan nilai ujian sehingga tidak relevan.',
@@ -92,29 +92,65 @@ export const PU_CORE_TOPICS: readonly SyllabusTopic[] = [
     id: 'pu-inti-modalitas-simpulan',
     subtest: 'PU',
     tier: 'inti',
-    title: 'Modalitas Simpulan: Pasti Benar, Pasti Salah & Tidak Dapat Disimpulkan',
+    title: 'Uji Batas Logis: Pasti Benar, Pasti Salah & Tidak Dapat Disimpulkan',
     summary:
-      'Soal evaluasi simpulan di PU menuntut ketelitian membedakan batas deduktif: **pasti benar** wajib dijamin 100% secara logis oleh premis, **pasti salah** wajib bertentangan langsung ($p \\land \\neg p$) dengan premis, sedangkan klaim yang tidak didukung maupun tidak dibantah premis berstatus **tidak dapat disimpulkan**.\n\nPada pertanyaan induktif yang menanyakan simpulan **paling mungkin benar**, pilih inferensi yang paling dekat dengan bukti teks tanpa memprediksi masa depan di luar dasar premis.',
+      'Label simpulan di PU adalah skala daya dukung premis, bukan selera. **Pasti benar** = benar di *semua* kemungkinan yang memenuhi premis. **Pasti salah** = salah di semua kemungkinan itu (bertabrakan langsung dengan premis). **Tidak dapat disimpulkan** = ada kemungkinan yang memenuhi premis dan membuat klaim benar, *sekaligus* ada yang membuatnya salah. Label **paling mungkin benar** hanya muncul pada soal induktif ("paling mungkin", "paling didukung") dan dibahas di topik berikutnya.\n\nSatu pertanyaan menentukan semuanya: *adakah satu skenario yang memenuhi SEMUA premis tetapi membuat klaim ini salah?* Ada $\\to$ bukan pasti benar. Tidak ada $\\to$ pasti benar.',
     keyFormulas: [
-      '**Pasti benar:** wajib bernilai benar pada 100% kemungkinan skenario yang memenuhi premis',
-      '**Pasti salah:** menghasilkan kontradiksi langsung ($p \\land \\neg p$) terhadap minimal satu pernyataan premis',
-      '**Tidak dapat disimpulkan:** klaim di luar jangkauan premis (bisa benar atau salah), jangan dilabeli "pasti salah"',
+      '**Uji skenario tandingan:** coba bangun 1 skenario yang memenuhi semua premis tetapi membuat klaim salah. Berhasil $\\to$ bukan pasti benar; gagal $\\to$ pasti benar',
+      '**Uji skenario pendukung:** coba bangun 1 skenario yang memenuhi semua premis dan membuat klaim benar. Gagal $\\to$ pasti salah; keduanya berhasil $\\to$ tidak dapat disimpulkan',
+      '**Kuantor jujur:** *semua, tidak ada, hanya, selalu* menuntut jaminan 100%; *sebagian, ada, cenderung* tidak pernah boleh dinaikkan menjadi *semua*',
+      '**Urutan eliminasi cepat:** (1) ada entitas/waktu/kelompok baru yang tidak disebut premis? (2) kuantor dinaikkan? (3) arah implikasi dibalik? (4) baru cek kontradiksi langsung',
     ],
     commonTraps: [
-      'Menjawab "pasti salah" untuk klaim baru yang sebenarnya hanya tidak dibahas di premis (seharusnya tidak dapat disimpulkan).',
-      'Memprediksi kejadian masa depan ("tahun depan pasti/cenderung naik") tanpa adanya premis tentang proyeksi masa depan.',
-      'Menganggap data satu kelompok/kelas otomatis berlaku "pasti benar" untuk kelompok lain di luar premis.',
+      'Melabeli klaim "pasti salah" hanya karena gagal membuktikannya benar; gagal membuktikan benar belum berarti terbukti salah (itu wilayah tidak dapat disimpulkan).',
+      'Terkecoh klaim yang terdengar masuk akal karena cocok dengan pengetahuan umum, padahal premis tidak menjaminnya (affirming the consequent atau denying the antecedent).',
+      'Menaikkan "sebagian" menjadi "semua", atau membaca "ada" sebagai "hanya", sehingga klaim yang sebenarnya hanya mungkin dianggap pasti.',
+      'Menganggap klaim tentang kelompok/waktu yang tidak disebut premis (kelas lain, tahun depan) otomatis pasti salah atau pasti benar.',
     ],
     workedExample: {
       prompt:
-        'Premis: "Semua peserta pelatihan di Kelas A mengumpulkan proyek akhir. Sebagian peserta Kelas A menggunakan bahasa Python, dan tidak ada peserta Kelas A yang mengumpulkan proyek akhir terlambat." Klasifikasikan: (I) Sebagian peserta Kelas A menggunakan Python dan mengumpulkan proyek akhir tidak terlambat. (II) Ada peserta Kelas A yang tidak mengumpulkan proyek akhir. (III) Sebagian peserta di Kelas B juga menggunakan bahasa Python.',
+        'Premis: "Semua kurir toko Mekar memakai helm. Sebagian kurir toko Mekar bertugas di wilayah utara. Tidak ada kurir yang bertugas di wilayah utara tanpa kartu identitas. Tika, seorang pegawai toko Mekar, memakai helm." Beri label: (I) Ada kurir toko Mekar di wilayah utara yang memakai helm dan membawa kartu identitas. (II) Ada kurir toko Mekar yang tidak memakai helm. (III) Tika adalah kurir toko Mekar.',
       steps: [
-        'Pernyataan (I) dijamin 100% oleh gabungan premis ("semua peserta Kelas A mengumpulkan proyek akhir tidak terlambat" dan "sebagian peserta Kelas A memakai Python"), sehingga **pasti benar**.',
-        'Pernyataan (II) adalah ingkaran langsung dari premis pertama ("Semua peserta Kelas A mengumpulkan proyek akhir"), sehingga menghasilkan kontradiksi dan berstatus **pasti salah**.',
-        'Pernyataan (III) membahas Kelas B yang sama sekali tidak disebut di premis (bisa benar, bisa salah), sehingga berstatus **tidak dapat disimpulkan** — bukan pasti salah.',
+        'Langkah 1 — Terjemahkan premis: kurir $\\to$ helm; sebagian kurir ada di utara; kurir di utara $\\to$ punya kartu; Tika pegawai dan berhelm.',
+        'Langkah 2 — (I): ambil kurir di utara (premis 2 menjamin ada). Ia berhelm (semua kurir berhelm) dan berkartu (premis 3). Skenario tandingan mustahil $\\to$ **pasti benar**.',
+        'Langkah 3 — (II): ingkaran langsung dari "Semua kurir berhelm". Skenario pendukung mustahil $\\to$ **pasti salah**.',
+        'Langkah 4 — (III): bangun dua dunia. Dunia 1: Tika kurir (berhelm, sesuai aturan). Dunia 2: Tika kasir yang kebetulan berhelm. Keduanya memenuhi premis $\\to$ **tidak dapat disimpulkan**.',
+        'Langkah 5 — Label "paling mungkin benar" tidak dipakai di sini karena soal ini deduktif: semua klaim bisa diputuskan lewat dua uji skenario.',
       ],
       answer: '(I) Pasti benar, (II) Pasti salah, (III) Tidak dapat disimpulkan.',
-      trapNote: 'Jangan pernah melabeli informasi yang tidak disebut di premis (seperti Kelas B) sebagai "pasti salah"; syarat "pasti salah" adalah kontradiksi langsung dengan premis.',
+      trapNote:
+        'Opsi (III) paling menjebak: "pegawai berhelm" terdengar mengarah ke "kurir". Padahal helm adalah syarat bagi kurir, bukan ciri khas kurir ($p \\implies q$ tidak sama dengan $q \\implies p$). Orang yang gagal membuktikan (III) benar sering langsung melabelinya pasti salah; keduanya sama-sama keliru.',
+    },
+  },
+  {
+    id: 'pu-inti-simpulan-paling-mungkin',
+    subtest: 'PU',
+    tier: 'inti',
+    title: 'Simpulan Paling Mungkin Benar & Bedah Opsi Pengecoh',
+    summary:
+      'Pada soal induktif, tidak ada opsi yang dijamin 100%. Pemenangnya adalah opsi dengan **kekuatan klaim setara kekuatan bukti**: tidak lebih berani dari data, tidak keluar dari cakupan data.\n\nSebagian besar pengecoh punya wajah yang bisa dikenali: kuantor terlalu kuat, lompat kelompok atau waktu, menyulap korelasi jadi sebab-akibat, atau benar menurut pengetahuan umum tetapi tidak ada di teks.',
+    keyFormulas: [
+      '**Skala kekuatan klaim:** *ada/sebagian/cenderung* < *mayoritas* < *semua/selalu/satu-satunya*. Opsi benar tidak boleh berada di atas skala bukti',
+      '**Cek CWKS pada tiap opsi:** **C**akupan kelompok sama? **W**aktu sama (tidak memprediksi)? **K**ausalitas diklaim tanpa bukti? **S**umber dari teks, bukan dari ingatan?',
+      '**Dua soal berbeda:** "pasti benar" menuntut jaminan; "paling mungkin benar" menuntut dukungan terkuat dibanding opsi lain, bukan jaminan',
+    ],
+    commonTraps: [
+      'Memilih opsi paling "menarik" yang menambahkan mekanisme sebab-akibat, padahal data hanya menunjukkan hubungan/korelasi.',
+      'Menggeneralisasi hasil sampel ke kelompok yang tidak disurvei (cabang lain, kota lain).',
+      'Menolak opsi yang benar dan hati-hati ("cenderung") hanya karena terlihat kurang tegas dibanding opsi berkuantor "semua".',
+    ],
+    workedExample: {
+      prompt:
+        'Data Simulasi: Survei kecil di cabang pusat sebuah perpustakaan kota mencatat 120 pelanggan. Sebanyak 90 orang meminjam buku fiksi, dan 63 dari 90 peminjam fiksi itu juga meminjam buku nonfiksi. Simpulan yang PALING MUNGKIN benar? (A) Semua pelanggan perpustakaan kota menyukai fiksi. (B) Bulan depan peminjam fiksi akan bertambah. (C) Peminjam fiksi dalam survei ini cenderung meminjam lebih dari satu jenis buku. (D) Membaca fiksi membuat orang tertarik pada nonfiksi. (E) Pelanggan cabang lain punya pola pinjam yang sama.',
+      steps: [
+        'Langkah 1 — Hitung bukti: $63 / 90 = 0{,}7$, jadi 7 dari 10 peminjam fiksi dalam survei juga meminjam nonfiksi.',
+        'Langkah 2 — Tentukan kekuatan bukti: "mayoritas, dalam sampel ini" — kuat, tetapi terbatas pada cabang pusat.',
+        'Langkah 3 — Saring dengan CWKS: (A) cakupan jebol ("semua pelanggan"); (B) waktu jebol (prediksi); (D) kausalitas tanpa bukti; (E) cakupan jebol ke cabang lain.',
+        'Langkah 4 — (C) lolos keempat uji: kuantor lunak ("cenderung"), cakupan terbatas pada peminjam fiksi di survei, dan didukung angka.',
+      ],
+      answer: '(C).',
+      trapNote:
+        'Opsi (D) paling menjebak karena angka 7 dari 10 memang terlihat mendukung. Padahal data hanya memperlihatkan dua kebiasaan muncul bersamaan; arah dan mekanisme "membuat tertarik" tidak pernah diukur.',
     },
   },
 ];

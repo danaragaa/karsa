@@ -20,7 +20,7 @@ export const LBI_ADVANCED_TOPICS: readonly SyllabusTopic[] = [
     ],
     workedExample: {
       prompt:
-        'Teks 1 menyoroti bahwa kendaraan listrik menurunkan emisi knalpot perkotaan hingga 40%. Teks 2 menekankan bahwa proses penambangan nikel baterai membutuhkan pengolahan limbah ketat agar tidak mencemari laut. Bagaimana hubungan kedua teks?',
+        'Teks 1 (Data Simulasi) menyoroti bahwa dalam studi kasusnya kendaraan listrik menurunkan emisi knalpot perkotaan hingga 40%. Teks 2 menekankan bahwa proses penambangan nikel baterai membutuhkan pengolahan limbah ketat agar tidak mencemari laut. Bagaimana hubungan kedua teks?',
       steps: [
         'Tentukan kesamaan topik: keduanya membahas kendaraan listrik.',
         'Bandingkan sudut pandang: Teks 1 fokus manfaat hilir (emisi udara), Teks 2 fokus tantangan hulu (limbah baterai).',
@@ -57,6 +57,37 @@ export const LBI_ADVANCED_TOPICS: readonly SyllabusTopic[] = [
       ],
       answer: 'Terumbu karang kehilangan warna dan sumber nutrisi utamanya.',
       trapNote: 'Pada teks sains, bedakan ketat antara pemicu awal (suhu naik), akibat langsung (hilang warna & nutrisi), dan dampak akhir (rentan mati).',
+    },
+  },
+  {
+    id: 'lbi-hots-sejarah-sosiogeografi',
+    subtest: 'LBI',
+    tier: 'hots',
+    title: 'Bacaan Sejarah & Sosiogeografi: Kronologi, Sebab-Akibat & Keruangan',
+    summary:
+      'Bacaan **sejarah** menuntut urutan waktu dan sebab-akibat berlapis: kondisi jangka panjang, pemicu langsung, lalu dampak lanjutan. Bacaan **sosiogeografi** menuntut hubungan ruang (letak, iklim, relief, perairan) dengan perilaku sosial-ekonomi (mata pencaharian, permukiman, migrasi).\n\nTeks bisa memakai kilas balik, sehingga urutan penyebutan belum tentu urutan kejadian. Semua tokoh, tempat, dan angka pada contoh latihan ini fiktif dan berlabel **Data Simulasi**.',
+    keyFormulas: [
+      '**Garis waktu mini:** tulis tahun/periode dan peristiwa berdampingan; jawab soal urutan dan selang waktu dari garis itu, bukan dari ingatan sejarah',
+      '**Tiga lapis sebab:** sebab jangka panjang $\\to$ pemicu langsung $\\to$ dampak lanjutan; soal "penyebab langsung" menunjuk lapis kedua',
+      '**Rantai keruangan:** faktor fisik (relief, iklim, perairan) $\\to$ pilihan mata pencaharian atau permukiman $\\to$ pola sosial-ekonomi; periksa arah panah',
+      '**Aturan otoritas teks:** fakta sejarah atau geografi yang kamu ingat tetapi tidak ada di teks tidak boleh dipakai untuk menolak atau memilih opsi',
+    ],
+    commonTraps: [
+      'Memakai pengetahuan sejarah dari luar teks (tahun, tokoh) untuk menolak opsi yang sebenarnya sesuai teks.',
+      'Menyamakan urutan penyebutan dengan urutan kejadian padahal teks memakai kilas balik.',
+      'Menukar sebab jangka panjang, pemicu langsung, dan dampak dalam satu rantai.',
+      'Menggeneralisasi kasus satu daerah ke seluruh wilayah.',
+    ],
+    workedExample: {
+      prompt:
+        'Teks fiktif (angka = Data Simulasi): "Pelabuhan Teluk Marau pernah menjadi pusat perdagangan rempah di kepulauan fiktif Nusa Arung. Pada 1810, pendangkalan teluk membuat kapal besar tidak dapat bersandar. Pedagang kemudian memindahkan kegiatan ke Pelabuhan Karang Biru, sehingga penduduk Marau turun dari 12.000 jiwa (1800) menjadi 4.000 jiwa (1850). Pendangkalan itu sebelumnya dipercepat oleh pembukaan hutan di hulu sungai pada 1790-an." Apa penyebab langsung turunnya penduduk Marau, dan apa faktor yang lebih awal?',
+      steps: [
+        'Langkah 1 — Susun garis waktu: 1790-an hutan hulu dibuka $\\to$ pendangkalan dipercepat $\\to$ 1810 kapal besar tidak dapat bersandar $\\to$ pedagang pindah ke Karang Biru $\\to$ penduduk turun (12.000 pada 1800 menjadi 4.000 pada 1850).',
+        'Langkah 2 — Tentukan lapisan: pembukaan hutan = sebab awal; kapal tidak dapat bersandar = pemicu langsung; perpindahan pedagang dan turunnya penduduk = dampak.',
+        'Langkah 3 — Jawab sesuai soal: penyebab langsung adalah kapal besar tidak dapat bersandar sehingga perdagangan berpindah; faktor awalnya adalah pembukaan hutan di hulu.',
+      ],
+      answer: 'Penyebab langsung: kapal besar tidak dapat bersandar sehingga pedagang pindah ke Karang Biru. Faktor awal: pembukaan hutan di hulu sungai pada 1790-an mempercepat pendangkalan.',
+      trapNote: 'Kalimat tentang pembukaan hutan ditulis paling akhir meski kejadiannya paling awal (kilas balik). Peserta yang mengikuti urutan penyebutan akan menjadikannya dampak, padahal ia sebab awal.',
     },
   },
 ];

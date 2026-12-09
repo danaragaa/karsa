@@ -5,29 +5,61 @@ export const LBI_CORE_TOPICS: readonly SyllabusTopic[] = [
     id: 'lbi-fondasi-ide-pokok',
     subtest: 'LBI',
     tier: 'fondasi',
-    title: 'Gagasan Utama, Pernyataan Sesuai & Scanning',
+    title: 'Scanning Fakta, Angka & Pernyataan Sesuai Teks',
     summary:
-      'Bacaan LBI panjang dan menyita waktu jika dibaca kata per kata dari awal. Baca **pertanyaannya lebih dulu**, tandai kata kunci spesifik (angka, nama lembaga, istilah khusus), lalu pindai (*scanning*) paragraf yang memuat kata kunci tersebut.\n\nGagasan utama mencakup keseluruhan isi bacaan/paragraf: tidak terlalu sempit (hanya detail 1 kalimat) dan tidak terlalu luas (melebar keluar topik teks).',
+      'Teknik **scanning** hanya untuk soal yang jawabannya berupa **fakta atau detail**: angka, nama, istilah, tahun, urutan, atau pernyataan yang "sesuai teks". Baca **pertanyaan lebih dulu**, tandai kata kunci spesifik, pindai teks sampai menemukannya, lalu baca satu kalimat sebelum dan sesudahnya untuk memastikan konteks.\n\nScanning tidak cocok untuk gagasan utama, sikap penulis, atau sintesis. Untuk soal semacam itu, pakai pemetaan struktur paragraf di topik berikutnya.',
     keyFormulas: [
-      '**Alur cepat LBI:** baca soal $\\to$ cari kata kunci di teks $\\to$ baca 1 kalimat sebelum & sesudah kata kunci',
-      '**Rumus gagasan utama:** $\\text{Topik yang dibahas} + \\text{Sudut pandang/pesan utama penulis}$',
-      '**Uji pernyataan sesuai:** cocokkan detail kuantitas ("sebagian", "meningkat", "hanya") secara persis dengan teks',
+      '**Alur scanning:** soal $\\to$ kata kunci (angka/nama/istilah) $\\to$ cari di teks $\\to$ baca 1 kalimat sebelum dan sesudah $\\to$ cocokkan persis',
+      '**Penanda kuantitas:** bandingkan persis kata *sebagian, sebagian besar, semua, hanya, meningkat, menurun, rata-rata* dengan teks',
+      '**Hitung ulang:** untuk selisih, rata-rata, atau persentase, hitung dari angka di teks, bukan dari ringkasan opsi',
+      '**Waspada parafrasa:** kata kunci soal sering diganti padanannya di teks (*menurun* $\\leftrightarrow$ *berkurang*); cari juga padanannya',
     ],
     commonTraps: [
-      'Memilih opsi yang kata-katanya persis sama dengan teks, tetapi salah satu kata kuncinya dibalik ("meningkat" diubah jadi "menurun", atau "sebagian" jadi "seluruh").',
-      'Memilih kalimat detail pendukung sebagai gagasan utama seluruh bacaan.',
+      'Memilih opsi yang kata-katanya persis sama dengan teks, tetapi satu kata kuncinya dibalik ("meningkat" menjadi "menurun", "sebagian" menjadi "seluruh").',
+      'Mencampur angka dua kelompok atau dua tahun yang berdekatan di paragraf yang sama.',
       'Menghabiskan lebih dari 2 menit membaca seluruh teks sebelum tahu apa yang ditanyakan soal.',
     ],
     workedExample: {
       prompt:
-        'Paragraf: "Sebagian besar petani kopi di Dataran Tinggi Gayo kini beralih ke teknik jemur rumah kaca. Cara ini memangkas waktu pengeringan dari 14 hari menjadi 7 hari sekaligus menjaga kadar air tetap stabil saat hujan." Gagasan utama paragraf tersebut adalah?',
+        'Teks ilustrasi latihan (Data Simulasi): "Pada 2023, koperasi tani Sumber Rejeki mengumpulkan 480 ton gabah dari 60 anggota. Pada 2024, anggota bertambah menjadi 75 orang, tetapi gabah terkumpul turun menjadi 450 ton karena kemarau." Berapa rata-rata gabah per anggota pada 2024, dan bagaimana dibandingkan 2023?',
       steps: [
-        'Temukan topik yang dibahas di kedua kalimat: peralihan petani kopi Gayo ke teknik jemur rumah kaca.',
-        'Kalimat kedua hanya merinci manfaat (waktu 14 $\\to$ 7 hari dan stabilitas kadar air) sebagai kalimat penjelas.',
-        'Satukan topik + pesan inti: penerapan teknik jemur rumah kaca oleh petani kopi Gayo beserta keunggulannya.',
+        'Langkah 1 — Tandai kata kunci soal: "rata-rata", "per anggota", "2024", "dibandingkan 2023".',
+        'Langkah 2 — Scan angka 2023: $480 / 60 = 8$ ton per anggota.',
+        'Langkah 3 — Scan angka 2024: $450 / 75 = 6$ ton per anggota.',
+        'Langkah 4 — Bandingkan: 6 < 8, jadi rata-rata per anggota turun 2 ton walau jumlah anggota bertambah.',
       ],
-      answer: 'Peralihan petani kopi Gayo ke teknik pengeringan rumah kaca yang lebih cepat dan stabil.',
-      trapNote: 'Jangan pilih opsi yang terlalu sempit seperti "Kadar air kopi Gayo saat hujan" karena itu hanya sebagian kecil detail.',
+      answer: '6 ton per anggota; turun 2 ton dari 8 ton pada 2023.',
+      trapNote: 'Pengecoh paling menjebak adalah opsi "karena anggota bertambah, hasil per anggota meningkat". Penambahan anggota benar, tetapi menaikkan total tidak otomatis menaikkan rata-rata; teks justru menyebut gabah turun.',
+    },
+  },
+  {
+    id: 'lbi-inti-peta-struktur-paragraf',
+    subtest: 'LBI',
+    tier: 'inti',
+    title: 'Peta Struktur Paragraf: Gagasan Utama, Sikap Penulis & Transisi',
+    summary:
+      'Gagasan utama, sikap penulis, dan sintesis dicari lewat **peta struktur**, bukan scanning kata kunci. Beri label fungsi tiap kalimat: **U** (utama), **P** (penjelas), **C** (contoh), **S** (simpulan/penegasan). Gagasan utama adalah kalimat atau gagasan yang diterangkan oleh kalimat lain.\n\nPosisinya bisa di awal (deduktif), di akhir (induktif), di awal dan akhir (campuran), atau tersirat. Penanda transisi menunjukkan bobot tiap kalimat: *namun* membelokkan arah, *misalnya* menurunkan bobot (contoh), *jadi/dengan demikian* menaikkan bobot (simpulan).',
+    keyFormulas: [
+      '**Peta fungsi kalimat:** label U/P/C/S pada tiap kalimat; U adalah gagasan yang ditopang kalimat lain',
+      '**Penanda transisi:** *namun/tetapi* (belok), *misalnya/seperti* (contoh), *jadi/oleh karena itu/dengan demikian* (simpulan), *selain itu* (tambahan setara)',
+      '**Rumus gagasan utama:** topik + pernyataan penulis tentang topik itu; uji apakah semua kalimat lain menopangnya dan tidak lebih luas dari isi teks',
+      '**Sikap penulis:** kumpulkan kata bermuatan nilai (*memprihatinkan, patut diapresiasi, sekadar*), lalu tentukan mendukung, mengkritik, atau netral',
+    ],
+    commonTraps: [
+      'Menganggap kalimat pertama otomatis gagasan utama padahal sering hanya latar atau pengantar.',
+      'Memilih contoh atau detail yang menarik sebagai gagasan utama paragraf.',
+      'Menyamakan sikap narasumber yang dikutip dengan sikap penulis.',
+    ],
+    workedExample: {
+      prompt:
+        'Paragraf: "(1) Di Desa Karang Asri, pasar pagi sempat sepi. (2) Pedagang mengeluh pembeli beralih ke toko daring. (3) Pengurus pasar mencoba memperpanjang jam buka hingga malam, tetapi pengunjung tidak bertambah. (4) Barulah setelah pedagang menyediakan layanan antar dan pembayaran nontunai, pengunjung kembali ramai. (5) Dengan demikian, pasar tradisional bertahan bukan karena menolak teknologi, melainkan karena mau beradaptasi." Apa gagasan utamanya?',
+      steps: [
+        'Langkah 1 — Beri label: (1) latar, (2) masalah, (3) percobaan gagal, (4) solusi yang berhasil, (5) simpulan.',
+        'Langkah 2 — Baca penanda: *tetapi* pada (3) membelokkan; *Dengan demikian* pada (5) menandai simpulan, jadi (5) memegang bobot tertinggi.',
+        'Langkah 3 — Uji: (1)–(4) semuanya menjadi bukti bagi (5), sehingga gagasan utama berada di akhir paragraf (induktif).',
+      ],
+      answer: 'Pasar tradisional bertahan karena mau beradaptasi dengan teknologi, bukan menolaknya.',
+      trapNote: 'Opsi "Pasar pagi Karang Asri sempat sepi" paling menjebak karena berasal dari kalimat pertama. Itu hanya latar masalah, bukan hal yang ditegaskan penulis.',
     },
   },
   {
