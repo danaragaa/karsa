@@ -198,7 +198,7 @@ export function SourceInputSection({
                 <div className="min-w-0">
                   <p className="text-xs font-semibold text-[#1D2042] truncate">{attachment.fileName}</p>
                   <p className="text-[11px] text-[#7B84A6] tabular-nums">
-                    {formatBytes(attachment.sizeBytes)} · siap dikirim ke Gemini
+                    {formatBytes(attachment.sizeBytes)} · siap dikirim ke AI
                   </p>
                 </div>
               </div>

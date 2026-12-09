@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import type { AiSettings } from '../db/ai-settings';
+import type { AiProviderProfile } from '../utils/ai/ai-types';
+import { hasProviderAccess } from '../utils/ai/ai-presets';
 import { saveTryoutWorkspace } from '../db/tryout-workspaces';
 import type { SubtestCode } from '../types/snbt';
 import type { TryoutDifficulty, TryoutSlot, TryoutWorkspaceRecord } from '../types/tryout';
-import { generatePackageWithGemini } from '../utils/gemini-client';
+import { generateAiPackage } from '../utils/gemini-client';
 import { buildSnbtGeneratorPrompt, createSeedSuffix, type GeneratorConfig } from '../utils/snbt-blueprint';
 import { appendBatchToSlot } from '../utils/tryout-assembler';
 import { computeNextSlotBatch, getWorkspaceProgress } from '../utils/tryout-presets';
@@ -40,7 +41,7 @@ function buildBatchConfig(
 
 interface UseTryoutBuilderQueueParams {
   workspace: TryoutWorkspaceRecord | null;
-  aiSettings: AiSettings;
+  profile: AiProviderProfile;
   onWorkspaceChange: (ws: TryoutWorkspaceRecord) => void;
   onNotice: (msg: string) => void;
   onRequireApiKey: () => void;
@@ -48,7 +49,7 @@ interface UseTryoutBuilderQueueParams {
 
 export function useTryoutBuilderQueue({
   workspace,
-  aiSettings,
+  profile,
   onWorkspaceChange,
   onNotice,
   onRequireApiKey,
@@ -78,9 +79,8 @@ export function useTryoutBuilderQueue({
 
     const seed = createSeedSuffix();
     const cfg = buildBatchConfig(slot, currentWs.difficulty, plan.count, seed, plan.subBlockFocus);
-    const outcome = await generatePackageWithGemini({
-      apiKey: aiSettings.apiKey,
-      modelId: aiSettings.modelId,
+    const outcome = await generateAiPackage({
+      profile,
       config: cfg,
       prompt: buildSnbtGeneratorPrompt(cfg),
       attachment: null,
@@ -112,7 +112,7 @@ export function useTryoutBuilderQueue({
 
   const generateSingleSlot = async (subtest: SubtestCode) => {
     if (!workspace) return;
-    if (!aiSettings.apiKey.trim()) {
+    if (!hasProviderAccess(profile)) {
       onRequireApiKey();
       return;
     }
@@ -140,7 +140,7 @@ export function useTryoutBuilderQueue({
 
   const autoFillAllApi = async () => {
     if (!workspace) return;
-    if (!aiSettings.apiKey.trim()) {
+    if (!hasProviderAccess(profile)) {
       onRequireApiKey();
       return;
     }

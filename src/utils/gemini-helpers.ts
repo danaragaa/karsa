@@ -1,6 +1,7 @@
+import type { AiErrorCode } from './ai/ai-types.ts';
 import type { ExtractedPackageResult } from './json-extractor.ts';
 import type { ValidationIssue } from './package-validator.ts';
-import type { GeneratorConfig, GeneratorSourceType } from './snbt-blueprint.ts';
+import type { GeneratorConfig } from './snbt-blueprint.ts';
 
 export interface GeminiAttachment {
   fileName: string;
@@ -11,18 +12,7 @@ export interface GeminiAttachment {
 
 export type GeminiStage = 'generating' | 'validating' | 'repairing';
 
-export type GeminiErrorCode =
-  | 'INVALID_SOURCE'
-  | 'INVALID_KEY'
-  | 'QUOTA_EXCEEDED'
-  | 'MODEL_NOT_FOUND'
-  | 'YOUTUBE_UNSUPPORTED'
-  | 'MAX_TOKENS'
-  | 'TIMEOUT'
-  | 'ABORTED'
-  | 'NETWORK_ERROR'
-  | 'SCHEMA_INVALID'
-  | 'API_ERROR';
+export type GeminiErrorCode = AiErrorCode | 'SCHEMA_INVALID';
 
 export interface GeminiFailure {
   ok: false;
@@ -107,86 +97,6 @@ export function validateSourceBeforeApi(
     };
   }
   return null;
-}
-
-export function mapGeminiHttpError(
-  status: number,
-  rawBody: string,
-  sourceType: GeneratorSourceType,
-): GeminiFailure {
-  let apiMessage = '';
-  let apiStatus = '';
-  try {
-    const parsed = JSON.parse(rawBody) as {
-      error?: { message?: string; status?: string };
-    };
-    apiMessage = parsed.error?.message ?? '';
-    apiStatus = parsed.error?.status ?? '';
-  } catch {
-    apiMessage = rawBody.slice(0, 180);
-  }
-
-  const combined = `${apiStatus} ${apiMessage}`.toLowerCase();
-
-  if (status === 429 || combined.includes('resource_exhausted') || combined.includes('quota')) {
-    return {
-      ok: false,
-      code: 'QUOTA_EXCEEDED',
-      message:
-        'Kuota gratis Gemini API sedang habis atau terkena batas kecepatan (429). Kamu bisa lanjut gratis lewat Salin Prompt.',
-      canFallbackToManual: true,
-    };
-  }
-
-  if (
-    status === 401 ||
-    combined.includes('api_key_invalid') ||
-    combined.includes('api key not valid') ||
-    (status === 403 && !combined.includes('youtube') && !combined.includes('video'))
-  ) {
-    return {
-      ok: false,
-      code: 'INVALID_KEY',
-      message: 'API Key Gemini tidak valid atau tidak memiliki izin. Periksa kembali di Pengaturan AI.',
-      canFallbackToManual: false,
-    };
-  }
-
-  if (status === 404 || combined.includes('not_found')) {
-    return {
-      ok: false,
-      code: 'MODEL_NOT_FOUND',
-      message:
-        'Model Gemini tidak ditemukan (404). Pilih preset model lain atau perbaiki Custom Model ID di Pengaturan AI.',
-      canFallbackToManual: false,
-    };
-  }
-
-  if (
-    sourceType === 'youtube_url' &&
-    (status === 400 || status === 403) &&
-    (combined.includes('youtube') ||
-      combined.includes('video') ||
-      combined.includes('file_uri') ||
-      combined.includes('inaccessible'))
-  ) {
-    return {
-      ok: false,
-      code: 'YOUTUBE_UNSUPPORTED',
-      message:
-        'Video YouTube ini tidak bisa diakses langsung oleh API (mungkin privat/terbatas). Salin prompt & lanjutkan lewat Mode Gratis.',
-      canFallbackToManual: true,
-    };
-  }
-
-  return {
-    ok: false,
-    code: 'API_ERROR',
-    message: apiMessage
-      ? `Permintaan Gemini gagal (${status}): ${apiMessage}`
-      : `Permintaan Gemini gagal dengan status HTTP ${status}.`,
-    canFallbackToManual: true,
-  };
 }
 
 export function buildGeminiRepairPrompt(rawOutput: string, errors: ValidationIssue[]): string {

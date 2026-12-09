@@ -1,8 +1,6 @@
 import type { Passage, Question, UserAnswer } from '../types/snbt';
-import { mapGeminiHttpError } from './gemini-helpers.ts';
-
-const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-const REEXPLAIN_TIMEOUT_MS = 60_000;
+import { generateAiText } from './ai/ai-client.ts';
+import { asAiError, type AiProviderProfile } from './ai/ai-types.ts';
 
 export interface ReexplainPromptInput {
   question: Question;
@@ -12,8 +10,7 @@ export interface ReexplainPromptInput {
 
 export interface ReexplainRequestParams {
   prompt: string;
-  apiKey: string;
-  modelId: string;
+  profile: AiProviderProfile;
   signal?: AbortSignal;
 }
 
@@ -95,77 +92,12 @@ export function buildReexplainPrompt({
   return sections.join('\n');
 }
 
-export async function requestReexplainViaGemini({
-  prompt,
-  apiKey,
-  modelId,
-  signal,
-}: ReexplainRequestParams): Promise<ReexplainOutcome> {
-  const key = apiKey.trim();
-  if (!key) {
-    return {
-      ok: false,
-      code: 'NO_API_KEY',
-      message: 'API Key Gemini belum diatur — gunakan Salin Prompt (Gratis).',
-    };
-  }
-  if (signal?.aborted) {
-    return { ok: false, code: 'ABORTED', message: 'Permintaan dibatalkan.' };
-  }
-
-  const cleanModel = modelId.trim().replace(/^models\//i, '') || 'gemini-4-hydrogen';
-  const controller = new AbortController();
-  let timedOut = false;
-  const timerId = setTimeout(() => {
-    timedOut = true;
-    controller.abort();
-  }, REEXPLAIN_TIMEOUT_MS);
-  const onAbort = () => controller.abort();
-  signal?.addEventListener('abort', onAbort, { once: true });
-
+export async function requestReexplain({ prompt, profile, signal }: ReexplainRequestParams): Promise<ReexplainOutcome> {
   try {
-    const res = await fetch(
-      `${GEMINI_API_BASE}/${encodeURIComponent(cleanModel)}:generateContent`,
-      {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': key },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.4 },
-        }),
-        signal: controller.signal,
-      },
-    );
-    const rawBody = await res.text();
-    if (!res.ok) {
-      const mapped = mapGeminiHttpError(res.status, rawBody, 'text');
-      return { ok: false, code: mapped.code, message: mapped.message };
-    }
-    const data = JSON.parse(rawBody) as {
-      candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[];
-    };
-    const text = (data.candidates?.[0]?.content?.parts ?? [])
-      .filter((part) => !part.thought && typeof part.text === 'string')
-      .map((part) => part.text ?? '')
-      .join('')
-      .trim();
-    if (!text) {
-      return { ok: false, code: 'API_ERROR', message: 'Gemini mengembalikan respons kosong.' };
-    }
+    const text = await generateAiText(profile, { userPrompt: prompt, temperature: 0.4, signal });
     return { ok: true, text };
-  } catch {
-    if (signal?.aborted) {
-      return { ok: false, code: 'ABORTED', message: 'Permintaan dibatalkan.' };
-    }
-    return {
-      ok: false,
-      code: timedOut ? 'TIMEOUT' : 'NETWORK_ERROR',
-      message: timedOut
-        ? 'Waktu tunggu Gemini habis — kamu bisa pakai Salin Prompt (Gratis).'
-        : 'Tidak dapat terhubung ke Gemini (offline) — gunakan Salin Prompt (Gratis).',
-    };
-  } finally {
-    clearTimeout(timerId);
-    signal?.removeEventListener('abort', onAbort);
+  } catch (cause) {
+    const { code, message } = asAiError(cause);
+    return { ok: false, code, message };
   }
 }

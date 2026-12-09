@@ -10,11 +10,12 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import type { AiSettings } from '../../db/ai-settings';
+import { hasProviderAccess } from '../../utils/ai/ai-presets';
+import type { AiProviderProfile } from '../../utils/ai/ai-types';
 import type { GeminiFailure, GeminiStage } from '../../utils/gemini-helpers';
 
 interface AutoGeneratePanelProps {
-  aiSettings: AiSettings;
+  profile: AiProviderProfile;
   builtPrompt: string;
   attachedFileName?: string;
   isGenerating: boolean;
@@ -32,13 +33,13 @@ interface AutoGeneratePanelProps {
 }
 
 const STAGE_LABEL: Record<GeminiStage, string> = {
-  generating: 'Menghubungi Gemini & menyusun soal SNBT...',
+  generating: 'Menghubungi AI & menyusun soal SNBT...',
   validating: 'Memvalidasi format JSON SNBT...',
   repairing: 'Memperbaiki struktur JSON otomatis (1/1)...',
 };
 
 export function AutoGeneratePanel({
-  aiSettings,
+  profile,
   builtPrompt,
   attachedFileName,
   isGenerating,
@@ -54,7 +55,7 @@ export function AutoGeneratePanel({
   onCopyPrompt,
   onFallbackToManual,
 }: AutoGeneratePanelProps) {
-  const hasApiKey = aiSettings.apiKey.trim().length > 0;
+  const hasAccess = hasProviderAccess(profile);
   const isSettingsError =
     apiError?.code === 'INVALID_KEY' || apiError?.code === 'MODEL_NOT_FOUND';
   const fallbackLabel =
@@ -70,10 +71,10 @@ export function AutoGeneratePanel({
       <div className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-[#1D2042]">
-            Jalur A · Otomatis (Gemini API)
+            Jalur A · Otomatis ({profile.name})
           </h2>
           <span className="text-[11px] font-medium text-[#7B84A6] truncate max-w-35">
-            {aiSettings.modelId}
+            {profile.model}
           </span>
         </div>
 
@@ -91,8 +92,8 @@ export function AutoGeneratePanel({
             )}
             {isGenerating
               ? 'Membuat Soal...'
-              : hasApiKey
-                ? 'Buat Otomatis (Gemini API)'
+              : hasAccess
+                ? 'Buat Otomatis'
                 : 'Atur API Key & Buat Otomatis'}
           </button>
 
@@ -100,7 +101,7 @@ export function AutoGeneratePanel({
             <button
               type="button"
               onClick={onCancelAuto}
-              aria-label="Batalkan proses Gemini"
+              aria-label="Batalkan pembuatan soal"
               className="clay-btn px-3.5 py-3 text-xs font-semibold text-[#DC2626] inline-flex items-center gap-1 shrink-0"
             >
               <X size={15} strokeWidth={2} />

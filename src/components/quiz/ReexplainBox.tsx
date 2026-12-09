@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Check, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
-import { getAiSettings } from '../../db/ai-settings';
+import { getActiveAiProfile } from '../../utils/ai/ai-storage';
+import { hasProviderAccess } from '../../utils/ai/ai-presets';
 import type { Passage, Question, UserAnswer } from '../../types/snbt';
 import { copyTextWithFallback } from '../../utils/gemini-helpers';
 import {
   buildReexplainPrompt,
-  requestReexplainViaGemini,
+  requestReexplain,
 } from '../../utils/reexplain-helper';
 import { MathText } from '../math/MathText';
 
@@ -60,10 +61,16 @@ export function ReexplainBox({ question, passage, userAnswer }: ReexplainBoxProp
     setErrorMsg(null);
     setCopiedNotice(null);
 
-    const settings = await getAiSettings();
-    if (!settings.apiKey) {
+    let profile;
+    try {
+      profile = await getActiveAiProfile();
+    } catch {
+      setErrorMsg('Profil AI gagal dibaca dari penyimpanan perangkat.');
+      return;
+    }
+    if (!hasProviderAccess(profile)) {
       await handleCopyPrompt(
-        'Kunci API Gemini belum diisi — perintah Jelaskan Ulang langsung disalin untuk ditempel ke AI gratis.',
+        'Kunci API belum diisi — perintah Jelaskan Ulang langsung disalin untuk ditempel ke AI gratis.',
       );
       return;
     }
@@ -73,10 +80,9 @@ export function ReexplainBox({ question, passage, userAnswer }: ReexplainBoxProp
     abortRef.current = controller;
     setLoading(true);
 
-    const outcome = await requestReexplainViaGemini({
+    const outcome = await requestReexplain({
       prompt,
-      apiKey: settings.apiKey,
-      modelId: settings.modelId,
+      profile,
       signal: controller.signal,
     });
 

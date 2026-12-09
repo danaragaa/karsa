@@ -1,40 +1,43 @@
 import { useState } from 'react';
 import { CheckCircle2, Eye, EyeOff, KeyRound, Trash2, Wifi } from 'lucide-react';
-import {
-  clearApiKey,
-  GEMINI_MODEL_PRESETS,
-  normalizeModelId,
-  saveAiSettings,
-  type AiSettings,
-} from '../../db/ai-settings';
-import { testGeminiConnection } from '../../utils/gemini-client';
+import { clearApiKey, GEMINI_MODEL_PRESETS, normalizeModelId, saveAiSettings, type AiSettings } from '../../db/ai-settings';
+import { testProviderConnection } from '../../utils/ai/ai-client';
+import { DEFAULT_GEMINI_PROFILE, hasProviderAccess } from '../../utils/ai/ai-presets';
+import { saveAiProfile } from '../../utils/ai/ai-storage';
+import type { AiProviderProfile } from '../../utils/ai/ai-types';
 import { BottomSheet } from '../clay/BottomSheet';
 
 interface AiSettingsModalProps {
-  settings: AiSettings;
-  onSaved: (next: AiSettings) => void;
+  settings: AiProviderProfile | AiSettings;
+  onSaved?: (next: AiProviderProfile | AiSettings) => void;
   onClose: () => void;
 }
 
 export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalProps) {
-  const [apiKey, setApiKey] = useState(settings.apiKey);
-  const [modelId, setModelId] = useState(settings.modelId);
+  const legacySettings = !('protocol' in settings);
+  const profile = legacySettings
+    ? { ...DEFAULT_GEMINI_PROFILE, apiKey: settings.apiKey, model: settings.modelId }
+    : settings;
+  const [apiKey, setApiKey] = useState(profile.apiKey);
+  const [modelId, setModelId] = useState(profile.model);
   const [showKey, setShowKey] = useState(false);
   const [testing, setTesting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [testFeedback, setTestFeedback] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const isGemini = profile.protocol === 'gemini';
+  const normalizedDraft = isGemini ? normalizeModelId(modelId) : modelId.trim();
+  const draft = { ...profile, apiKey: apiKey.trim(), model: normalizedDraft };
 
   const handleTest = async () => {
     if (testing) return;
     setTesting(true);
     setTestFeedback(null);
     try {
-      const res = await testGeminiConnection(apiKey, modelId);
-      setTestFeedback(
-        res.ok
-          ? { ok: true, text: `Koneksi berhasil · Model ${res.modelId} siap digunakan.` }
-          : { ok: false, text: res.message },
-      );
+      await testProviderConnection(draft);
+      setTestFeedback({ ok: true, text: 'Koneksi berhasil · Model ' + draft.model + ' ditemukan.' });
+    } catch (error) {
+      setTestFeedback({ ok: false, text: error instanceof Error ? error.message : 'Tes koneksi gagal.' });
     } finally {
       setTesting(false);
     }
@@ -44,9 +47,11 @@ export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalP
     if (saving) return;
     setSaving(true);
     try {
-      const saved = await saveAiSettings({ apiKey, modelId });
-      onSaved(saved);
+      const saved = legacySettings ? await saveAiSettings({ apiKey, modelId }) : await saveAiProfile(draft);
+      onSaved?.(saved);
       onClose();
+    } catch {
+      setTestFeedback({ ok: false, text: 'Pengaturan gagal disimpan di perangkat.' });
     } finally {
       setSaving(false);
     }
@@ -56,22 +61,25 @@ export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalP
     if (saving) return;
     setSaving(true);
     try {
-      const next = await clearApiKey();
+      const saved = legacySettings
+        ? await clearApiKey()
+        : await saveAiProfile({ ...profile, apiKey: '' });
       setApiKey('');
       setTestFeedback(null);
-      onSaved(next);
+      onSaved?.(saved);
+    } catch {
+      setTestFeedback({ ok: false, text: 'API key gagal dihapus dari perangkat.' });
     } finally {
       setSaving(false);
     }
   };
 
-  const normalizedDraft = normalizeModelId(modelId);
-  const activePreset = GEMINI_MODEL_PRESETS.find((p) => p.id === normalizedDraft);
+  const activePreset = isGemini && GEMINI_MODEL_PRESETS.find((p) => p.id === normalizedDraft);
 
   return (
     <BottomSheet
-      ariaLabel="Pengaturan AI Gemini"
-      title="Pengaturan Gemini AI"
+      ariaLabel={'Pengaturan ' + profile.name}
+      title={'Pengaturan ' + profile.name}
       leading={
         <span className="clay-inset w-9 h-9 rounded-xl flex items-center justify-center text-[#5D6BFF] shrink-0">
           <KeyRound size={17} strokeWidth={1.75} />
@@ -82,7 +90,7 @@ export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalP
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="gemini-api-key-input" className="text-xs font-semibold text-[#1D2042]">
-            Gemini API Key (Google AI Studio)
+            API Key ({profile.name})
           </label>
           <div className="relative">
             <input
@@ -95,7 +103,7 @@ export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalP
               }}
               autoComplete="off"
               spellCheck={false}
-              placeholder="AIza..."
+              placeholder={isGemini ? 'AIza...' : 'API key'}
               className="reading-surface w-full pl-3.5 pr-11 py-2.5 text-sm text-[#1D2042] placeholder:text-[#7B84A6] focus:outline-none focus:ring-2 focus:ring-[#5D6BFF]/40"
             />
             <button
@@ -108,14 +116,14 @@ export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalP
             </button>
           </div>
           <p className="text-[11px] leading-relaxed text-[#7B84A6]">
-            Disimpan 100% lokal di perangkat ini (IndexedDB). Tidak pernah dikirim ke server lain selain Google Gemini API.
+            Key disimpan di perangkat ini dan digunakan untuk menghubungi {profile.name}.
           </p>
         </div>
 
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold text-[#1D2042]">Model Gemini</span>
+          <span className="text-xs font-semibold text-[#1D2042]">Model {profile.name}</span>
           <div className="flex flex-wrap gap-2">
-            {GEMINI_MODEL_PRESETS.map((preset) => (
+            {isGemini && GEMINI_MODEL_PRESETS.map((preset) => (
               <button
                 key={preset.id}
                 type="button"
@@ -150,7 +158,7 @@ export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalP
                 if (testFeedback) setTestFeedback(null);
               }}
               spellCheck={false}
-              placeholder="gemini-4-hydrogen"
+              placeholder={profile.model}
               className="reading-surface w-full px-3.5 py-2 text-xs font-medium text-[#1D2042] focus:outline-none focus:ring-2 focus:ring-[#5D6BFF]/40"
             />
           </label>
@@ -158,7 +166,7 @@ export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalP
 
         <button
           type="button"
-          disabled={testing || !apiKey.trim()}
+          disabled={testing || !hasProviderAccess(draft) || !draft.model}
           onClick={() => void handleTest()}
           className="clay-btn w-full py-2.5 px-4 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-2 disabled:opacity-45"
         >
@@ -179,7 +187,7 @@ export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalP
         )}
 
         <div className="flex items-center gap-2 pt-1">
-          {settings.apiKey && (
+          {profile.apiKey && (
             <button
               type="button"
               disabled={saving}

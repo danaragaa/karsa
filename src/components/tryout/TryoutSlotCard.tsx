@@ -74,7 +74,7 @@ export function TryoutSlotCard({
       {isGeneratingThis ? (
         <div className="reading-surface px-3 py-2.5 flex items-center gap-2 text-xs font-medium text-[#5D6BFF]">
           <Loader2 size={14} className="animate-spin shrink-0" />
-          Menyiapkan soal {slot.subtest} lewat Gemini…
+          Menyiapkan soal {slot.subtest} lewat AI…
         </div>
       ) : (
         <div className="flex items-center gap-2">

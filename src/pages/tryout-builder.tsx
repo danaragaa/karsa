@@ -6,7 +6,8 @@ import { AiSettingsModal } from '../components/generate/AiSettingsModal';
 import { BatchImportModal } from '../components/tryout/BatchImportModal';
 import { TryoutHeaderControls } from '../components/tryout/TryoutHeaderControls';
 import { TryoutSlotCard } from '../components/tryout/TryoutSlotCard';
-import { DEFAULT_GEMINI_MODEL, getAiSettings, type AiSettings } from '../db/ai-settings';
+import { DEFAULT_GEMINI_PROFILE, hasProviderAccess } from '../utils/ai/ai-presets';
+import { useActiveAiProfile } from '../hooks/useActiveAiProfile';
 import { db, initAndSeedDb, upsertPackageSafely } from '../db/database';
 import {
   getActiveWorkspace,
@@ -30,7 +31,8 @@ export default function TryoutBuilderPage() {
   const navigate = useNavigate();
   const [workspace, setWorkspace] = useState<TryoutWorkspaceRecord | null>(null);
   const [packages, setPackages] = useState<QuestionPackage[]>([]);
-  const [aiSettings, setAiSettings] = useState<AiSettings>({ apiKey: '', modelId: DEFAULT_GEMINI_MODEL });
+  const { profile: activeProfile, loadError } = useActiveAiProfile();
+  const profile = activeProfile ?? DEFAULT_GEMINI_PROFILE;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [manualSlotCode, setManualSlotCode] = useState<SubtestCode | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -38,7 +40,7 @@ export default function TryoutBuilderPage() {
 
   const queue = useTryoutBuilderQueue({
     workspace,
-    aiSettings,
+    profile,
     onWorkspaceChange: setWorkspace,
     onNotice: setNotice,
     onRequireApiKey: () => setSettingsOpen(true),
@@ -52,12 +54,11 @@ export default function TryoutBuilderPage() {
   useEffect(() => {
     let active = true;
     initAndSeedDb()
-      .then(() => Promise.all([getActiveWorkspace(), db.packages.toArray(), getAiSettings()]))
-      .then(([ws, pkgs, ai]) => {
+      .then(() => Promise.all([getActiveWorkspace(), db.packages.toArray()]))
+      .then(([ws, pkgs]) => {
         if (!active) return;
         setWorkspace(ws);
         setPackages(pkgs);
-        setAiSettings(ai);
       })
       .catch(() => {});
     return () => {
@@ -148,7 +149,7 @@ export default function TryoutBuilderPage() {
           totalDurationSeconds={progress.totalDurationSeconds}
           isComplete={progress.isComplete}
           finalizing={finalizing}
-          hasApiKey={Boolean(aiSettings.apiKey.trim())}
+          hasApiKey={hasProviderAccess(profile)}
           isBusy={isBusy}
           queueRunning={queue.queueRunning}
           queueStatus={queue.queueStatus}
@@ -224,10 +225,10 @@ export default function TryoutBuilderPage() {
         />
       )}
 
-      {settingsOpen && (
-        <AiSettingsModal settings={aiSettings} onSaved={setAiSettings} onClose={() => setSettingsOpen(false)} />
+      {settingsOpen && activeProfile && (
+        <AiSettingsModal key={profile.id} settings={activeProfile} onClose={() => setSettingsOpen(false)} />
       )}
-      <Snackbar message={notice} />
+      <Snackbar message={(settingsOpen && loadError) || notice} />
     </div>
   );
 }

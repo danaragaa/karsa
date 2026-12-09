@@ -152,7 +152,7 @@ export function ManualImportPanel({
           onRawJsonChange(e.target.value);
           if (pasteHint) setPasteHint(null);
         }}
-        placeholder="Tempel seluruh balasan dari AI di sini (atau terisi otomatis saat pakai Gemini)..."
+        placeholder="Tempel seluruh balasan dari AI di sini (atau terisi otomatis saat membuat soal otomatis)..."
         className="clay-inset w-full p-3.5 text-xs leading-relaxed text-[#1D2042] placeholder:text-[#7B84A6] focus:outline-none focus:ring-2 focus:ring-[#5D6BFF]/40"
       />
 

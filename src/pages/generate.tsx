@@ -8,11 +8,12 @@ import { AutoGeneratePanel } from '../components/generate/AutoGeneratePanel';
 import { GeneratorForm } from '../components/generate/GeneratorForm';
 import { ManualImportPanel } from '../components/generate/ManualImportPanel';
 import { SUBTEST_FILTER_LIST, SYLLABUS_TOPICS } from '../data/syllabus';
-import { DEFAULT_GEMINI_MODEL, getAiSettings, type AiSettings } from '../db/ai-settings';
+import { DEFAULT_GEMINI_PROFILE, hasProviderAccess } from '../utils/ai/ai-presets';
+import { useActiveAiProfile } from '../hooks/useActiveAiProfile';
 import { db, initAndSeedDb } from '../db/database';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { TopicProgressRecord } from '../types/study';
-import { generatePackageWithGemini } from '../utils/gemini-client';
+import { generateAiPackage } from '../utils/gemini-client';
 import { copyTextWithFallback, type GeminiAttachment, type GeminiFailure, type GeminiStage } from '../utils/gemini-helpers';
 import { buildSnbtGeneratorPrompt, createInitialGeneratorConfig, createSeedSuffix, type GeneratorConfig } from '../utils/snbt-blueprint';
 import { countDueErrors } from '../utils/srs-scheduler';
@@ -26,7 +27,8 @@ export default function GeneratePage() {
 
   const [config, setConfig] = useState<GeneratorConfig>(() => createInitialGeneratorConfig(topicIdParam, subtestParam, focusParam));
   const [attachment, setAttachment] = useState<GeminiAttachment | null>(null);
-  const [aiSettings, setAiSettings] = useState<AiSettings>({ apiKey: '', modelId: DEFAULT_GEMINI_MODEL });
+  const { profile: activeProfile, loadError } = useActiveAiProfile();
+  const profile = activeProfile ?? DEFAULT_GEMINI_PROFILE;
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [progressMap, setProgressMap] = useState<Record<string, TopicProgressRecord>>({});
   const [existingPackageIds, setExistingPackageIds] = useState<string[]>([]);
@@ -46,15 +48,14 @@ export default function GeneratePage() {
   useEffect(() => {
     let active = true;
     initAndSeedDb()
-      .then(() => Promise.all([db.topicProgress.toArray(), db.packages.toArray(), db.errorBank.toArray(), getAiSettings()]))
-      .then(([records, pkgs, errors, loadedAi]) => {
+      .then(() => Promise.all([db.topicProgress.toArray(), db.packages.toArray(), db.errorBank.toArray()]))
+      .then(([records, pkgs, errors]) => {
         if (!active) return;
         const map: Record<string, TopicProgressRecord> = {};
         records.forEach((rec) => { map[rec.topicId] = rec; });
         setProgressMap(map);
         setExistingPackageIds(pkgs.map((p) => p.id));
         setUnmasteredErrorCount(countDueErrors(errors));
-        setAiSettings(loadedAi);
 
         setConfig((prev) => ({
           ...prev,
@@ -112,7 +113,7 @@ export default function GeneratePage() {
   };
 
   const handleGenerateAuto = async () => {
-    if (!aiSettings.apiKey.trim()) {
+    if (!hasProviderAccess(profile)) {
       setSettingsOpen(true);
       return;
     }
@@ -125,9 +126,8 @@ export default function GeneratePage() {
     setApiSuccessNote(null);
 
     try {
-      const outcome = await generatePackageWithGemini({
-        apiKey: aiSettings.apiKey,
-        modelId: aiSettings.modelId,
+      const outcome = await generateAiPackage({
+        profile,
         config,
         prompt: builtPrompt,
         attachment,
@@ -170,7 +170,7 @@ export default function GeneratePage() {
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
         <AppTopBar
           title="Buat Soal"
-          subtitle="Otomatis via Gemini atau Mode Gratis"
+          subtitle="Otomatis via AI atau Mode Gratis"
           onBack={() => navigate('/')}
           trailing={
             <button
@@ -179,14 +179,14 @@ export default function GeneratePage() {
               className="clay-btn px-3 py-2 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5 shrink-0"
             >
               <Settings size={14} strokeWidth={2} className="text-[#5D6BFF]" />
-              {aiSettings.apiKey.trim() ? 'API Siap' : 'Atur API'}
+              {hasProviderAccess(profile) ? 'API Siap' : 'Atur API'}
             </button>
           }
         />
 
         <section className="clay-accent rounded-3xl p-4 text-white flex flex-col gap-3" aria-label="Pintasan susun Try Out">
           <p className="text-xs leading-relaxed text-white/95">
-            Buat paket soal UTBK-SNBT otomatis via Gemini atau Mode Gratis salin-tempel tanpa batas kuota.
+            Buat paket soal UTBK-SNBT otomatis via AI atau Mode Gratis salin-tempel tanpa batas kuota.
           </p>
           <button
             type="button"
@@ -207,7 +207,7 @@ export default function GeneratePage() {
         />
 
         <AutoGeneratePanel
-          aiSettings={aiSettings}
+          profile={profile}
           builtPrompt={builtPrompt}
           attachedFileName={config.sourceType === 'file' ? attachment?.fileName : undefined}
           isGenerating={isGenerating}
@@ -234,10 +234,11 @@ export default function GeneratePage() {
         />
       </main>
 
+      {settingsOpen && loadError && <p role="alert" className="reading-surface p-3">{loadError}</p>}
       <BottomNav activeTab="generate" errorCount={unmasteredErrorCount} />
 
-      {settingsOpen && (
-        <AiSettingsModal settings={aiSettings} onSaved={setAiSettings} onClose={() => setSettingsOpen(false)} />
+      {settingsOpen && activeProfile && (
+        <AiSettingsModal key={profile.id} settings={activeProfile} onClose={() => setSettingsOpen(false)} />
       )}
     </div>
   );
