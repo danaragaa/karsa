@@ -8,8 +8,10 @@ import { PBM_ADVANCED_TOPICS } from './pbm-advanced.ts';
 import { PBM_CORE_TOPICS } from './pbm-core.ts';
 import { PK_ADVANCED_TOPICS } from './pk-advanced.ts';
 import { PK_CORE_TOPICS } from './pk-core.ts';
+import { PK_EXTRA_TOPICS } from './pk-extra.ts';
 import { PM_ADVANCED_TOPICS } from './pm-advanced.ts';
 import { PM_CORE_TOPICS } from './pm-core.ts';
+import { PM_EXTRA_TOPICS } from './pm-extra.ts';
 import { PPU_ADVANCED_TOPICS } from './ppu-advanced.ts';
 import { PPU_CORE_TOPICS } from './ppu-core.ts';
 import { PU_ADVANCED_TOPICS } from './pu-advanced.ts';
@@ -23,12 +25,14 @@ export const SYLLABUS_TOPICS: readonly SyllabusTopic[] = [
   ...PBM_CORE_TOPICS,
   ...PBM_ADVANCED_TOPICS,
   ...PK_CORE_TOPICS,
+  ...PK_EXTRA_TOPICS,
   ...PK_ADVANCED_TOPICS,
   ...LBI_CORE_TOPICS,
   ...LBI_ADVANCED_TOPICS,
   ...LBE_CORE_TOPICS,
   ...LBE_ADVANCED_TOPICS,
   ...PM_CORE_TOPICS,
+  ...PM_EXTRA_TOPICS,
   ...PM_ADVANCED_TOPICS,
 ];
 

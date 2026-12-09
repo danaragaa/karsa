@@ -2,7 +2,7 @@
 
 **Offline-first UTBK-SNBT exam simulator, structured syllabus roadmap, and hybrid multimodal AI question generator for Android & Web.**
 
-![Version](https://img.shields.io/badge/version-1.7.2-4F46E5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.8.0-4F46E5?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -17,7 +17,7 @@
 
 ### Key Highlights
 
-* **Zero-to-HOTS Offline Syllabus Roadmap (38 Topics) & Global Search:** Complete 38-topic curriculum across all 7 SNBT subtests (*Fondasi → Inti → HOTS*) with instant cross-subtest search across titles, concepts, formulas, traps, and **Active Recall Worked Examples**, plus mastery tracking and auto-saved personal notes.
+* **Zero-to-HOTS Offline Syllabus Roadmap (51 Topics) & Global Search:** Complete 51-topic curriculum across all 7 SNBT subtests (*Fondasi → Inti → HOTS*) with instant cross-subtest search across titles, concepts, formulas, traps, and **Active Recall Worked Examples**, plus mastery tracking and auto-saved personal notes.
 * **Native Android Craft × Soft Claymorphism (`v1.5.1`):** Calibrated tactile Soft Claymorphism across 3 reading themes (**Terang**, **Sepia**, **Gelap**) synced with the Android status bar, **S / M / L** font scaling accessible mid-exam, docked clay `BottomNav` with dimensional active pills, unified **44dp `AppTopBar`**, animated **`BottomSheet`** dialogs with keyboard-aware `resizes-content`, double-tap Back exit `Snackbar`, custom searchable **`TopicPickerSheet`**, **Markdown Tables & Lists** inside `<MathText />`, smart fraction/decimal **Short-Answer Grader**, **Option Elimination**, **Sticky Split-View Passage Pinning** (*Kunci Bacaan*), and **1-Click "Masih Bingung? Jelaskan Ulang"** AI tutor across Practice, Results, and Error Bank.
 * **Hybrid AI Question Generator (SNPMB 2026/2027 Calibrated):**
   * **Path A (BYOK Gemini REST API):** Direct client-side multimodal `fetch` supporting **YouTube URLs**, **PDF/photo notes (`<= 12 MB`)**, and syllabus topics with configurable model IDs (default `gemini-4-hydrogen`), thinking-part filtering, and **1× automatic Zod schema repair**.
@@ -26,6 +26,7 @@
 * **Process-Kill Resilient CBT Exam Engine:** Continuous IndexedDB auto-save drafts (`activeDrafts`), anti-drift wall-clock deadline timer (`deadlineMs - Date.now()`) with instant `visibilitychange` resync & manual freeze on *"Simpan & Keluar"*, full **Ragu-ragu** flagging with amber strip/drawer counters & pre-submit warnings, Screen Wake Lock, optional **Strict PU 3×10 min** runtime split, and strict preflight `.json` backup restore validation.
 * **Mini Scratchpad (*Kertas Buram*) & SVG Performance Analytics (`v1.7.0`–`v1.7.2`):** Built-in 60fps HTML5 `<canvas>` **Kertas Buram** (*Tembus Pandang* & themed *Kertas Kotak* modes, quadratic Bezier pen, undo-safe eraser, 3 theme-adaptive ink swatches, per-question memory) accessible across all quiz modes, plus pure-SVG **Tren Akurasi** (up to 12 chronological sessions with 75% target line & tap-to-inspect points) and **Kecepatan Jawab & Subtes Prioritas** analytics on `/history` (*Perkembangan* vs *Riwayat*).
 * **Spaced Repetition *Ulasan Soal* & Humanized UX Copy (`v1.6.0`–`v1.7.2`):** Local-calendar spaced repetition queue (*Hari Ini* · *Nanti* · *Dikuasai*) with automatic **Sering Salah** detection, 1-tap mistake tagging (**Belum Paham Konsep**, **Kurang Teliti**, **Kepepet Waktu**, **Kena Jebakan**), warm peer-mentor AI explanations across *Jelaskan Ulang* and question generation, and 1-click **"Buat Soal Baru"** transfer to `/generate`.
+* **Native Polish, Academic Audit & `/generate` Hardening (`v1.8.0`):** Hidden native & CSS scrollbars (`MainActivity.onStart` + `index.css`), selective `.allow-select` text copying, quiz auto-scroll, WCAG AA `light` muted text contrast, `320px–360px` footer/toolbar ergonomics (`min-h-11` / 44px touch targets), misconception-free 51-topic syllabus (PU/PPU/PBM/LBI/LBE/PK/PM calibrated to SNPMB 2026 vs labeled simulation & reconstruction patterns, 4-option `P vs Q`, PM 3-stage modeling across 4 official contexts), strict 100% `topicId` lock, and subtest-aware `/generate` contracts with `127.5 s/q` PM pacing.
 
 ### Screenshots
 
@@ -73,7 +74,7 @@ src/
 │   ├── quiz/        # Exam header, question renderers, pacing analytics, overlays
 │   ├── study/       # Offline syllabus topic detail sheet & Active Recall WorkedExampleCard
 │   └── tryout/      # Try Out Builder slot cards, header controls, batch import modal
-├── data/syllabus/   # Modular 38-topic offline syllabus across 7 subtests (12 files)
+├── data/syllabus/   # Modular 51-topic offline syllabus across 7 subtests (17 files)
 ├── db/              # Dexie v3 database, AI settings, simulation drafts, tryout workspaces
 ├── hooks/           # Android bridge, background-safe timer, wake lock, draft auto-save
 ├── pages/           # Lazy-loaded routes (dashboard, materi, generate, tryout-builder, quiz, result, history, error-bank)
