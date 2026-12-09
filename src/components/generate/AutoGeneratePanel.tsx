@@ -71,7 +71,7 @@ export function AutoGeneratePanel({
       <div className="flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-sm font-semibold text-[#1D2042]">
-            Jalur A · Otomatis ({profile.name})
+            Profil Aktif · {profile.name}
           </h2>
           <span className="text-[11px] font-medium text-[#7B84A6] truncate max-w-35">
             {profile.model}

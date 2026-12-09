@@ -10,7 +10,8 @@ interface TryoutHeaderControlsProps {
   totalDurationSeconds: number;
   isComplete: boolean;
   finalizing?: boolean;
-  hasApiKey: boolean;
+  profileName: string;
+  modelName: string;
   isBusy: boolean;
   queueRunning: boolean;
   queueStatus: string | null;
@@ -39,7 +40,8 @@ export function TryoutHeaderControls({
   totalDurationSeconds,
   isComplete,
   finalizing = false,
-  hasApiKey,
+  profileName,
+  modelName,
   isBusy,
   queueRunning,
   queueStatus,
@@ -67,10 +69,11 @@ export function TryoutHeaderControls({
           <button
             type="button"
             onClick={onOpenSettings}
+            aria-label={'Profil Aktif · ' + profileName + ' · ' + modelName}
             className="clay-btn px-3 py-2 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5"
           >
             <Settings size={14} strokeWidth={2} className="text-[#5D6BFF]" />
-            {hasApiKey ? 'API Siap' : 'Atur API'}
+            <span className="max-w-24 truncate">{profileName || 'Atur API'}</span>
           </button>
         }
       />

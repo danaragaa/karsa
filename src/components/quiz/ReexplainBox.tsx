@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertCircle, Check, Copy, HelpCircle, Loader2, Sparkles } from 'lucide-react';
 import { getActiveAiProfile } from '../../utils/ai/ai-storage';
 import { hasProviderAccess } from '../../utils/ai/ai-presets';
+import { useActiveAiProfile } from '../../hooks/useActiveAiProfile';
 import type { Passage, Question, UserAnswer } from '../../types/snbt';
 import { copyTextWithFallback } from '../../utils/gemini-helpers';
 import {
@@ -17,6 +18,7 @@ interface ReexplainBoxProps {
 }
 
 export function ReexplainBox({ question, passage, userAnswer }: ReexplainBoxProps) {
+  const { profile: activeProfile } = useActiveAiProfile();
   const [loading, setLoading] = useState(false);
   const [aiText, setAiText] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -101,6 +103,11 @@ export function ReexplainBox({ question, passage, userAnswer }: ReexplainBoxProp
       <p className="text-[11px] font-medium text-[#7B84A6] px-0.5">
         Masih bingung? Minta penjelasan lebih sederhana
       </p>
+      {activeProfile && (
+        <p className="text-xs text-(--text-muted) wrap-break-word">
+          Profil Aktif · {activeProfile.name} · {activeProfile.model}
+        </p>
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"

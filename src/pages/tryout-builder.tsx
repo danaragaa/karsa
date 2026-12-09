@@ -6,7 +6,7 @@ import { AiSettingsModal } from '../components/generate/AiSettingsModal';
 import { BatchImportModal } from '../components/tryout/BatchImportModal';
 import { TryoutHeaderControls } from '../components/tryout/TryoutHeaderControls';
 import { TryoutSlotCard } from '../components/tryout/TryoutSlotCard';
-import { DEFAULT_GEMINI_PROFILE, hasProviderAccess } from '../utils/ai/ai-presets';
+import { DEFAULT_GEMINI_PROFILE } from '../utils/ai/ai-presets';
 import { useActiveAiProfile } from '../hooks/useActiveAiProfile';
 import { db, initAndSeedDb, upsertPackageSafely } from '../db/database';
 import {
@@ -149,7 +149,8 @@ export default function TryoutBuilderPage() {
           totalDurationSeconds={progress.totalDurationSeconds}
           isComplete={progress.isComplete}
           finalizing={finalizing}
-          hasApiKey={hasProviderAccess(profile)}
+          profileName={profile.name}
+          modelName={profile.model}
           isBusy={isBusy}
           queueRunning={queue.queueRunning}
           queueStatus={queue.queueStatus}
@@ -226,7 +227,7 @@ export default function TryoutBuilderPage() {
       )}
 
       {settingsOpen && activeProfile && (
-        <AiSettingsModal key={profile.id} settings={activeProfile} onClose={() => setSettingsOpen(false)} />
+        <AiSettingsModal settings={activeProfile} onClose={() => setSettingsOpen(false)} />
       )}
       <Snackbar message={(settingsOpen && loadError) || notice} />
     </div>

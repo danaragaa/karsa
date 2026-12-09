@@ -176,10 +176,11 @@ export default function GeneratePage() {
             <button
               type="button"
               onClick={() => setSettingsOpen(true)}
+              aria-label={'Profil Aktif · ' + profile.name + ' · ' + profile.model}
               className="clay-btn px-3 py-2 text-xs font-semibold text-[#1D2042] inline-flex items-center gap-1.5 shrink-0"
             >
               <Settings size={14} strokeWidth={2} className="text-[#5D6BFF]" />
-              {hasProviderAccess(profile) ? 'API Siap' : 'Atur API'}
+              <span className="max-w-24 truncate">{profile.name}</span>
             </button>
           }
         />
@@ -238,7 +239,7 @@ export default function GeneratePage() {
       <BottomNav activeTab="generate" errorCount={unmasteredErrorCount} />
 
       {settingsOpen && activeProfile && (
-        <AiSettingsModal key={profile.id} settings={activeProfile} onClose={() => setSettingsOpen(false)} />
+        <AiSettingsModal settings={activeProfile} onClose={() => setSettingsOpen(false)} />
       )}
     </div>
   );

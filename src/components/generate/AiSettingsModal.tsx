@@ -1,212 +1,173 @@
-import { useState } from 'react';
-import { CheckCircle2, Eye, EyeOff, KeyRound, Trash2, Wifi } from 'lucide-react';
-import { clearApiKey, GEMINI_MODEL_PRESETS, normalizeModelId, saveAiSettings, type AiSettings } from '../../db/ai-settings';
-import { testProviderConnection } from '../../utils/ai/ai-client';
-import { DEFAULT_GEMINI_PROFILE, hasProviderAccess } from '../../utils/ai/ai-presets';
-import { saveAiProfile } from '../../utils/ai/ai-storage';
-import type { AiProviderProfile } from '../../utils/ai/ai-types';
+import { useEffect, useMemo, useState } from 'react';
+import { AlertCircle, CheckCircle2, KeyRound, Loader2, Plus, Trash2, Wifi } from 'lucide-react';
 import { BottomSheet } from '../clay/BottomSheet';
+import { AiProfileForm } from './AiProfileForm';
+import { useAiProfileActions } from './useAiProfileActions';
+import { DEFAULT_GEMINI_PROFILE } from '../../utils/ai/ai-presets';
+import { getAiConfig, saveAiProfile, setActiveAiProfile } from '../../utils/ai/ai-storage';
+import type { AiProviderProfile } from '../../utils/ai/ai-types';
+import type { AiSettings } from '../../db/ai-settings';
 
-interface AiSettingsModalProps {
-  settings: AiProviderProfile | AiSettings;
-  onSaved?: (next: AiProviderProfile | AiSettings) => void;
+type ProfileProps = {
+  settings: AiProviderProfile;
+  onSaved?: (profile: AiProviderProfile) => void;
   onClose: () => void;
+};
+
+type LegacyProps = {
+  settings: AiSettings;
+  onSaved?: (settings: AiSettings) => void;
+  onClose: () => void;
+};
+
+type AiSettingsModalProps = ProfileProps | LegacyProps;
+
+function profileFromSettings(settings: AiProviderProfile | AiSettings): AiProviderProfile {
+  return 'protocol' in settings
+    ? settings
+    : { ...DEFAULT_GEMINI_PROFILE, apiKey: settings.apiKey, model: settings.modelId };
 }
 
-export function AiSettingsModal({ settings, onSaved, onClose }: AiSettingsModalProps) {
-  const legacySettings = !('protocol' in settings);
-  const profile = legacySettings
-    ? { ...DEFAULT_GEMINI_PROFILE, apiKey: settings.apiKey, model: settings.modelId }
-    : settings;
-  const [apiKey, setApiKey] = useState(profile.apiKey);
-  const [modelId, setModelId] = useState(profile.model);
-  const [showKey, setShowKey] = useState(false);
-  const [testing, setTesting] = useState(false);
-  const [saving, setSaving] = useState(false);
-  const [testFeedback, setTestFeedback] = useState<{ ok: boolean; text: string } | null>(null);
-
-  const isGemini = profile.protocol === 'gemini';
-  const normalizedDraft = isGemini ? normalizeModelId(modelId) : modelId.trim();
-  const draft = { ...profile, apiKey: apiKey.trim(), model: normalizedDraft };
-
-  const handleTest = async () => {
-    if (testing) return;
-    setTesting(true);
-    setTestFeedback(null);
-    try {
-      await testProviderConnection(draft);
-      setTestFeedback({ ok: true, text: 'Koneksi berhasil · Model ' + draft.model + ' ditemukan.' });
-    } catch (error) {
-      setTestFeedback({ ok: false, text: error instanceof Error ? error.message : 'Tes koneksi gagal.' });
-    } finally {
-      setTesting(false);
-    }
+export function AiSettingsModal(props: AiSettingsModalProps) {
+  const legacy = !('protocol' in props.settings);
+  const requested = useMemo(() => profileFromSettings(props.settings), [props.settings]);
+  const [profiles, setProfiles] = useState<AiProviderProfile[]>([requested]);
+  const [activeId, setActiveId] = useState(requested.id);
+  const [draft, setDraft] = useState(requested);
+  const [loading, setLoading] = useState(true);
+  const notifySaved = (profile: AiProviderProfile) => {
+    if (legacy) (props as LegacyProps).onSaved?.({ apiKey: profile.apiKey, modelId: profile.model });
+    else (props as ProfileProps).onSaved?.(profile);
   };
+  const actions = useAiProfileActions({
+    draft, profiles, activeId, setProfiles, setActiveId, setDraft,
+    onSaved: notifySaved, onClose: props.onClose,
+  });
+  const setPickerStatus = actions.setPickerStatus;
 
-  const handleSave = async () => {
-    if (saving) return;
-    setSaving(true);
-    try {
-      const saved = legacySettings ? await saveAiSettings({ apiKey, modelId }) : await saveAiProfile(draft);
-      onSaved?.(saved);
-      onClose();
-    } catch {
-      setTestFeedback({ ok: false, text: 'Pengaturan gagal disimpan di perangkat.' });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleClearKey = async () => {
-    if (saving) return;
-    setSaving(true);
-    try {
-      const saved = legacySettings
-        ? await clearApiKey()
-        : await saveAiProfile({ ...profile, apiKey: '' });
-      setApiKey('');
-      setTestFeedback(null);
-      onSaved?.(saved);
-    } catch {
-      setTestFeedback({ ok: false, text: 'API key gagal dihapus dari perangkat.' });
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const activePreset = isGemini && GEMINI_MODEL_PRESETS.find((p) => p.id === normalizedDraft);
+  useEffect(() => {
+    let current = true;
+    void getAiConfig().then(async config => {
+      let list = config.profiles;
+      if (!list.some(profile => profile.id === requested.id)) {
+        await saveAiProfile(requested);
+        list = [...list, requested];
+      }
+      const selectedId = legacy ? requested.id : config.activeProfileId;
+      if (selectedId !== config.activeProfileId) await setActiveAiProfile(selectedId);
+      const selected = list.find(profile => profile.id === selectedId) ?? list[0];
+      if (current) {
+        setProfiles(list);
+        setActiveId(selected.id);
+        setDraft(selected);
+      }
+    }).catch(() => {
+      if (current) setPickerStatus({ ok: false, text: 'Profil AI gagal dimuat dari penyimpanan perangkat.' });
+    }).finally(() => {
+      if (current) setLoading(false);
+    });
+    return () => { current = false; };
+  }, [legacy, requested, setPickerStatus]);
 
   return (
     <BottomSheet
-      ariaLabel={'Pengaturan ' + profile.name}
-      title={'Pengaturan ' + profile.name}
-      leading={
-        <span className="clay-inset w-9 h-9 rounded-xl flex items-center justify-center text-[#5D6BFF] shrink-0">
-          <KeyRound size={17} strokeWidth={1.75} />
-        </span>
-      }
-      onClose={onClose}
+      ariaLabel="Pengaturan AI"
+      title="Pengaturan AI"
+      subtitle={'Profil Aktif · ' + draft.name}
+      leading={<span className="clay-inset min-h-11 min-w-11 rounded-2xl flex items-center justify-center text-(--accent-primary)"><KeyRound size={17} /></span>}
+      closeDisabled={actions.busy}
+      onClose={props.onClose}
     >
-
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="gemini-api-key-input" className="text-xs font-semibold text-[#1D2042]">
-            API Key ({profile.name})
-          </label>
-          <div className="relative">
-            <input
-              id="gemini-api-key-input"
-              type={showKey ? 'text' : 'password'}
-              value={apiKey}
-              onChange={(e) => {
-                setApiKey(e.target.value);
-                if (testFeedback) setTestFeedback(null);
-              }}
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={isGemini ? 'AIza...' : 'API key'}
-              className="reading-surface w-full pl-3.5 pr-11 py-2.5 text-sm text-[#1D2042] placeholder:text-[#7B84A6] focus:outline-none focus:ring-2 focus:ring-[#5D6BFF]/40"
-            />
-            <button
-              type="button"
-              onClick={() => setShowKey((prev) => !prev)}
-              aria-label={showKey ? 'Sembunyikan API Key' : 'Tampilkan API Key'}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#7B84A6]"
-            >
-              {showKey ? <EyeOff size={16} /> : <Eye size={16} />}
-            </button>
-          </div>
-          <p className="text-[11px] leading-relaxed text-[#7B84A6]">
-            Key disimpan di perangkat ini dan digunakan untuk menghubungi {profile.name}.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold text-[#1D2042]">Model {profile.name}</span>
-          <div className="flex flex-wrap gap-2">
-            {isGemini && GEMINI_MODEL_PRESETS.map((preset) => (
-              <button
-                key={preset.id}
-                type="button"
-                aria-pressed={normalizedDraft === preset.id}
-                onClick={() => {
-                  setModelId(preset.id);
-                  if (testFeedback) setTestFeedback(null);
-                }}
-                className={`py-2 px-3 text-xs font-semibold whitespace-nowrap ${
-                  normalizedDraft === preset.id
-                    ? 'clay-pill-accent text-white'
-                    : 'clay-pill text-[#1D2042]'
-                }`}
-              >
-                {preset.label}
-              </button>
-            ))}
-          </div>
-          <p className="text-[11px] font-medium text-[#7B84A6]">
-            {activePreset ? activePreset.desc : 'Menggunakan Custom Model ID'}
-          </p>
-
-          <label className="flex flex-col gap-1">
-            <span className="text-[11px] font-medium text-[#7B84A6]">
-              Custom Model ID (bisa diubah kapan saja tanpa rebuild APK)
-            </span>
-            <input
-              type="text"
-              value={modelId}
-              onChange={(e) => {
-                setModelId(e.target.value);
-                if (testFeedback) setTestFeedback(null);
-              }}
-              spellCheck={false}
-              placeholder={profile.model}
-              className="reading-surface w-full px-3.5 py-2 text-xs font-medium text-[#1D2042] focus:outline-none focus:ring-2 focus:ring-[#5D6BFF]/40"
-            />
-          </label>
-        </div>
-
-        <button
-          type="button"
-          disabled={testing || !hasProviderAccess(draft) || !draft.model}
-          onClick={() => void handleTest()}
-          className="clay-btn w-full py-2.5 px-4 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-2 disabled:opacity-45"
-        >
-          <Wifi size={15} strokeWidth={1.75} className="text-[#5D6BFF]" />
-          {testing ? 'Menguji koneksi...' : 'Tes Koneksi'}
-        </button>
-
-        {testFeedback && (
-          <div
-            role="status"
-            className={`rounded-2xl p-3 text-xs leading-relaxed flex items-start gap-2 ${
-              testFeedback.ok ? 'clay-feedback-correct' : 'clay-feedback-wrong'
-            }`}
-          >
-            {testFeedback.ok && <CheckCircle2 size={15} className="shrink-0 mt-0.5" />}
-            <span>{testFeedback.text}</span>
-          </div>
-        )}
-
-        <div className="flex items-center gap-2 pt-1">
-          {profile.apiKey && (
-            <button
-              type="button"
-              disabled={saving}
-              onClick={() => void handleClearKey()}
-              className="clay-btn px-3.5 py-3 text-xs font-semibold text-[#DC2626] inline-flex items-center gap-1.5 shrink-0"
-            >
-              <Trash2 size={14} strokeWidth={2} />
-              Hapus Key
-            </button>
-          )}
+      <section className="flex flex-col gap-2" aria-label="Profil tersimpan">
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-(--text-primary)">Profil Aktif</h3>
           <button
             type="button"
-            disabled={saving}
-            onClick={() => void handleSave()}
-            className="clay-accent flex-1 py-3 px-4 text-sm font-semibold text-white disabled:opacity-50"
+            disabled={actions.busy || loading}
+            onClick={() => void actions.handleNew()}
+            className="clay-btn min-h-11 min-w-11 rounded-2xl px-3 text-xs font-semibold text-(--text-primary) inline-flex items-center justify-center gap-1.5 disabled:opacity-50"
           >
-            {saving ? 'Menyimpan...' : 'Simpan Pengaturan'}
+            <Plus size={16} />
+            <span>Profil Baru</span>
           </button>
         </div>
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+          {profiles.map(profile => (
+            <button
+              type="button"
+              key={profile.id}
+              aria-pressed={activeId === profile.id}
+              disabled={actions.busy || loading}
+              onClick={() => void actions.handleSelect(profile)}
+              className={'min-h-11 min-w-11 shrink-0 rounded-2xl px-3 py-1.5 text-left ' + (activeId === profile.id ? 'clay-pill-accent text-white' : 'clay-pill text-(--text-primary)')}
+            >
+              <span className="flex items-center gap-1.5">
+                {activeId === profile.id && <CheckCircle2 size={13} />}
+                <span className="max-w-40 truncate text-xs font-semibold">{profile.name}</span>
+              </span>
+              <span className={'block max-w-40 truncate text-xs ' + (activeId === profile.id ? 'text-white/80' : 'text-(--text-muted)')}>{profile.model || 'ID model belum diatur'}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {loading ? (
+        <p role="status" className="reading-surface rounded-2xl border-(--border-reading) p-3 text-sm text-(--text-muted)">Memuat profil tersimpan...</p>
+      ) : (
+        <>
+          <section className="reading-surface rounded-3xl border-(--border-reading) p-4">
+            <AiProfileForm
+              profile={draft}
+              onChange={profile => {
+                setDraft(profile);
+                actions.setTestStatus(null);
+                actions.setPickerStatus(null);
+              }}
+            />
+          </section>
+          <div className="flex flex-col gap-2">
+            <button
+              type="button"
+              disabled={actions.busy || !draft.model.trim()}
+              onClick={() => void actions.handleTest()}
+              className="clay-btn min-h-11 w-full rounded-2xl px-4 text-sm font-semibold text-(--text-primary) inline-flex items-center justify-center gap-2 disabled:opacity-50"
+            >
+              {actions.busy ? <Loader2 size={16} className="animate-spin" /> : <Wifi size={16} />}
+              Tes Koneksi
+            </button>
+            {actions.testStatus && (
+              <p role={actions.testStatus.ok ? 'status' : 'alert'} className={actions.testStatus.ok ? 'clay-feedback-correct rounded-2xl p-3 text-sm leading-relaxed wrap-break-word' : 'clay-feedback-wrong rounded-2xl p-3 text-sm leading-relaxed wrap-break-word'}>
+                {actions.testStatus.ok ? <CheckCircle2 size={16} className="mr-2 inline" /> : <AlertCircle size={16} className="mr-2 inline" />}
+                {actions.testStatus.text}
+              </p>
+            )}
+          </div>
+          {actions.pickerStatus && (
+            <p role={actions.pickerStatus.ok ? 'status' : 'alert'} className={actions.pickerStatus.ok ? 'clay-feedback-correct rounded-2xl p-3 text-sm leading-relaxed wrap-break-word' : 'clay-feedback-wrong rounded-2xl p-3 text-sm leading-relaxed wrap-break-word'}>
+              {actions.pickerStatus.text}
+            </p>
+          )}
+          <div className="flex gap-2">
+            <button
+              type="button"
+              disabled={actions.busy || loading || profiles.length <= 1}
+              onClick={() => void actions.handleDelete()}
+              className="clay-btn min-h-11 min-w-11 rounded-2xl px-3 text-xs font-semibold text-(--text-primary) inline-flex items-center justify-center gap-1.5 disabled:opacity-45"
+            >
+              <Trash2 size={15} />
+              Hapus
+            </button>
+            <button
+              type="button"
+              disabled={actions.busy || loading}
+              onClick={() => void actions.handleSave()}
+              className="clay-accent min-h-11 flex-1 rounded-2xl px-4 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {actions.busy ? 'Menyimpan...' : 'Simpan Profil'}
+            </button>
+          </div>
+        </>
+      )}
     </BottomSheet>
   );
 }
