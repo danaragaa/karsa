@@ -4,6 +4,7 @@ import { BottomNav } from '../components/clay/BottomNav';
 import { DashboardActionGrid } from '../components/clay/DashboardActionGrid';
 import { DashboardHeroCard } from '../components/clay/DashboardHeroCard';
 import { PackageManagerBar } from '../components/clay/PackageManagerBar';
+import { PackageOrganizer } from '../components/dashboard/PackageOrganizer';
 import { ResumeSimulationCard } from '../components/clay/ResumeSimulationCard';
 import { Snackbar } from '../components/clay/Snackbar';
 import { SubtestBentoCard } from '../components/clay/SubtestBentoCard';
@@ -11,9 +12,9 @@ import { TryoutPromoBanner } from '../components/clay/TryoutPromoBanner';
 import { db, deletePackageSafely, initAndSeedDb } from '../db/database';
 import { clearActiveSimulationDraft, getActiveSimulationDraft } from '../db/simulation-drafts';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
-import type { QuestionPackage, SubtestCode } from '../types/snbt';
+import type { QuestionPackage, QuizSessionRecord, SubtestCode } from '../types/snbt';
 import type { SimulationDraftRecord } from '../types/tryout';
-import { isTryoutPackage } from '../utils/quiz-loader';
+import { isTryOutPackage } from '../utils/package-organizer';
 import { countDueErrors, getNormalizedSrsState, isItemDue } from '../utils/srs-scheduler';
 import { canSplitPuStrictly } from '../utils/strict-pu';
 
@@ -37,6 +38,7 @@ async function fetchDashboardSnapshot() {
   ).length;
   return {
     pkgs,
+    sessions,
     simCount: sessions.filter((s) => s.mode === 'simulation').length,
     totalSessionCount: sessions.length,
     dueErrorCount,
@@ -48,6 +50,7 @@ async function fetchDashboardSnapshot() {
 export default function DashboardPage() {
   const navigate = useNavigate();
   const [packages, setPackages] = useState<QuestionPackage[]>([]);
+  const [sessions, setSessions] = useState<QuizSessionRecord[]>([]);
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
   const [simSessionCount, setSimSessionCount] = useState(0);
   const [totalSessionCount, setTotalSessionCount] = useState(0);
@@ -70,6 +73,7 @@ export default function DashboardPage() {
 
   const applySnapshot = useCallback((snap: Awaited<ReturnType<typeof fetchDashboardSnapshot>>) => {
     setPackages(snap.pkgs);
+    setSessions(snap.sessions);
     setSimSessionCount(snap.simCount);
     setTotalSessionCount(snap.totalSessionCount);
     setDueErrorCount(snap.dueErrorCount);
@@ -174,7 +178,7 @@ export default function DashboardPage() {
             activeTitle={activePackage.title}
             availableSubtests={availableSubtests}
             coveragePct={coveragePct}
-            isTryoutPackage={isTryoutPackage(activePackage)}
+            isTryoutPackage={isTryOutPackage(activePackage, sessions)}
             onStartPractice={() => handleOpenQuiz(undefined, 'practice')}
             onStartSimulation={() => handleOpenQuiz(undefined, 'simulation')}
             onOpenBackup={() => setBackupOpen(true)}
@@ -214,6 +218,14 @@ export default function DashboardPage() {
             onImportClick={() => setImportOpen(true)}
           />
         </div>
+
+        <PackageOrganizer
+          packages={packages}
+          attempts={sessions}
+          activePackageId={activePackage.id}
+          onSelect={setSelectedPackageId}
+          onNotice={setNotice}
+        />
       </main>
 
       <BottomNav activeTab="home" errorCount={dueErrorCount} />
