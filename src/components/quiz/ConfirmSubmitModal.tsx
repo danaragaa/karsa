@@ -5,7 +5,8 @@ export type ConfirmAction =
   | 'next_section'
   | 'finish_exam'
   | 'finish_practice'
-  | 'exit_exam';
+  | 'exit_exam'
+  | 'exit_session';
 
 interface ConfirmSubmitModalProps {
   action: ConfirmAction;
@@ -26,7 +27,7 @@ export function ConfirmSubmitModal({
   onSaveAndExit,
   onCancel,
 }: ConfirmSubmitModalProps) {
-  const isExit = action === 'exit_exam';
+  const isExit = action === 'exit_exam' || action === 'exit_session';
   const title =
     action === 'next_section'
       ? `Lanjut dari subtes ${subtestCode}?`
@@ -34,10 +35,10 @@ export function ConfirmSubmitModal({
         ? 'Kumpulkan simulasi sekarang?'
         : action === 'finish_practice'
           ? 'Akhiri sesi latihan sekarang?'
-          : 'Keluar dari simulasi?';
+          : 'Keluar dari sesi?';
 
   const description = isExit
-    ? 'Kamu bisa menyimpan progres untuk dilanjutkan nanti, atau menghentikan simulasi dan membuang draft ini.'
+    ? 'Progres & sisa waktumu tersimpan otomatis.'
     : action === 'next_section'
       ? `Subtes ${subtestCode} akan dikunci dan tidak dapat dibuka kembali.`
       : 'Semua jawaban akan dinilai dan ditampilkan di halaman hasil.';
@@ -61,7 +62,7 @@ export function ConfirmSubmitModal({
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="clay-card karsa-dialog rounded-[28px] w-full max-w-md p-5 flex flex-col gap-4"
+        className="clay-card karsa-dialog rounded-3xl w-full max-w-md p-4 flex flex-col gap-4"
       >
         <div className="flex flex-col gap-2">
           <h2 className="text-base font-semibold text-[#1D2042]">{title}</h2>
@@ -100,31 +101,20 @@ export function ConfirmSubmitModal({
 
         {isExit ? (
           <div className="flex flex-col gap-2.5">
-            {onSaveAndExit && (
-              <button
-                type="button"
-                onClick={onSaveAndExit}
-                className="clay-accent w-full py-3 px-4 text-sm font-semibold text-white"
-              >
-                Simpan & Keluar
-              </button>
-            )}
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                onClick={onCancel}
-                className="clay-btn py-3 px-3 text-xs font-semibold text-[#1D2042]"
-              >
-                Lanjut Ujian
-              </button>
-              <button
-                type="button"
-                onClick={onConfirm}
-                className="bg-[#DC2626] py-3 px-3 text-xs font-semibold text-white rounded-[20px]"
-              >
-                {confirmLabel}
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={onCancel}
+              className="clay-btn min-h-11 min-w-11 w-full rounded-2xl px-3 py-2.5 text-sm font-semibold text-[#1D2042]"
+            >
+              Lanjutkan Mengerjakan
+            </button>
+            <button
+              type="button"
+              onClick={onSaveAndExit ?? onConfirm}
+              className="clay-accent min-h-11 min-w-11 w-full rounded-2xl px-3 py-2.5 text-sm font-semibold text-white"
+            >
+              Simpan & Keluar
+            </button>
           </div>
         ) : (
           <div className="grid grid-cols-2 gap-3">

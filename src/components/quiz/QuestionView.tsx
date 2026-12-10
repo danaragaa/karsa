@@ -24,6 +24,8 @@ interface QuestionViewProps {
   timeSpentSeconds: number;
   defaultPassageExpanded?: boolean;
   interactive?: boolean;
+  eliminatedOptions?: EliminatedOptionsMap;
+  onEliminatedOptionsChange?: (options: EliminatedOptionsMap) => void;
   onAnswerChange?: (answer: UserAnswer | null) => void;
 }
 
@@ -38,11 +40,11 @@ export function QuestionView({
   timeSpentSeconds,
   defaultPassageExpanded = true,
   interactive = false,
+  eliminatedOptions = {},
+  onEliminatedOptionsChange = NOOP,
   onAnswerChange = NOOP,
 }: QuestionViewProps) {
   const [isPassagePinned, setIsPassagePinned] = useState(false);
-  const [eliminatedByQuestion, setEliminatedByQuestion] =
-    useState<EliminatedOptionsMap>({});
 
   const statusLabel = isCorrect
     ? 'Jawaban benar'
@@ -52,8 +54,8 @@ export function QuestionView({
 
   const handleSingleChoiceChange = (nextAnswer: UserAnswer) => {
     if (nextAnswer.type === 'single_choice') {
-      setEliminatedByQuestion((prev) =>
-        clearEliminatedOption(prev, question.id, nextAnswer.selectedKey),
+      onEliminatedOptionsChange(
+        clearEliminatedOption(eliminatedOptions, question.id, nextAnswer.selectedKey),
       );
     }
     onAnswerChange(nextAnswer);
@@ -61,11 +63,11 @@ export function QuestionView({
 
   const handleToggleEliminate = (key: OptionKey) => {
     const { nextMap, isNowEliminated } = toggleEliminatedOption(
-      eliminatedByQuestion,
+      eliminatedOptions,
       question.id,
       key,
     );
-    setEliminatedByQuestion(nextMap);
+    onEliminatedOptionsChange(nextMap);
     if (
       isNowEliminated &&
       answer?.type === 'single_choice' &&
@@ -111,7 +113,7 @@ export function QuestionView({
             question={question}
             answer={answer}
             isChecked={isChecked}
-            eliminatedKeys={eliminatedByQuestion[question.id]}
+            eliminatedKeys={eliminatedOptions[question.id]}
             onToggleEliminate={interactive ? handleToggleEliminate : undefined}
             onChange={handleSingleChoiceChange}
           />

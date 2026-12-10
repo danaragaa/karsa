@@ -4,9 +4,8 @@ import { App as CapacitorApp } from '@capacitor/app';
 import { Capacitor, type PluginListenerHandle } from '@capacitor/core';
 import { StatusBar } from '@capacitor/status-bar';
 import { getAppearancePrefs } from '../utils/appearance';
+import { dispatchBackHandler, registerBackHandler } from '../utils/back-guard';
 import { syncNativeStatusBar } from './useAppearance';
-
-const backHandlerStack: Array<() => void> = [];
 
 export function useHardwareBackHandler(enabled: boolean, onBack: () => void): void {
   const handlerRef = useRef(onBack);
@@ -17,12 +16,7 @@ export function useHardwareBackHandler(enabled: boolean, onBack: () => void): vo
 
   useEffect(() => {
     if (!enabled) return;
-    const entry = () => handlerRef.current();
-    backHandlerStack.push(entry);
-    return () => {
-      const idx = backHandlerStack.indexOf(entry);
-      if (idx !== -1) backHandlerStack.splice(idx, 1);
-    };
+    return registerBackHandler(() => handlerRef.current());
   }, [enabled]);
 }
 
@@ -71,10 +65,7 @@ export function useAndroidBridge(onExitPrompt?: () => void): void {
     let listenerHandle: PluginListenerHandle | null = null;
 
     void CapacitorApp.addListener('backButton', () => {
-      if (backHandlerStack.length > 0) {
-        backHandlerStack[backHandlerStack.length - 1]();
-        return;
-      }
+      if (dispatchBackHandler()) return;
 
       if (pathnameRef.current === '/') {
         const now = Date.now();

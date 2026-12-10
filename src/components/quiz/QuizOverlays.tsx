@@ -31,7 +31,6 @@ interface QuizOverlaysProps {
   onCloseDrawer: () => void;
   onCancelConfirm: () => void;
   onSaveAndExit: () => void;
-  onDiscardAndExit: () => void;
   onAdvanceSimulation: () => void;
   onFinalizePractice: () => void;
   onFinishTransition: () => void;
@@ -63,13 +62,12 @@ export function QuizOverlays({
   onCloseDrawer,
   onCancelConfirm,
   onSaveAndExit,
-  onDiscardAndExit,
   onAdvanceSimulation,
   onFinalizePractice,
   onFinishTransition,
 }: QuizOverlaysProps) {
   const handleConfirm = () => {
-    if (confirmAction === 'exit_exam') onDiscardAndExit();
+    if (confirmAction === 'exit_exam' || confirmAction === 'exit_session') onSaveAndExit();
     else if (confirmAction === 'finish_practice') onFinalizePractice();
     else onAdvanceSimulation();
   };
@@ -110,7 +108,7 @@ export function QuizOverlays({
           unansweredCount={unansweredCount}
           doubtfulCount={doubtfulCount}
           onCancel={onCancelConfirm}
-          onSaveAndExit={confirmAction === 'exit_exam' ? onSaveAndExit : undefined}
+          onSaveAndExit={confirmAction === 'exit_exam' || confirmAction === 'exit_session' ? onSaveAndExit : undefined}
           onConfirm={handleConfirm}
         />
       )}

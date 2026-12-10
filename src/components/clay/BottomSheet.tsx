@@ -1,6 +1,7 @@
 import type { FocusEvent, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
+import { useHardwareBackHandler } from '../../hooks/useAndroidBridge';
 
 interface BottomSheetProps {
   ariaLabel: string;
@@ -21,6 +22,7 @@ export function BottomSheet({
   onClose,
   children,
 }: BottomSheetProps) {
+  useHardwareBackHandler(!closeDisabled, onClose);
   if (typeof document === 'undefined') return null;
 
   const handleFocusCapture = (event: FocusEvent<HTMLDivElement>) => {

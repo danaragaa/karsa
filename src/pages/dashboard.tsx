@@ -5,7 +5,7 @@ import { DashboardActionGrid } from '../components/clay/DashboardActionGrid';
 import { DashboardHeroCard } from '../components/clay/DashboardHeroCard';
 import { PackageManagerBar } from '../components/clay/PackageManagerBar';
 import { PackageOrganizer } from '../components/dashboard/PackageOrganizer';
-import { ResumeSimulationCard } from '../components/clay/ResumeSimulationCard';
+import { ResumeSessionBanner } from '../components/dashboard/ResumeSessionBanner';
 import { Snackbar } from '../components/clay/Snackbar';
 import { SubtestBentoCard } from '../components/clay/SubtestBentoCard';
 import { TryoutPromoBanner } from '../components/clay/TryoutPromoBanner';
@@ -164,13 +164,7 @@ export default function DashboardPage() {
     <div className="min-h-dvh">
       <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
         <div className="grid grid-cols-2 gap-4">
-          {activeDraft && (
-            <ResumeSimulationCard
-              draft={activeDraft}
-              onResume={(href) => navigate(href)}
-              onDiscard={() => void handleDiscardDraft()}
-            />
-          )}
+          <ResumeSessionBanner packageIds={packages.map((pkg) => pkg.id)} legacyDraft={activeDraft} onClearLegacy={() => void handleDiscardDraft()} />
 
           <DashboardHeroCard
             packageCount={packages.length}

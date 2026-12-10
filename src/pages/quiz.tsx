@@ -9,11 +9,13 @@ import { QuizStatusScreen } from '../components/quiz/QuizStatusScreen';
 import { saveSessionAndSyncErrorBank } from '../db/error-bank';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import { useQuizSessionLoader, type QuizHydratedState } from '../hooks/useQuizSessionLoader';
+import { useQuizSessionPersistence } from '../hooks/useQuizSessionPersistence';
 import { useQuizTimer } from '../hooks/useQuizTimer';
 import { useScratchpad } from '../hooks/useScratchpad';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 import { useAppBackgrounded, useSimulationDraft } from '../hooks/useSimulationDraft';
 import type { Question, SubtestCode, UserAnswer } from '../types/snbt';
+import type { EliminatedOptionsMap } from '../utils/option-elimination';
 import { clearPracticeFlags, countFlaggedQuestions, loadPracticeFlags, savePracticeFlags, toggleFlaggedMap } from '../utils/question-flags';
 import { evaluateQuestionAnswer, isAnswerComplete } from '../utils/quiz-evaluator';
 import { parseQuizParams, type LoadedQuizBundle } from '../utils/quiz-loader';
@@ -38,6 +40,7 @@ export default function QuizPage() {
   const [answers, setAnswers] = useState<Record<string, UserAnswer>>({});
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [doubtful, setDoubtful] = useState<Record<string, boolean>>({});
+  const [eliminatedOptions, setEliminatedOptions] = useState<EliminatedOptionsMap>({});
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
@@ -49,10 +52,14 @@ export default function QuizPage() {
   const handleHydrated = useCallback((state: QuizHydratedState) => {
     answersRef.current = state.answers;
     setAnswers(state.answers);
-    setDoubtful(state.bundle.resolvedMode === 'simulation' ? state.doubtful : loadPracticeFlags(state.hydrationKey));
+    setChecked(state.checked);
+    setDoubtful(state.bundle.resolvedMode === 'simulation' || state.hydrationKey.startsWith('local-')
+      ? state.doubtful
+      : loadPracticeFlags(state.hydrationKey));
+    setEliminatedOptions(state.eliminatedOptions);
     setSectionIndex(state.sectionIndex);
     setCurrentIndex(state.currentIndex);
-    setIsTransitioning(false);
+    setIsTransitioning(state.isTransitioning);
     setHydration({ startedAt: state.startedAt, key: state.hydrationKey, timeSpent: state.initialTimeSpent, sectionRemaining: state.initialSectionRemaining });
     setBundle(state.bundle);
   }, []);
@@ -96,6 +103,7 @@ export default function QuizPage() {
       timeSpent: finalTimeSpent,
     });
     const sessionId = await saveSessionAndSyncErrorBank(record, bundle.questionPackageMap);
+    clearQuizDraftNow();
     if (isSimulation) await completeDraftNow();
     else clearPracticeFlags(hydration.key);
     navigate(`/result/${sessionId}`, { replace: true });
@@ -128,7 +136,7 @@ export default function QuizPage() {
     onSectionExpire: advanceOrSubmitSimulation,
   });
 
-  const { flushDraftNow, completeDraftNow, discardDraftNow } = useSimulationDraft({
+  const { flushDraftNow, completeDraftNow } = useSimulationDraft({
     enabled: isSimulation && Boolean(bundle),
     isBackgrounded,
     isTransitioning,
@@ -143,12 +151,18 @@ export default function QuizPage() {
     timeSpent,
     startedAt: hydration.startedAt,
   });
+  const { saveNow: saveQuizDraftNow, clearNow: clearQuizDraftNow } = useQuizSessionPersistence({
+    enabled: Boolean(bundle), bundle, mode: effectiveMode, sectionIndex, currentIndex,
+    sectionCode: activeSection?.code ?? null, subtestFilter: subtest,
+    isTransitioning, transitionSeconds: activeSection?.durationSeconds ?? remainingSeconds,
+    remainingSeconds, getActiveDeadlineMs, answers, checked, doubtful, eliminatedOptions,
+    timeSpent, startedAt: hydration.startedAt,
+  });
 
-  useHardwareBackHandler(Boolean(bundle), () => {
+  useHardwareBackHandler(Boolean(bundle && currentItem), () => {
     if (confirmAction) setConfirmAction(null);
     else if (drawerOpen) setDrawerOpen(false);
-    else if (isSimulation) setConfirmAction('exit_exam');
-    else navigate(exitPath, { replace: true });
+    else setConfirmAction('exit_session');
   });
 
   if (loadError || !bundle || !currentItem) {
@@ -199,11 +213,12 @@ export default function QuizPage() {
         elapsedSeconds={isSimulation ? undefined : elapsedSeconds}
         hasScratch={scratchpad.hasStrokes(question.id)} onOpenScratchpad={scratchpad.openScratchpad}
         onSelectIndex={setCurrentIndex} onOpenDrawer={() => setDrawerOpen(true)}
-        onBack={() => (isSimulation ? setConfirmAction('exit_exam') : navigate(exitPath))}
+        onBack={() => setConfirmAction('exit_session')}
       />
       <QuestionView
         question={question} passage={passage} answer={currentAnswer} isChecked={!isSimulation && isCurrentChecked}
         isCorrect={isCorrect} timeSpentSeconds={timeSpent[question.id] ?? 0} interactive
+        eliminatedOptions={eliminatedOptions} onEliminatedOptionsChange={setEliminatedOptions}
         onAnswerChange={handleAnswerChange}
       />
       <QuizActionFooter
@@ -231,9 +246,11 @@ export default function QuizPage() {
         onSaveAndExit={() => {
           setConfirmAction(null);
           flushQuestionTime();
-          void flushDraftNow({ freezeClock: true }).then(() => navigate('/'));
+          void Promise.all([
+            saveQuizDraftNow(true),
+            ...(isSimulation ? [flushDraftNow({ freezeClock: true })] : []),
+          ]).then(() => navigate('/', { replace: true }));
         }}
-        onDiscardAndExit={() => { setConfirmAction(null); void discardDraftNow().then(() => navigate('/')); }}
         onAdvanceSimulation={advanceOrSubmitSimulation}
         onFinalizePractice={() => { setConfirmAction(null); void finalizeSession(); }}
         onFinishTransition={() => setIsTransitioning(false)}
