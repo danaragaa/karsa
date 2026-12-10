@@ -74,7 +74,7 @@ export function useQuizSessionPersistence(state: PersistenceState) {
   const clearNow = useCallback(() => {
     disabledRef.current = true;
     const packageId = latestRef.current.bundle?.pkg.id;
-    if (packageId) clearQuizDraft(packageId);
+    if (packageId) clearQuizDraft(packageId, latestRef.current.mode);
   }, []);
 
   useEffect(() => {

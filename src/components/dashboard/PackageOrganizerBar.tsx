@@ -38,7 +38,7 @@ function FilterButton({
       type="button"
       aria-pressed={active}
       onClick={onClick}
-      className={`clay-pill min-h-11 px-3 text-xs font-semibold whitespace-nowrap ${
+      className={`clay-pill min-h-11 min-w-11 px-3 text-xs font-semibold whitespace-nowrap ${
         active ? 'clay-pill-accent text-white' : 'text-(--text-primary)'
       }`}
     >

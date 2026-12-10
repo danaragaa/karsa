@@ -26,6 +26,8 @@ interface AutoGeneratePanelProps {
   showPreview: boolean;
   onTogglePreview: () => void;
   onGenerateAuto: () => void;
+  onRetry: () => void;
+  canRetry: boolean;
   onCancelAuto: () => void;
   onOpenSettings: () => void;
   onCopyPrompt: () => void;
@@ -50,6 +52,8 @@ export function AutoGeneratePanel({
   showPreview,
   onTogglePreview,
   onGenerateAuto,
+  onRetry,
+  canRetry,
   onCancelAuto,
   onOpenSettings,
   onCopyPrompt,
@@ -117,7 +121,7 @@ export function AutoGeneratePanel({
         )}
 
         {apiSuccessNote && !isGenerating && (
-          <p role="status" className="clay-feedback-correct rounded-2xl px-3.5 py-2.5 text-xs font-medium">
+          <p role="status" className={`${apiSuccessNote.startsWith('Permintaan dibatalkan.') ? 'reading-surface text-[#7B84A6]' : 'clay-feedback-correct'} rounded-2xl px-3.5 py-2.5 text-xs font-medium`}>
             {apiSuccessNote}
           </p>
         )}
@@ -137,6 +141,22 @@ export function AutoGeneratePanel({
               )}
               <span>{apiError.message}</span>
             </p>
+
+            {apiError.code === 'TIMEOUT' || apiError.code === 'NETWORK_ERROR' ? (
+              <p>Pengaturan terakhir tetap tersimpan. Periksa koneksi lalu coba lagi.</p>
+            ) : apiError.code === 'QUOTA_EXCEEDED' ? (
+              <p>Tunggu kuota tersedia, atau lanjutkan lewat Salin Prompt.</p>
+            ) : null}
+
+            {canRetry && (
+              <button
+                type="button"
+                onClick={onRetry}
+                className="clay-btn w-full min-h-11 px-3 text-xs font-semibold text-[#1D2042]"
+              >
+                Coba Lagi dengan Konfigurasi Tersimpan
+              </button>
+            )}
 
             {isSettingsError && (
               <button

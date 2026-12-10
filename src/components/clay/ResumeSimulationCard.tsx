@@ -57,7 +57,7 @@ export function ResumeSimulationCard({
         <button
           type="button"
           onClick={handleResume}
-          className="clay-accent flex-1 py-2.5 px-4 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5"
+          className="clay-accent min-h-11 min-w-11 flex-1 py-2.5 px-4 text-xs font-semibold text-white inline-flex items-center justify-center gap-1.5"
         >
           <Play size={14} strokeWidth={2} />
           Lanjutkan Simulasi
@@ -66,7 +66,7 @@ export function ResumeSimulationCard({
           type="button"
           onClick={onDiscard}
           aria-label="Hapus simulasi tertunda"
-          className="clay-btn px-3.5 py-2.5 text-xs font-semibold text-[#DC2626] inline-flex items-center gap-1 shrink-0"
+          className="clay-btn min-h-11 min-w-11 px-3.5 py-2.5 text-xs font-semibold text-[#DC2626] inline-flex items-center justify-center gap-1 shrink-0"
         >
           <Trash2 size={14} strokeWidth={1.75} />
           Hapus

@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { QuestionPackage, QuizSessionRecord } from '../../types/snbt';
 import {
   archiveCompletedPackages,
@@ -43,6 +43,11 @@ export function PackageOrganizer({
   const [visibleCount, setVisibleCount] = useState(10);
   const [archivedIds, setArchivedIds] = useState(() => new Set(getArchivedPackageIds()));
   const [now] = useState(() => new Date());
+  useEffect(() => {
+    const refreshArchives = () => setArchivedIds(new Set(getArchivedPackageIds()));
+    window.addEventListener('karsa:backup-restored', refreshArchives);
+    return () => window.removeEventListener('karsa:backup-restored', refreshArchives);
+  }, []);
   const completedIds = useMemo(
     () => new Set(attempts.filter((session) => session.completedAt).map((session) => session.packageId)),
     [attempts],

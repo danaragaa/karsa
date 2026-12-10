@@ -36,6 +36,7 @@ export function AiProfileForm({ profile, onChange }: AiProfileFormProps) {
         <span className="text-sm font-semibold text-(--text-primary)">Nama profil</span>
         <input
           value={profile.name}
+          maxLength={40}
           onChange={event => update({ name: event.target.value })}
           placeholder="Contoh: OpenRouter Belajar"
           className="reading-surface min-h-11 w-full rounded-2xl border-(--border-reading) px-3.5 text-sm text-(--text-primary) focus:outline-none focus:ring-2 focus:ring-(--accent-primary)"

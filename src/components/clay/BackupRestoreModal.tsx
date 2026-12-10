@@ -2,6 +2,7 @@ import { useState, type ChangeEvent } from 'react';
 import { AlertCircle, CheckCircle2, Copy, Download, ShieldCheck, Upload } from 'lucide-react';
 import { exportKarsaBackup, restoreKarsaBackup, validateBackupJson, type BackupSummary, type KarsaBackupPayload } from '../../utils/backup-restore';
 import { copyTextWithFallback } from '../../utils/gemini-helpers';
+import { recordBackupSuccess } from '../../utils/backup-reminder';
 import { BottomSheet } from './BottomSheet';
 
 interface BackupRestoreModalProps {
@@ -43,6 +44,7 @@ export default function BackupRestoreModal({ onRestored, onClose }: BackupRestor
         if (navigator.canShare({ files: [file] })) {
           try {
             await navigator.share({ files: [file], title: 'Cadangan Data Karsa' });
+            recordBackupSuccess();
             setStatusMsg(`Cadangan "${fileName}" siap disimpan.`);
             return;
           } catch (err) {
@@ -59,6 +61,7 @@ export default function BackupRestoreModal({ onRestored, onClose }: BackupRestor
       anchor.click();
       anchor.remove();
       URL.revokeObjectURL(url);
+      recordBackupSuccess();
       setStatusMsg(`File "${fileName}" berhasil diunduh.`);
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Gagal menyiapkan file cadangan.');
@@ -74,7 +77,10 @@ export default function BackupRestoreModal({ onRestored, onClose }: BackupRestor
     try {
       const payload = await exportKarsaBackup();
       const ok = await copyTextWithFallback(JSON.stringify(payload));
-      if (ok) setStatusMsg('Data cadangan berhasil disalin.');
+      if (ok) {
+        recordBackupSuccess();
+        setStatusMsg('Data cadangan berhasil disalin.');
+      }
       else setErrorMsg('Gagal menyalin otomatis. Gunakan tombol Simpan ke File.');
     } finally {
       setBusy(false);

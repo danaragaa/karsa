@@ -31,11 +31,33 @@ export async function fetchProviderModels(profile: AiProviderProfile): Promise<A
 
 export async function generateAiText(profile: AiProviderProfile, options: AiTextOptions): Promise<string> {
   const { path, body } = generationRequest(profile, options);
-  const data = await aiHttpRequest({
+  const request = {
     url: providerUrl(profile.baseUrl, path).href, method: 'POST', headers: providerHeaders(profile, true),
     body, timeoutMs: options.timeoutMs, signal: options.signal,
-  });
+  } as const;
+  let data: unknown;
+  try {
+    data = await aiHttpRequest(request);
+  } catch (cause) {
+    if (!supportsJsonModeRetry(profile, options, body, cause)) throw cause;
+    const retryBody: Record<string, unknown> = { ...body };
+    delete retryBody.response_format;
+    data = await aiHttpRequest({ ...request, body: retryBody });
+  }
   return generationText(profile.protocol, data);
+}
+
+function supportsJsonModeRetry(
+  profile: AiProviderProfile,
+  options: AiTextOptions,
+  body: object,
+  cause: unknown,
+): cause is AiError {
+  return profile.protocol === 'openai-compat' && options.jsonMode === true &&
+    'response_format' in body && cause instanceof AiError && (
+      cause.status === 400 || cause.status === 422 ||
+      (cause.status === 500 && /response_format|json_object|structured|schema|grammar|unsupported/i.test(cause.message))
+    );
 }
 
 export async function testProviderConnection(profile: AiProviderProfile): Promise<void> {

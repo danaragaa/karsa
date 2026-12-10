@@ -2,7 +2,8 @@ import { db } from '../db/database.ts';
 import type { QuizSessionRecord, SubtestCode, UserAnswer } from '../types/snbt';
 import type { EliminatedOptionsMap } from './option-elimination';
 
-const STORAGE_KEY = 'karsa:quiz-session-drafts:v1';
+const STORAGE_KEY = 'karsa:quiz-session-drafts:v2';
+const LEGACY_STORAGE_KEY = 'karsa:quiz-session-drafts:v1';
 const MAX_DRAFT_AGE_MS = 14 * 24 * 60 * 60 * 1000;
 const SUBTEST_CODES: readonly SubtestCode[] = ['PU', 'PPU', 'PBM', 'PK', 'LBI', 'LBE', 'PM'];
 const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'] as const;
@@ -83,25 +84,50 @@ function isValidDraft(value: unknown): value is QuizSessionDraft {
   );
 }
 
+function draftKey(draft: Pick<QuizSessionDraft, 'packageId' | 'mode'>): string {
+  return `${draft.packageId}::${draft.mode}`;
+}
+
 function readDrafts(): QuizSessionDraft[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return [];
-    const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) throw new Error('Format draf tidak valid');
-    return parsed.filter(isValidDraft);
+    if (raw) {
+      const parsed: unknown = JSON.parse(raw);
+      if (!isRecord(parsed)) throw new Error('Format draf tidak valid');
+      return Object.values(parsed).filter(isValidDraft);
+    }
   } catch {
     try { localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be unavailable. */ }
-    return [];
+  }
+  return migrateLegacyDrafts();
+}
+
+function writeDrafts(drafts: QuizSessionDraft[]): boolean {
+  try {
+    if (drafts.length) {
+      const indexed = Object.fromEntries(drafts.map((draft) => [draftKey(draft), draft]));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(indexed));
+    }
+    else localStorage.removeItem(STORAGE_KEY);
+    return true;
+  } catch {
+    // Keep the quiz usable when browser storage is unavailable or full.
+    return false;
   }
 }
 
-function writeDrafts(drafts: QuizSessionDraft[]): void {
+function migrateLegacyDrafts(): QuizSessionDraft[] {
   try {
-    if (drafts.length) localStorage.setItem(STORAGE_KEY, JSON.stringify(drafts));
-    else localStorage.removeItem(STORAGE_KEY);
+    const raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) throw new Error('Format draf lama tidak valid');
+    const drafts = parsed.filter(isValidDraft);
+    if (writeDrafts(drafts) && drafts.length) localStorage.removeItem(LEGACY_STORAGE_KEY);
+    return drafts;
   } catch {
-    // Keep the quiz usable when browser storage is unavailable or full.
+    try { localStorage.removeItem(LEGACY_STORAGE_KEY); } catch { /* Storage may be unavailable. */ }
+    return [];
   }
 }
 
@@ -116,12 +142,12 @@ function pruneExpired(drafts: QuizSessionDraft[], now = Date.now()): QuizSession
 
 export function saveQuizDraft(draft: QuizSessionDraft): void {
   if (!isValidDraft(draft)) return;
-  const drafts = pruneExpired(readDrafts()).filter((item) => item.packageId !== draft.packageId);
+  const drafts = pruneExpired(readDrafts()).filter((item) => draftKey(item) !== draftKey(draft));
   writeDrafts([...drafts, draft]);
 }
 
-export function getQuizDraft(packageId: string): QuizSessionDraft | null {
-  return pruneExpired(readDrafts()).find((draft) => draft.packageId === packageId) ?? null;
+export function getQuizDraft(packageId: string, mode: QuizSessionDraft['mode']): QuizSessionDraft | null {
+  return pruneExpired(readDrafts()).find((draft) => draftKey(draft) === `${packageId}::${mode}`) ?? null;
 }
 
 async function readExistingPackageIds(): Promise<Set<string> | null> {
@@ -147,10 +173,13 @@ export async function getLatestQuizDraft(
   return [...drafts].sort((a, b) => Date.parse(b.savedAt) - Date.parse(a.savedAt))[0] ?? null;
 }
 
-export function clearQuizDraft(packageId: string): void {
-  writeDrafts(readDrafts().filter((draft) => draft.packageId !== packageId));
+export function clearQuizDraft(packageId: string, mode: QuizSessionDraft['mode']): void {
+  writeDrafts(readDrafts().filter((draft) => draftKey(draft) !== `${packageId}::${mode}`));
 }
 
 export function clearAllQuizDrafts(): void {
-  try { localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be unavailable. */ }
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+    localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch { /* Storage may be unavailable. */ }
 }

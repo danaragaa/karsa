@@ -2,7 +2,7 @@
 
 **Offline-first UTBK-SNBT exam simulator, structured syllabus roadmap, and hybrid multimodal AI question generator for Android & Web.**
 
-![Version](https://img.shields.io/badge/version-1.9.1-4F46E5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.10.1-4F46E5?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -21,6 +21,8 @@
 * **Native Android Craft × Soft Claymorphism (`v1.5.1`):** Calibrated tactile Soft Claymorphism across 3 reading themes (**Terang**, **Sepia**, **Gelap**) synced with the Android status bar, **S / M / L** font scaling accessible mid-exam, docked clay `BottomNav` with dimensional active pills, unified **44dp `AppTopBar`**, animated **`BottomSheet`** dialogs with keyboard-aware `resizes-content`, double-tap Back exit `Snackbar`, custom searchable **`TopicPickerSheet`**, **Markdown Tables & Lists** inside `<MathText />`, smart fraction/decimal **Short-Answer Grader**, **Option Elimination**, **Sticky Split-View Passage Pinning** (*Kunci Bacaan*), and **1-Click "Masih Bingung? Jelaskan Ulang"** AI tutor across Practice, Results, and Error Bank.
 * **Universal BYOK Multi-Provider AI & Dynamic Model Loader (`v1.9.0`):** Local profiles for **Google Gemini**, **OpenAI**, **Anthropic Claude**, OpenRouter, Groq, DeepSeek, Mistral, xAI, Together, Fireworks, Cerebras, and custom gateways. Fetches and searches provider models with a manual model-ID fallback, supports native Android HTTP and browser requests, and sends keys directly to the selected provider.
 * **Package Organizer (`v1.9.1`):** Separates **Latihan** and **Try Out** packages with subtest, status, and topic search filters, local archive and restore controls that preserve history and SRS reviews, recent-date groups, and 10-package progressive loading.
+* **AI Recovery & Portable Local Notes (`v1.10.0`):** Retries JSON generation once when an OpenAI-compatible provider rejects `response_format`, provides saved-request retry for temporary network, timeout, and quota errors, stores short Error Notes locally, and includes notes plus archived package IDs in optional backups. A weekly reminder helps protect progress; API keys stay on-device and outside backup files.
+* **Stability & UI Patch (`v1.10.1`):** Isolates resumable quiz drafts by package and mode, gates resume on an explicit link, refreshes archived package state after backup restore, ignores stale AI results after cancellation, and tightens Error Note visibility, retry selection, touch targets, and long profile-name wrapping.
 * **Hybrid AI Question Generator (SNPMB 2026/2027 Calibrated):**
   * **Path A (Universal BYOK AI):** Multimodal generation through Gemini, OpenAI-compatible, or Anthropic APIs, supporting Gemini YouTube URLs, **PDF/photo notes (`<= 12 MB`)**, and syllabus topics. It filters reasoning blocks and performs **1× automatic Zod schema repair**.
   * **Path B (Free Mode — 1-Click Copy/Paste):** Shares the same 2026/2027 `snbt-blueprint` calibration engine (Data Sufficiency edge cases, `P` vs `Q`, 3-pillar PBM, scientific LBI, Formulating→Employing→Interpreting PM, anti-longest-option guardrails, plus optional **Few-Shot Real Exam / FR Style Reference**) with a string-aware JSON extractor and automatic `429` fallback.

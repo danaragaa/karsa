@@ -14,6 +14,7 @@ import {
   normalizeTopicProgress,
 } from './backup-item-validators.ts';
 import { parseAndValidatePackageJson } from './package-validator.ts';
+import { normalizeErrorNotes, type ErrorNoteMap } from './error-notes-storage.ts';
 
 export interface KarsaBackupData {
   packages: QuestionPackage[];
@@ -28,6 +29,10 @@ export interface KarsaBackupPayload {
   schemaVersion: 1;
   exportedAt: string;
   data: KarsaBackupData;
+  localExtras?: {
+    archivedPackageIds: string[];
+    errorNotes: ErrorNoteMap;
+  };
 }
 
 export interface BackupSummary {
@@ -117,6 +122,16 @@ export function validateBackupPayloadObject(parsed: unknown): BackupValidationRe
     validWorkspaces.push(tryoutWorkspaces[i]);
   }
 
+  const rawExtras = isRecord(parsed.localExtras) ? parsed.localExtras : null;
+  const localExtras = rawExtras ? {
+    archivedPackageIds: Array.isArray(rawExtras.archivedPackageIds)
+      ? [...new Set(rawExtras.archivedPackageIds.filter(
+        (id): id is string => typeof id === 'string' && id.trim().length > 0 && id.length <= 256,
+      ))]
+      : [],
+    errorNotes: normalizeErrorNotes(rawExtras.errorNotes),
+  } : undefined;
+
   // Reconstruct clean payload so injected fields like `settings` are always ignored.
   const payload: KarsaBackupPayload = {
     app: 'karsa',
@@ -129,6 +144,7 @@ export function validateBackupPayloadObject(parsed: unknown): BackupValidationRe
       topicProgress: validTopicProgress,
       tryoutWorkspaces: validWorkspaces,
     },
+    ...(localExtras ? { localExtras } : {}),
   };
 
   return {

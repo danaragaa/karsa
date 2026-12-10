@@ -30,7 +30,7 @@ export interface QuizHydratedState {
 }
 
 function canResumeLocalDraft(draft: QuizSessionDraft, params: ParsedQuizParams): boolean {
-  return (!params.explicitMode || params.mode === draft.mode) &&
+  return params.resume && (!params.explicitMode || params.mode === draft.mode) &&
     (!params.subtest || params.subtest === draft.subtestFilter);
 }
 
@@ -84,7 +84,7 @@ export function useQuizSessionLoader(
 
   useEffect(() => {
     let active = true;
-    const localDraft = packageId ? getQuizDraft(packageId) : null;
+    const localDraft = packageId && resume ? getQuizDraft(packageId, mode) : null;
     const canResume = localDraft ? canResumeLocalDraft(localDraft, params) : false;
     const loadParams = canResume && localDraft
       ? {

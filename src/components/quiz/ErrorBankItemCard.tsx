@@ -14,6 +14,8 @@ import {
   isLeechItem,
 } from '../../utils/srs-scheduler';
 import { MistakeReasonPills } from '../error-bank/MistakeReasonPills';
+import { ErrorNoteEditor } from '../error-bank/ErrorNoteEditor';
+import { getErrorNote } from '../../utils/error-notes-storage';
 import { MathText } from '../math/MathText';
 import { PassageViewer } from './PassageViewer';
 import { ReexplainBox } from './ReexplainBox';
@@ -52,6 +54,8 @@ export function ErrorBankItemCard({
   onGenerateFresh,
 }: ErrorBankItemCardProps) {
   const [open, setOpen] = useState(false);
+  const [attempted, setAttempted] = useState(false);
+  const hasSavedNote = Boolean(getErrorNote(item.questionId));
   const srs = getNormalizedSrsState(item);
   const due = isItemDue(item);
   const leech = !srs.mastered && isLeechItem(item);
@@ -104,21 +108,34 @@ export function ErrorBankItemCard({
             <PassageViewer passage={passage} defaultExpanded={false} />
           )}
           <MathText text={question.prompt} className="text-[#1D2042]" />
-          <div className="clay-feedback-correct rounded-xl px-3 py-2 text-xs font-semibold">
-            {formatKeyBadge(question)}
-          </div>
-          <div className="border-t border-[#7B84A6]/20 pt-3 flex flex-col gap-2">
-            <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5D6BFF]">
-              Pembahasan
-            </h3>
-            <MathText text={question.explanation} spaced className="text-[#1D2042]" />
-          </div>
-          <ReexplainBox
-            key={question.id}
-            question={question}
-            passage={passage}
-            userAnswer={null}
-          />
+          {attempted || hasSavedNote ? (
+            <>
+              <div className="clay-feedback-correct rounded-xl px-3 py-2 text-xs font-semibold">
+                {formatKeyBadge(question)}
+              </div>
+              <div className="border-t border-[#7B84A6]/20 pt-3 flex flex-col gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5D6BFF]">
+                  Pembahasan
+                </h3>
+                <MathText text={question.explanation} spaced className="text-[#1D2042]" />
+              </div>
+              <ReexplainBox
+                key={question.id}
+                question={question}
+                passage={passage}
+                userAnswer={null}
+              />
+              <ErrorNoteEditor questionId={item.questionId} />
+            </>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setAttempted(true)}
+              className="clay-btn min-h-11 w-full rounded-2xl px-3 text-sm font-semibold text-(--text-primary)"
+            >
+              Saya sudah mencoba menjawab
+            </button>
+          )}
         </div>
       )}
 

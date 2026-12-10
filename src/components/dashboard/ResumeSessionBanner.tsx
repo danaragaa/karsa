@@ -45,7 +45,7 @@ export function ResumeSessionBanner({ packageIds, legacyDraft, onClearLegacy }: 
 
   const deleteDraft = () => {
     if (!draft) return;
-    clearQuizDraft(draft.packageId);
+    clearQuizDraft(draft.packageId, draft.mode);
     if (legacyDraft?.packageId === draft.packageId) onClearLegacy();
     setDraft(null);
     setConfirmDelete(false);

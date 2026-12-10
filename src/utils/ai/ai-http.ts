@@ -10,6 +10,8 @@ interface AiHttpOptions {
   signal?: AbortSignal;
 }
 
+export const AI_HTTP_DEFAULT_TIMEOUT_MS = 90_000;
+
 export function normalizeBaseUrl(raw: string): string {
   try {
     const url = new URL(raw.trim());
@@ -30,6 +32,7 @@ export function providerUrl(baseUrl: string, path: string) {
 
 function httpError(status: number, data: unknown) {
   const detail = typeof data === 'string' ? data : JSON.stringify(data) ?? '';
+  if (status === 408) return new AiError('TIMEOUT', 'Provider AI terlalu lama merespons (HTTP 408). Coba lagi.', status);
   if (status === 429 || /resource_exhausted/i.test(detail)) {
     return new AiError('QUOTA_EXCEEDED', 'Batas permintaan atau kuota API tercapai. Coba lagi nanti.', status);
   }
@@ -42,6 +45,9 @@ function httpError(status: number, data: unknown) {
   if (status === 404) {
     return new AiError('MODEL_NOT_FOUND', 'Endpoint atau model tidak ditemukan (404). Periksa URL dan ID model.', status);
   }
+  if (status === 500) {
+    return new AiError('API_ERROR', `Provider AI gagal (HTTP 500). ${detail.slice(0, 600)}`, status);
+  }
   return new AiError('API_ERROR', `Permintaan ke provider AI gagal (HTTP ${status}).`, status);
 }
 
@@ -49,7 +55,7 @@ const timeoutError = () => new AiError('TIMEOUT', 'Waktu tunggu provider AI habi
 const abortError = () => new AiError('ABORTED', 'Permintaan AI dibatalkan.');
 
 export async function aiHttpRequest({
-  url, method, headers, body, timeoutMs = 60_000, signal,
+  url, method, headers, body, timeoutMs = AI_HTTP_DEFAULT_TIMEOUT_MS, signal,
 }: AiHttpOptions): Promise<unknown> {
   if (signal?.aborted) throw abortError();
   const native = Capacitor.isNativePlatform();

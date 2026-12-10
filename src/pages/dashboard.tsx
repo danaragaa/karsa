@@ -5,6 +5,7 @@ import { DashboardActionGrid } from '../components/clay/DashboardActionGrid';
 import { DashboardHeroCard } from '../components/clay/DashboardHeroCard';
 import { PackageManagerBar } from '../components/clay/PackageManagerBar';
 import { PackageOrganizer } from '../components/dashboard/PackageOrganizer';
+import { BackupReminder } from '../components/dashboard/BackupReminder';
 import { ResumeSessionBanner } from '../components/dashboard/ResumeSessionBanner';
 import { Snackbar } from '../components/clay/Snackbar';
 import { SubtestBentoCard } from '../components/clay/SubtestBentoCard';
@@ -179,6 +180,8 @@ export default function DashboardPage() {
           />
 
           <TryoutPromoBanner onOpen={() => navigate('/tryout-builder')} />
+
+          <BackupReminder sessionCount={totalSessionCount} onOpen={() => setBackupOpen(true)} />
 
           {packages.length > 1 && (
             <PackageManagerBar

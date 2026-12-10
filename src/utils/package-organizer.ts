@@ -46,6 +46,10 @@ function saveArchivedIds(ids: string[]): void {
   }
 }
 
+export function setArchivedPackageIds(ids: readonly string[]): void {
+  saveArchivedIds(ids.filter((id) => id.trim().length > 0));
+}
+
 export function toggleArchivePackage(packageId: string): boolean {
   const archived = new Set(getArchivedPackageIds());
   const shouldArchive = !archived.has(packageId);

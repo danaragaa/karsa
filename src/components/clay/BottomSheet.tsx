@@ -61,11 +61,11 @@ export function BottomSheet({
             <div className="flex items-start gap-2.5 min-w-0">
               {leading}
               <div className="min-w-0">
-                <h2 className="text-base font-semibold text-[#1D2042] leading-snug">
+                <h2 className="wrap-break-word text-base font-semibold text-[#1D2042] leading-snug">
                   {title}
                 </h2>
                 {subtitle && (
-                  <p className="text-xs text-[#7B84A6] mt-0.5 leading-relaxed">
+                  <p className="wrap-break-word text-xs text-[#7B84A6] mt-0.5 leading-relaxed">
                     {subtitle}
                   </p>
                 )}

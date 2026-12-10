@@ -6,6 +6,8 @@ import type {
 } from '../types/snbt';
 import type { TopicProgressRecord } from '../types/study';
 import type { TryoutWorkspaceRecord } from '../types/tryout';
+import { getArchivedPackageIds, setArchivedPackageIds } from './package-organizer.ts';
+import { getAllErrorNotes, mergeErrorNotes } from './error-notes-storage.ts';
 import {
   validateBackupJson,
   validateBackupPayloadObject,
@@ -62,6 +64,10 @@ export async function exportKarsaBackup(
       errorBank,
       topicProgress,
       tryoutWorkspaces,
+    },
+    localExtras: {
+      archivedPackageIds: getArchivedPackageIds(),
+      errorNotes: getAllErrorNotes(),
     },
   };
 }
@@ -137,6 +143,17 @@ export async function restoreKarsaBackup(
       addedSessions += 1;
     }
   });
+
+  if (safeBackup.localExtras) {
+    const archives = mode === 'replace'
+      ? safeBackup.localExtras.archivedPackageIds
+      : [...new Set([...getArchivedPackageIds(), ...safeBackup.localExtras.archivedPackageIds])];
+    setArchivedPackageIds(archives);
+    mergeErrorNotes(safeBackup.localExtras.errorNotes, mode === 'replace');
+  }
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent('karsa:backup-restored'));
+  }
 
   return { addedSessions };
 }

@@ -5,6 +5,7 @@ import {
   getNormalizedSrsState,
 } from '../../utils/srs-scheduler';
 import { MistakeReasonPills } from './MistakeReasonPills';
+import { ErrorNoteEditor } from './ErrorNoteEditor';
 
 interface ResultErrorFeedbackProps {
   mode: QuizSessionRecord['mode'];
@@ -70,6 +71,8 @@ export function ResultErrorFeedback({
           <MistakeReasonPills value={item.mistakeReason} onChange={onReasonChange} />
         </div>
       )}
+
+      {wasAnswered && !isCorrect && <ErrorNoteEditor questionId={item.questionId} />}
     </div>
   );
 }

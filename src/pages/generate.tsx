@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Layers, Settings } from 'lucide-react';
 import { AppTopBar } from '../components/clay/AppTopBar';
@@ -13,10 +13,10 @@ import { useActiveAiProfile } from '../hooks/useActiveAiProfile';
 import { db, initAndSeedDb } from '../db/database';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { TopicProgressRecord } from '../types/study';
-import { generateAiPackage } from '../utils/gemini-client';
-import { copyTextWithFallback, type GeminiAttachment, type GeminiFailure, type GeminiStage } from '../utils/gemini-helpers';
+import { copyTextWithFallback, type GeminiAttachment, type GeminiGenerateOutcome } from '../utils/gemini-helpers';
 import { buildSnbtGeneratorPrompt, createInitialGeneratorConfig, createSeedSuffix, type GeneratorConfig } from '../utils/snbt-blueprint';
 import { countDueErrors } from '../utils/srs-scheduler';
+import { useAiGeneration } from '../hooks/useAiGeneration';
 
 export default function GeneratePage() {
   const navigate = useNavigate();
@@ -36,13 +36,18 @@ export default function GeneratePage() {
   const [showPreview, setShowPreview] = useState(false);
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
   const [rawJson, setRawJson] = useState('');
-  const [isGenerating, setIsGenerating] = useState(false);
-  const [stage, setStage] = useState<GeminiStage | null>(null);
-  const [apiError, setApiError] = useState<GeminiFailure | null>(null);
-  const [apiSuccessNote, setApiSuccessNote] = useState<string | null>(null);
   const [scrollTicks, setScrollTicks] = useState({ summary: 0, panel: 0 });
 
-  const abortRef = useRef<AbortController | null>(null);
+  const onGenerateResult = useCallback((outcome: GeminiGenerateOutcome) => {
+    if (outcome.ok) {
+      setRawJson(outcome.data.extractedJson);
+      setConfig((prev) => ({ ...prev, seedSuffix: createSeedSuffix() }));
+      setScrollTicks((prev) => ({ ...prev, summary: prev.summary + 1 }));
+    } else if (outcome.rawOutput) {
+      setRawJson(outcome.rawOutput);
+    }
+  }, []);
+  const { isGenerating, stage, apiError, apiSuccessNote, run, retry, cancel } = useAiGeneration(onGenerateResult);
   useHardwareBackHandler(settingsOpen, () => setSettingsOpen(false));
 
   useEffect(() => {
@@ -64,10 +69,7 @@ export default function GeneratePage() {
         }));
       })
       .catch(() => {});
-    return () => {
-      active = false;
-      abortRef.current?.abort();
-    };
+    return () => { active = false; };
   }, []);
 
   useEffect(() => {
@@ -112,47 +114,12 @@ export default function GeneratePage() {
     }
   };
 
-  const handleGenerateAuto = async () => {
+  const handleGenerateAuto = () => {
     if (!hasProviderAccess(profile)) {
       setSettingsOpen(true);
       return;
     }
-    abortRef.current?.abort();
-    const controller = new AbortController();
-    abortRef.current = controller;
-    setIsGenerating(true);
-    setStage('generating');
-    setApiError(null);
-    setApiSuccessNote(null);
-
-    try {
-      const outcome = await generateAiPackage({
-        profile,
-        config,
-        prompt: builtPrompt,
-        attachment,
-        signal: controller.signal,
-        onStage: setStage,
-      });
-
-      if (outcome.ok) {
-        setRawJson(outcome.data.extractedJson);
-        setApiSuccessNote(
-          outcome.repaired
-            ? 'Paket soal siap (format JSON diperbaiki otomatis).'
-            : 'Paket soal berhasil dibuat! Ketuk Simpan & Latihan di bawah.',
-        );
-        setConfig((prev) => ({ ...prev, seedSuffix: createSeedSuffix() }));
-        setScrollTicks((prev) => ({ ...prev, summary: prev.summary + 1 }));
-      } else {
-        setApiError(outcome);
-        if (outcome.rawOutput) setRawJson(outcome.rawOutput);
-      }
-    } finally {
-      if (abortRef.current === controller) abortRef.current = null;
-      setIsGenerating(false);
-      setStage(null);
-    }
+    void run({ profile, config, prompt: builtPrompt, attachment });
   };
 
   const handleFallbackToManual = async () => {
@@ -218,8 +185,10 @@ export default function GeneratePage() {
           copyNotice={copyNotice}
           showPreview={showPreview}
           onTogglePreview={() => setShowPreview((prev) => !prev)}
-          onGenerateAuto={() => void handleGenerateAuto()}
-          onCancelAuto={() => abortRef.current?.abort()}
+          onGenerateAuto={handleGenerateAuto}
+          onRetry={retry}
+          canRetry={['TIMEOUT', 'NETWORK_ERROR', 'QUOTA_EXCEEDED'].includes(apiError?.code ?? '')}
+          onCancelAuto={cancel}
           onOpenSettings={() => setSettingsOpen(true)}
           onCopyPrompt={() => void copyPromptAndRotate()}
           onFallbackToManual={() => void handleFallbackToManual()}

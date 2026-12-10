@@ -13,7 +13,7 @@ interface ModelPickerSheetProps {
 export function ModelPickerSheet({ profile, onPick, onClose }: ModelPickerSheetProps) {
   const [models, setModels] = useState<Awaited<ReturnType<typeof fetchProviderModels>>['models']>([]);
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [query, setQuery] = useState('');
   const [manualId, setManualId] = useState(profile.model);
   const [reload, setReload] = useState(0);
