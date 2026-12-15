@@ -2,7 +2,7 @@
 
 **Offline-first UTBK-SNBT exam simulator, structured syllabus roadmap, and hybrid multimodal AI question generator for Android & Web.**
 
-![Version](https://img.shields.io/badge/version-1.10.1-4F46E5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.11.0-4F46E5?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -22,6 +22,7 @@
 * **Universal BYOK Multi-Provider AI & Dynamic Model Loader (`v1.9.0`):** Local profiles for **Google Gemini**, **OpenAI**, **Anthropic Claude**, OpenRouter, Groq, DeepSeek, Mistral, xAI, Together, Fireworks, Cerebras, and custom gateways. Fetches and searches provider models with a manual model-ID fallback, supports native Android HTTP and browser requests, and sends keys directly to the selected provider.
 * **Package Organizer (`v1.9.1`):** Separates **Latihan** and **Try Out** packages with subtest, status, and topic search filters, local archive and restore controls that preserve history and SRS reviews, recent-date groups, and 10-package progressive loading.
 * **AI Recovery & Portable Local Notes (`v1.10.0`):** Retries JSON generation once when an OpenAI-compatible provider rejects `response_format`, provides saved-request retry for temporary network, timeout, and quota errors, stores short Error Notes locally, and includes notes plus archived package IDs in optional backups. A weekly reminder helps protect progress; API keys stay on-device and outside backup files.
+* **Simulasi UTBK-SNBT Desktop CBT (`v1.11.0`):** Dedicated `>= 1024px` 2-column CBT exam interface featuring a pre-exam BPPP participant confirmation lobby (pauses timer until *"Mulai Ujian"* and skips on `resume=1`), ~72% left workspace with `A-`/`A`/`A+` font scaling and automatic independent-scroll split-pane reading, ~28% right sidebar (editable participant card, `< 2 min` timer warning, and 5-column green/yellow/neutral UTBK question grid), `fullscreenchange`-synced fullscreen control with auto-exit on finish/exit, and keyboard shortcuts (`A–E`/`1–5` options, `←`/`→` safe navigation, `R` *Ragu-ragu*, input-safe) while keeping the `< 1024px` Android mobile layout identical.
 * **Stability & UI Patch (`v1.10.1`):** Isolates resumable quiz drafts by package and mode, gates resume on an explicit link, refreshes archived package state after backup restore, ignores stale AI results after cancellation, and tightens Error Note visibility, retry selection, touch targets, and long profile-name wrapping.
 * **Hybrid AI Question Generator (SNPMB 2026/2027 Calibrated):**
   * **Path A (Universal BYOK AI):** Multimodal generation through Gemini, OpenAI-compatible, or Anthropic APIs, supporting Gemini YouTube URLs, **PDF/photo notes (`<= 12 MB`)**, and syllabus topics. It filters reasoning blocks and performs **1× automatic Zod schema repair**.
@@ -75,7 +76,7 @@ src/
 │   ├── generate/    # Hybrid generator forms, AI settings modal, auto/manual panels
 │   ├── history/     # Session history & 7-subtest cross-session mastery cards
 │   ├── math/        # KaTeX + formatted explanation renderer (MathText)
-│   ├── quiz/        # Exam header, question renderers, pacing analytics, overlays
+│   ├── quiz/        # Exam header, mobile/desktop CBT shells, question renderers, pacing analytics, overlays
 │   ├── study/       # Offline syllabus topic detail sheet & Active Recall WorkedExampleCard
 │   └── tryout/      # Try Out Builder slot cards, header controls, batch import modal
 ├── data/syllabus/   # Modular 51-topic offline syllabus across 7 subtests (17 files)

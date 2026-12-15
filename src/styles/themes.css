@@ -123,6 +123,14 @@
   --reading-scale: 1.12;
 }
 
+[data-cbt-shell][data-font-scale='lg'] {
+  --reading-scale: 1.18;
+}
+
+[data-cbt-shell] [aria-label='Area jawaban'] input {
+  font-size: calc(16px * var(--reading-scale));
+}
+
 .reading-surface .text-\[15px\],
 [aria-label='Area jawaban'] .text-\[15px\],
 [aria-label='Hasil dan pembahasan'] .text-\[15px\],
