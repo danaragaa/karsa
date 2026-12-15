@@ -174,21 +174,23 @@ export default function ErrorBankPage() {
 
   return (
     <div className="min-h-dvh">
-      <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
+      <main className="max-w-md lg:max-w-4xl mx-auto min-h-dvh px-4 lg:px-6 safe-top safe-bottom-nav lg:pb-8 flex flex-col gap-4">
         <AppTopBar title="Ulasan Soal" subtitle="Jadwal ulang otomatis & catatan salahmu" onBack={() => navigate('/')} />
 
-        <ErrorBankHeroCard
-          dueTotalCount={buckets.due.length}
-          scheduledTotalCount={buckets.scheduled.length}
-          masteredTotalCount={buckets.mastered.length}
-          drillDueCount={drillDueEntries.length}
-          drillScheduledCount={drillScheduledEntries.length}
-          filterSuffix={effectiveSubtest !== 'ALL' ? ` ${effectiveSubtest}` : ''}
-          onStartDueDrill={() => startDrill('due')}
-          onStartScheduledDrill={() => startDrill('scheduled')}
-        />
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-4 lg:items-start">
+          <ErrorBankHeroCard
+            dueTotalCount={buckets.due.length}
+            scheduledTotalCount={buckets.scheduled.length}
+            masteredTotalCount={buckets.mastered.length}
+            drillDueCount={drillDueEntries.length}
+            drillScheduledCount={drillScheduledEntries.length}
+            filterSuffix={effectiveSubtest !== 'ALL' ? ` ${effectiveSubtest}` : ''}
+            onStartDueDrill={() => startDrill('due')}
+            onStartScheduledDrill={() => startDrill('scheduled')}
+          />
 
-        <MistakeStatsCard items={statsPool} />
+          <MistakeStatsCard items={statsPool} />
+        </div>
 
         <ErrorBankFilters
           activeTab={effectiveTab}

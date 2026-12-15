@@ -1,8 +1,17 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react';
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { Snackbar } from './components/clay/Snackbar';
+import { DesktopNavSidebar } from './components/layout/DesktopNavSidebar';
 import { useAndroidBridge } from './hooks/useAndroidBridge';
 import DashboardPage from './pages/dashboard';
+
+const DESKTOP_SIDEBAR_ROUTES = new Set([
+  '/',
+  '/materi',
+  '/generate',
+  '/error-bank',
+  '/history',
+]);
 
 const QuizPage = lazy(() => import('./pages/quiz'));
 const ResultPage = lazy(() => import('./pages/result'));
@@ -32,6 +41,8 @@ function QuizRouteWrapper() {
 }
 
 function AppRoutes() {
+  const location = useLocation();
+  const showDesktopSidebar = DESKTOP_SIDEBAR_ROUTES.has(location.pathname);
   const [exitNotice, setExitNotice] = useState<string | null>(null);
   const exitTimerRef = useRef<number | null>(null);
 
@@ -58,59 +69,64 @@ function AppRoutes() {
 
   return (
     <>
-      <Routes>
-      <Route path="/" element={<DashboardPage />} />
-      <Route path="/quiz" element={<QuizRouteWrapper />} />
-      <Route
-        path="/result/:sessionId"
-        element={
-          <Suspense fallback={<RouteFallback label="Memuat hasil evaluasi" />}>
-            <ResultPage />
-          </Suspense>
-        }
-      />
-      <Route
-        path="/error-bank"
-        element={
-          <Suspense fallback={<RouteFallback label="Memuat Ulasan Soal" />}>
-            <ErrorBankPage />
-          </Suspense>
-        }
-      />
-      <Route
-        path="/materi"
-        element={
-          <Suspense fallback={<RouteFallback label="Memuat peta materi" />}>
-            <MateriPage />
-          </Suspense>
-        }
-      />
-      <Route
-        path="/generate"
-        element={
-          <Suspense fallback={<RouteFallback label="Memuat Buat Soal" />}>
-            <GeneratePage />
-          </Suspense>
-        }
-      />
-      <Route
-        path="/tryout-builder"
-        element={
-          <Suspense fallback={<RouteFallback label="Memuat Susun Try Out" />}>
-            <TryoutBuilderPage />
-          </Suspense>
-        }
-      />
-      <Route
-        path="/history"
-        element={
-          <Suspense fallback={<RouteFallback label="Memuat Perkembangan & Riwayat" />}>
-            <HistoryPage />
-          </Suspense>
-        }
-      />
-      <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <div className={showDesktopSidebar ? 'lg:flex lg:min-h-dvh' : undefined}>
+        {showDesktopSidebar && <DesktopNavSidebar />}
+        <div className={showDesktopSidebar ? 'lg:flex-1 lg:min-w-0' : undefined}>
+          <Routes>
+            <Route path="/" element={<DashboardPage />} />
+            <Route path="/quiz" element={<QuizRouteWrapper />} />
+            <Route
+              path="/result/:sessionId"
+              element={
+                <Suspense fallback={<RouteFallback label="Memuat hasil evaluasi" />}>
+                  <ResultPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/error-bank"
+              element={
+                <Suspense fallback={<RouteFallback label="Memuat Ulasan Soal" />}>
+                  <ErrorBankPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/materi"
+              element={
+                <Suspense fallback={<RouteFallback label="Memuat peta materi" />}>
+                  <MateriPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/generate"
+              element={
+                <Suspense fallback={<RouteFallback label="Memuat Buat Soal" />}>
+                  <GeneratePage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/tryout-builder"
+              element={
+                <Suspense fallback={<RouteFallback label="Memuat Susun Try Out" />}>
+                  <TryoutBuilderPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/history"
+              element={
+                <Suspense fallback={<RouteFallback label="Memuat Perkembangan & Riwayat" />}>
+                  <HistoryPage />
+                </Suspense>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </div>
+      </div>
       <Snackbar message={exitNotice} hasBottomNav />
     </>
   );

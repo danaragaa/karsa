@@ -32,7 +32,7 @@ export function BottomNav({ activeTab, errorCount }: BottomNavProps) {
   return (
     <nav
       aria-label="Navigasi utama"
-      className="fixed inset-x-0 bottom-0 z-30 nav-clay-surface rounded-t-3xl"
+      className="fixed inset-x-0 bottom-0 z-30 nav-clay-surface rounded-t-3xl lg:hidden"
     >
       <div className="max-w-md mx-auto grid grid-cols-4 px-2 pb-[env(safe-area-inset-bottom)]">
         {NAV_ITEMS.map(({ id, label, path, icon: Icon }) => {

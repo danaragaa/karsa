@@ -14,7 +14,7 @@ export function Snackbar({ message, hasBottomNav = false }: SnackbarProps) {
       aria-live="polite"
       className={`fixed inset-x-0 z-50 pointer-events-none flex justify-center px-4 ${
         hasBottomNav
-          ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))]'
+          ? 'bottom-[calc(4.75rem+env(safe-area-inset-bottom))] lg:bottom-5'
           : 'bottom-[max(1.25rem,env(safe-area-inset-bottom))]'
       }`}
     >

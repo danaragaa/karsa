@@ -72,7 +72,7 @@ export default function HistoryPage() {
   };
 
   return (
-    <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex flex-col gap-4">
+    <main className="max-w-md lg:max-w-5xl mx-auto min-h-dvh px-4 lg:px-6 safe-top safe-bottom lg:pb-8 flex flex-col gap-4">
       <AppTopBar
         title="Perkembangan & Riwayat"
         subtitle="Grafik akurasi & kecepatan jawab 7 subtes"
@@ -163,23 +163,27 @@ export default function HistoryPage() {
           </p>
         </div>
       ) : viewTab === 'analytics' ? (
-        <div className="flex flex-col gap-4">
-          <AccuracyTrendCard
-            sessions={sessions}
-            modeFilter={filter}
-            onOpenSession={openResult}
-          />
-          <SubtestMasteryCard
-            sessions={filteredSessions}
-            topicProgress={topicProgress}
-            onOpenMateri={(code) => navigate(`/materi?subtest=${code}`)}
-            onOpenGenerate={(code, topicId) =>
-              navigate(`/generate?subtest=${code}&topicId=${encodeURIComponent(topicId)}`)
-            }
-          />
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+          <div className="lg:col-span-6">
+            <AccuracyTrendCard
+              sessions={sessions}
+              modeFilter={filter}
+              onOpenSession={openResult}
+            />
+          </div>
+          <div className="lg:col-span-6">
+            <SubtestMasteryCard
+              sessions={filteredSessions}
+              topicProgress={topicProgress}
+              onOpenMateri={(code) => navigate(`/materi?subtest=${code}`)}
+              onOpenGenerate={(code, topicId) =>
+                navigate(`/generate?subtest=${code}&topicId=${encodeURIComponent(topicId)}`)
+              }
+            />
+          </div>
         </div>
       ) : (
-        <section className="flex flex-col gap-3" aria-label="Daftar riwayat sesi">
+        <section className="flex flex-col gap-3 lg:grid lg:grid-cols-2 lg:gap-4" aria-label="Daftar riwayat sesi">
           {filteredSessions.map((session) => (
             <HistorySessionCard
               key={session.id ?? `${session.packageId}-${session.completedAt}`}

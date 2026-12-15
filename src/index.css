@@ -193,8 +193,10 @@ button.clay-pill-accent:active:not(:disabled) {
   padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
 }
 
-.safe-bottom-nav {
-  padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+@layer components {
+  .safe-bottom-nav {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
+  }
 }
 
 @keyframes karsa-page-in {

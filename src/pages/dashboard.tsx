@@ -1,66 +1,35 @@
-import { Suspense, lazy, useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { BottomNav } from '../components/clay/BottomNav';
 import { DashboardActionGrid } from '../components/clay/DashboardActionGrid';
 import { DashboardHeroCard } from '../components/clay/DashboardHeroCard';
 import { PackageManagerBar } from '../components/clay/PackageManagerBar';
-import { PackageOrganizer } from '../components/dashboard/PackageOrganizer';
-import { BackupReminder } from '../components/dashboard/BackupReminder';
-import { ResumeSessionBanner } from '../components/dashboard/ResumeSessionBanner';
 import { Snackbar } from '../components/clay/Snackbar';
 import { SubtestBentoCard } from '../components/clay/SubtestBentoCard';
 import { TryoutPromoBanner } from '../components/clay/TryoutPromoBanner';
-import { db, deletePackageSafely, initAndSeedDb } from '../db/database';
-import { clearActiveSimulationDraft, getActiveSimulationDraft } from '../db/simulation-drafts';
+import { BackupReminder } from '../components/dashboard/BackupReminder';
+import { PackageOrganizer } from '../components/dashboard/PackageOrganizer';
+import { ResumeSessionBanner } from '../components/dashboard/ResumeSessionBanner';
+import { deletePackageSafely } from '../db/database';
+import { clearActiveSimulationDraft } from '../db/simulation-drafts';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
-import type { QuestionPackage, QuizSessionRecord, SubtestCode } from '../types/snbt';
-import type { SimulationDraftRecord } from '../types/tryout';
+import { useDashboardData } from '../hooks/useDashboardData';
+import type { QuestionPackage, SubtestCode } from '../types/snbt';
 import { isTryOutPackage } from '../utils/package-organizer';
-import { countDueErrors, getNormalizedSrsState, isItemDue } from '../utils/srs-scheduler';
 import { canSplitPuStrictly } from '../utils/strict-pu';
 
 const ImportPackageModal = lazy(() => import('../components/clay/ImportPackageModal'));
 const BackupRestoreModal = lazy(() => import('../components/clay/BackupRestoreModal'));
 
-async function fetchDashboardSnapshot() {
-  await initAndSeedDb();
-  const [pkgs, sessions, errors, draft] = await Promise.all([
-    db.packages.toArray(),
-    db.sessions.toArray(),
-    db.errorBank.toArray(),
-    getActiveSimulationDraft(),
-  ]);
-  const validDraft = draft && pkgs.some((p) => p.id === draft.packageId) ? draft : null;
-  if (draft && !validDraft) await clearActiveSimulationDraft();
-  const now = Date.now();
-  const dueErrorCount = countDueErrors(errors, now);
-  const scheduledErrorCount = errors.filter(
-    (e) => !getNormalizedSrsState(e, now).mastered && !isItemDue(e, now),
-  ).length;
-  return {
-    pkgs,
-    sessions,
-    simCount: sessions.filter((s) => s.mode === 'simulation').length,
-    totalSessionCount: sessions.length,
-    dueErrorCount,
-    scheduledErrorCount,
-    validDraft,
-  };
-}
-
 export default function DashboardPage() {
   const navigate = useNavigate();
-  const [packages, setPackages] = useState<QuestionPackage[]>([]);
-  const [sessions, setSessions] = useState<QuizSessionRecord[]>([]);
+  const {
+    packages, sessions, simSessionCount, totalSessionCount, dueErrorCount,
+    scheduledErrorCount, activeDraft, setActiveDraft, loading, loadError, refreshData,
+  } = useDashboardData();
+
   const [selectedPackageId, setSelectedPackageId] = useState<string | null>(null);
-  const [simSessionCount, setSimSessionCount] = useState(0);
-  const [totalSessionCount, setTotalSessionCount] = useState(0);
-  const [dueErrorCount, setDueErrorCount] = useState(0);
-  const [scheduledErrorCount, setScheduledErrorCount] = useState(0);
-  const [activeDraft, setActiveDraft] = useState<SimulationDraftRecord | null>(null);
   const [strictPuEnabled, setStrictPuEnabled] = useState(true);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [importOpen, setImportOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
@@ -71,38 +40,6 @@ export default function DashboardPage() {
     else if (importOpen) setImportOpen(false);
     else setPackageSheetOpen(false);
   });
-
-  const applySnapshot = useCallback((snap: Awaited<ReturnType<typeof fetchDashboardSnapshot>>) => {
-    setPackages(snap.pkgs);
-    setSessions(snap.sessions);
-    setSimSessionCount(snap.simCount);
-    setTotalSessionCount(snap.totalSessionCount);
-    setDueErrorCount(snap.dueErrorCount);
-    setScheduledErrorCount(snap.scheduledErrorCount);
-    setActiveDraft(snap.validDraft);
-  }, []);
-
-  const refreshData = useCallback(async () => {
-    applySnapshot(await fetchDashboardSnapshot());
-  }, [applySnapshot]);
-
-  useEffect(() => {
-    let active = true;
-    fetchDashboardSnapshot()
-      .then((snap) => {
-        if (!active) return;
-        applySnapshot(snap);
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setLoadError(err instanceof Error ? err.message : 'Gagal memuat data lokal');
-        setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, [applySnapshot]);
 
   useEffect(() => {
     if (!notice) return;
@@ -163,66 +100,74 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-dvh">
-      <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
-        <div className="grid grid-cols-2 gap-4">
-          <ResumeSessionBanner packageIds={packages.map((pkg) => pkg.id)} legacyDraft={activeDraft} onClearLegacy={() => void handleDiscardDraft()} />
-
-          <DashboardHeroCard
-            packageCount={packages.length}
-            totalQuestions={totalQuestions}
-            activeTitle={activePackage.title}
-            availableSubtests={availableSubtests}
-            coveragePct={coveragePct}
-            isTryoutPackage={isTryOutPackage(activePackage, sessions)}
-            onStartPractice={() => handleOpenQuiz(undefined, 'practice')}
-            onStartSimulation={() => handleOpenQuiz(undefined, 'simulation')}
-            onOpenBackup={() => setBackupOpen(true)}
-          />
-
-          <TryoutPromoBanner onOpen={() => navigate('/tryout-builder')} />
-
-          <BackupReminder sessionCount={totalSessionCount} onOpen={() => setBackupOpen(true)} />
-
-          {packages.length > 1 && (
-            <PackageManagerBar
-              packages={packages}
-              activePackage={activePackage}
-              isOpen={packageSheetOpen}
-              onOpen={() => setPackageSheetOpen(true)}
-              onClose={() => setPackageSheetOpen(false)}
-              onSelect={setSelectedPackageId}
-              onDelete={(id) => void handleDeletePackage(id)}
+      <main className="max-w-md lg:max-w-6xl mx-auto min-h-dvh px-4 lg:px-6 safe-top safe-bottom-nav lg:pb-8 flex flex-col gap-4">
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+          <div className="grid grid-cols-2 gap-4 lg:col-span-5 lg:sticky lg:top-6">
+            <ResumeSessionBanner
+              packageIds={packages.map((pkg) => pkg.id)}
+              legacyDraft={activeDraft}
+              onClearLegacy={() => void handleDiscardDraft()}
             />
-          )}
 
-          <DashboardActionGrid
-            totalMinutes={totalMinutes}
-            simSessionCount={simSessionCount}
-            totalSessionCount={totalSessionCount}
-            dueErrorCount={dueErrorCount}
-            scheduledErrorCount={scheduledErrorCount}
-            canStrictPu={canStrictPu}
-            strictPuEnabled={strictPuEnabled}
-            onToggleStrictPu={() => setStrictPuEnabled((prev) => !prev)}
-            onStartSimulation={() => handleOpenQuiz(undefined, 'simulation')}
-            onOpenErrorBank={() => navigate('/error-bank')}
-            onOpenHistory={() => navigate('/history')}
-          />
+            <DashboardHeroCard
+              packageCount={packages.length}
+              totalQuestions={totalQuestions}
+              activeTitle={activePackage.title}
+              availableSubtests={availableSubtests}
+              coveragePct={coveragePct}
+              isTryoutPackage={isTryOutPackage(activePackage, sessions)}
+              onStartPractice={() => handleOpenQuiz(undefined, 'practice')}
+              onStartSimulation={() => handleOpenQuiz(undefined, 'simulation')}
+              onOpenBackup={() => setBackupOpen(true)}
+            />
 
-          <SubtestBentoCard
-            pkg={activePackage}
-            onSelectSubtest={(code) => handleOpenQuiz(code)}
-            onImportClick={() => setImportOpen(true)}
-          />
+            <TryoutPromoBanner onOpen={() => navigate('/tryout-builder')} />
+
+            <BackupReminder sessionCount={totalSessionCount} onOpen={() => setBackupOpen(true)} />
+
+            {packages.length > 1 && (
+              <PackageManagerBar
+                packages={packages}
+                activePackage={activePackage}
+                isOpen={packageSheetOpen}
+                onOpen={() => setPackageSheetOpen(true)}
+                onClose={() => setPackageSheetOpen(false)}
+                onSelect={setSelectedPackageId}
+                onDelete={(id) => void handleDeletePackage(id)}
+              />
+            )}
+
+            <DashboardActionGrid
+              totalMinutes={totalMinutes}
+              simSessionCount={simSessionCount}
+              totalSessionCount={totalSessionCount}
+              dueErrorCount={dueErrorCount}
+              scheduledErrorCount={scheduledErrorCount}
+              canStrictPu={canStrictPu}
+              strictPuEnabled={strictPuEnabled}
+              onToggleStrictPu={() => setStrictPuEnabled((prev) => !prev)}
+              onStartSimulation={() => handleOpenQuiz(undefined, 'simulation')}
+              onOpenErrorBank={() => navigate('/error-bank')}
+              onOpenHistory={() => navigate('/history')}
+            />
+          </div>
+
+          <div className="flex flex-col gap-4 lg:col-span-7">
+            <SubtestBentoCard
+              pkg={activePackage}
+              onSelectSubtest={(code) => handleOpenQuiz(code)}
+              onImportClick={() => setImportOpen(true)}
+            />
+
+            <PackageOrganizer
+              packages={packages}
+              attempts={sessions}
+              activePackageId={activePackage.id}
+              onSelect={setSelectedPackageId}
+              onNotice={setNotice}
+            />
+          </div>
         </div>
-
-        <PackageOrganizer
-          packages={packages}
-          attempts={sessions}
-          activePackageId={activePackage.id}
-          onSelect={setSelectedPackageId}
-          onNotice={setNotice}
-        />
       </main>
 
       <BottomNav activeTab="home" errorCount={dueErrorCount} />

@@ -114,7 +114,7 @@ export default function MateriPage() {
 
   return (
     <div className="min-h-dvh">
-      <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom-nav flex flex-col gap-4">
+      <main className="max-w-md lg:max-w-5xl mx-auto min-h-dvh px-4 lg:px-6 safe-top safe-bottom-nav lg:pb-8 flex flex-col gap-4">
         <AppTopBar
           title="Peta Materi"
           subtitle="Belajar bertahap dari 0 hingga HOTS"
@@ -204,7 +204,7 @@ export default function MateriPage() {
                   <span className="text-[11px] font-medium text-[#7B84A6]">{TIER_META[tier].hint}</span>
                 </div>
 
-                <div className="flex flex-col gap-3">
+                <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-3 lg:gap-4">
                   {tierTopics.map((topic) => (
                     <SyllabusTopicCard
                       key={topic.id}
