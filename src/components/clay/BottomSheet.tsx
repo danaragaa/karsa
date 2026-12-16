@@ -9,9 +9,16 @@ interface BottomSheetProps {
   subtitle?: string;
   leading?: ReactNode;
   closeDisabled?: boolean;
+  desktopSize?: 'sm' | 'md' | 'lg';
   onClose: () => void;
   children: ReactNode;
 }
+
+const DESKTOP_SIZE_CLASS: Record<NonNullable<BottomSheetProps['desktopSize']>, string> = {
+  sm: 'lg:max-w-md',
+  md: 'lg:max-w-xl',
+  lg: 'lg:max-w-2xl',
+};
 
 export function BottomSheet({
   ariaLabel,
@@ -19,6 +26,7 @@ export function BottomSheet({
   subtitle,
   leading,
   closeDisabled = false,
+  desktopSize = 'md',
   onClose,
   children,
 }: BottomSheetProps) {
@@ -45,15 +53,15 @@ export function BottomSheet({
       onClick={() => {
         if (!closeDisabled) onClose();
       }}
-      className="fixed inset-0 z-50 bg-black/50 karsa-scrim flex items-end justify-center"
+      className="fixed inset-0 z-50 bg-black/50 karsa-scrim flex items-end justify-center lg:items-center lg:justify-center lg:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="sheet-surface karsa-sheet w-full max-w-md rounded-t-[28px] max-h-[90dvh] flex flex-col"
+        className={`sheet-surface karsa-sheet w-full max-w-md rounded-t-[28px] max-h-[90dvh] flex flex-col lg:rounded-3xl lg:max-h-[85vh] ${DESKTOP_SIZE_CLASS[desktopSize]}`}
       >
         <div
           aria-hidden="true"
-          className="w-9 h-1 rounded-full bg-[#7B84A6]/35 mx-auto mt-3 mb-1 shrink-0"
+          className="w-9 h-1 rounded-full bg-[#7B84A6]/35 mx-auto mt-3 mb-1 shrink-0 lg:hidden"
         />
 
         {title && (
@@ -85,7 +93,7 @@ export function BottomSheet({
 
         <div
           onFocusCapture={handleFocusCapture}
-          className="px-5 pt-1.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] overflow-y-auto flex flex-col gap-4"
+          className="px-5 pt-1.5 pb-[max(1.25rem,env(safe-area-inset-bottom))] lg:pb-6 overflow-y-auto flex flex-col gap-4"
         >
           {children}
         </div>

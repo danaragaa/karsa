@@ -44,7 +44,7 @@ export function ModelPickerSheet({ profile, onPick, onClose }: ModelPickerSheetP
   const manualChoice = query.trim() || manualId.trim();
 
   return (
-    <BottomSheet ariaLabel="Pilih model AI" title="Pilih Model" onClose={onClose}>
+    <BottomSheet ariaLabel="Pilih model AI" title="Pilih Model" desktopSize="lg" onClose={onClose}>
       <label className="flex flex-col gap-1.5">
         <span className="text-sm font-semibold text-(--text-primary)">Cari nama atau ID model</span>
         <span className="relative">
@@ -84,7 +84,7 @@ export function ModelPickerSheet({ profile, onPick, onClose }: ModelPickerSheetP
         <p className="text-sm text-(--text-muted)">Tidak ada model yang cocok. ID tetap bisa dimasukkan manual.</p>
       )}
 
-      <div className="max-h-64 overflow-y-auto no-scrollbar flex flex-col gap-2">
+      <div className="max-h-64 lg:max-h-72 overflow-y-auto no-scrollbar flex flex-col gap-2 lg:grid lg:grid-cols-2 lg:gap-2.5">
         {visible.map(model => (
           <button
             type="button"

@@ -49,6 +49,7 @@ export default function ImportPackageModal({
     <BottomSheet
       ariaLabel="Tambah paket soal"
       title="Tambah Paket Soal"
+      desktopSize="md"
       onClose={onClose}
     >
 

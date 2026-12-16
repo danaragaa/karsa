@@ -98,6 +98,7 @@ export function BatchImportModal({
       ariaLabel={`Masukkan banyak soal ${slot.subtest}`}
       title={`Masukkan Banyak Soal · ${slot.subtest}`}
       subtitle={`${slot.name} (+${batchCount} soal)`}
+      desktopSize="lg"
       onClose={onClose}
     >
 

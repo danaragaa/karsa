@@ -76,6 +76,7 @@ export function AiSettingsModal(props: AiSettingsModalProps) {
       subtitle={'Profil Aktif · ' + draft.name}
       leading={<span className="clay-inset min-h-11 min-w-11 rounded-2xl flex items-center justify-center text-(--accent-primary)"><KeyRound size={17} /></span>}
       closeDisabled={actions.busy}
+      desktopSize="lg"
       onClose={props.onClose}
     >
       <section className="flex flex-col gap-2" aria-label="Profil tersimpan">

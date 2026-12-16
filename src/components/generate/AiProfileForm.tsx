@@ -31,8 +31,8 @@ export function AiProfileForm({ profile, onChange }: AiProfileFormProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1.5">
+    <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:gap-4">
+      <label className="flex flex-col gap-1.5 lg:col-span-1 lg:order-1">
         <span className="text-sm font-semibold text-(--text-primary)">Nama profil</span>
         <input
           value={profile.name}
@@ -43,7 +43,7 @@ export function AiProfileForm({ profile, onChange }: AiProfileFormProps) {
         />
       </label>
 
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-col gap-2 lg:col-span-2 lg:order-3">
         <h3 className="text-sm font-semibold text-(--text-primary)">Preset Cepat</h3>
         <div className="flex flex-wrap gap-2">
           {AI_PRESETS.map(preset => (
@@ -59,7 +59,7 @@ export function AiProfileForm({ profile, onChange }: AiProfileFormProps) {
         </div>
       </div>
 
-      <fieldset className="flex flex-col gap-2">
+      <fieldset className="flex flex-col gap-2 lg:col-span-1 lg:order-2">
         <legend className="mb-2 text-sm font-semibold text-(--text-primary)">Protokol</legend>
         <div className="clay-inset grid grid-cols-3 gap-1.5 rounded-3xl p-1.5">
           {protocols.map(protocol => (
@@ -76,7 +76,7 @@ export function AiProfileForm({ profile, onChange }: AiProfileFormProps) {
         </div>
       </fieldset>
 
-      <label className="flex flex-col gap-1.5">
+      <label className="flex flex-col gap-1.5 lg:col-span-2 lg:order-4">
         <span className="text-sm font-semibold text-(--text-primary)">Base URL</span>
         <input
           value={profile.baseUrl}
@@ -87,7 +87,7 @@ export function AiProfileForm({ profile, onChange }: AiProfileFormProps) {
         />
       </label>
 
-      <label className="flex flex-col gap-1.5">
+      <label className="flex flex-col gap-1.5 lg:col-span-1 lg:order-5">
         <span className="text-sm font-semibold text-(--text-primary)">API Key</span>
         <span className="relative">
           <input
@@ -111,7 +111,7 @@ export function AiProfileForm({ profile, onChange }: AiProfileFormProps) {
         <span className="text-xs leading-relaxed text-(--text-muted)">Key tersimpan lokal di perangkat dan dikirim langsung ke provider yang dipilih.</span>
       </label>
 
-      <div className="flex flex-col gap-1.5">
+      <div className="flex flex-col gap-1.5 lg:col-span-1 lg:order-6">
         <label htmlFor="profile-manual-model" className="text-sm font-semibold text-(--text-primary)">Model Aktif · ID Model Manual</label>
         <div className="flex flex-col gap-2">
           <input

@@ -127,6 +127,7 @@ export default function BackupRestoreModal({ onRestored, onClose }: BackupRestor
       title="Cadangkan & Pulihkan Data"
       subtitle="Simpan paket soal, riwayat belajar, ulasan soal, & progres materi."
       closeDisabled={busy}
+      desktopSize="md"
       onClose={onClose}
     >
 

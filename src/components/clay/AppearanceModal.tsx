@@ -40,6 +40,7 @@ export function AppearanceModal({ onClose }: AppearanceModalProps) {
       ariaLabel="Pengaturan tampilan baca"
       title="Tampilan Baca"
       subtitle="Sesuaikan kenyamanan mata untuk sesi belajar panjang"
+      desktopSize="md"
       onClose={onClose}
     >
       <section className="flex flex-col gap-2" aria-label="Pilih tema warna">

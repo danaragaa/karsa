@@ -125,15 +125,15 @@ export function TopicDetailSheet({
       aria-modal="true"
       aria-label={`Detail materi ${topic.title}`}
       onClick={handleRequestClose}
-      className="fixed inset-0 z-50 bg-black/50 karsa-scrim flex items-end justify-center"
+      className="fixed inset-0 z-50 bg-black/50 karsa-scrim flex items-end justify-center lg:items-center lg:justify-center lg:p-6"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="sheet-surface karsa-sheet rounded-t-[28px] w-full max-w-md max-h-[90dvh] flex flex-col"
+        className="sheet-surface karsa-sheet rounded-t-[28px] w-full max-w-md max-h-[90dvh] flex flex-col lg:rounded-3xl lg:max-w-2xl lg:max-h-[85vh]"
       >
         <div
           aria-hidden="true"
-          className="w-9 h-1 rounded-full bg-[#7B84A6]/35 mx-auto mt-3 mb-1 shrink-0"
+          className="w-9 h-1 rounded-full bg-[#7B84A6]/35 mx-auto mt-3 mb-1 shrink-0 lg:hidden"
         />
         <header className="px-5 pt-2 pb-3 flex items-start justify-between gap-3 shrink-0">
           <div className="min-w-0 flex flex-col gap-1.5">
@@ -160,7 +160,7 @@ export function TopicDetailSheet({
           </button>
         </header>
 
-        <div className="px-5 pt-1 pb-[calc(1.5rem+env(safe-area-inset-bottom))] overflow-y-auto flex flex-col gap-4">
+        <div className="px-5 pt-1 pb-[calc(1.5rem+env(safe-area-inset-bottom))] lg:pb-6 overflow-y-auto flex flex-col gap-4">
           <section className="flex flex-col gap-2" aria-label="Status penguasaan">
             <p className="text-xs font-semibold text-[#7B84A6]">Status Penguasaan</p>
             <div className="grid grid-cols-3 gap-2">

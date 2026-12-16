@@ -1,23 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppTopBar } from '../components/clay/AppTopBar';
-import { ResultErrorFeedback } from '../components/error-bank/ResultErrorFeedback';
 import { PacingAnalysisCard } from '../components/quiz/PacingAnalysisCard';
-import { QuestionView } from '../components/quiz/QuestionView';
 import { ResultOverview } from '../components/quiz/ResultOverview';
+import { ResultReviewList, type ResultReviewFilter } from '../components/quiz/ResultReviewList';
 import { db, initAndSeedDb } from '../db/database';
 import { updateErrorBankReason } from '../db/error-bank';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
-import type {
-  ErrorBankItem,
-  MistakeReason,
-  Passage,
-  Question,
-  QuestionPackage,
-  QuizSessionRecord,
-} from '../types/snbt';
-
-type ReviewFilter = 'all' | 'wrong';
+import type { ErrorBankItem, MistakeReason, Passage, Question, QuestionPackage, QuizSessionRecord } from '../types/snbt';
 
 export default function ResultPage() {
   const navigate = useNavigate();
@@ -29,6 +19,7 @@ export default function ResultPage() {
     searchParams.get('from') === 'history' ||
     (location.state as { from?: string } | null)?.from === '/history';
   const backTarget = fromHistory ? '/history' : '/';
+  const backLabel = fromHistory ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard';
 
   useHardwareBackHandler(fromHistory, () => navigate('/history', { replace: true }));
 
@@ -39,24 +30,17 @@ export default function ResultPage() {
   const [packages, setPackages] = useState<QuestionPackage[]>([]);
   const [errorBankMap, setErrorBankMap] = useState<Record<string, ErrorBankItem>>({});
   const [loading, setLoading] = useState(isValidId);
-  const [errorText, setErrorText] = useState<string | null>(
-    isValidId ? null : 'ID sesi tidak valid',
-  );
-  const [filter, setFilter] = useState<ReviewFilter>('all');
+  const [errorText, setErrorText] = useState<string | null>(isValidId ? null : 'ID sesi tidak valid');
+  const [filter, setFilter] = useState<ResultReviewFilter>('all');
 
   useEffect(() => {
     if (!isValidId) return;
     let active = true;
-
     initAndSeedDb()
       .then(() => db.sessions.get(numericId))
       .then(async (foundSession) => {
         if (!active) return;
-        if (!foundSession) {
-          setErrorText('Riwayat sesi tidak ditemukan');
-          setLoading(false);
-          return;
-        }
+        if (!foundSession) { setErrorText('Riwayat sesi tidak ditemukan'); setLoading(false); return; }
         const [foundPackages, ebItems] = await Promise.all([
           foundSession.mode === 'error_bank'
             ? db.packages.toArray()
@@ -65,9 +49,7 @@ export default function ResultPage() {
         ]);
         if (!active) return;
         const ebMap: Record<string, ErrorBankItem> = {};
-        for (const item of ebItems) {
-          if (item) ebMap[item.questionId] = item;
-        }
+        for (const item of ebItems) { if (item) ebMap[item.questionId] = item; }
         setSession(foundSession);
         setPackages(foundPackages);
         setErrorBankMap(ebMap);
@@ -78,10 +60,7 @@ export default function ResultPage() {
         setErrorText(err instanceof Error ? err.message : 'Gagal memuat hasil sesi');
         setLoading(false);
       });
-
-    return () => {
-      active = false;
-    };
+    return () => { active = false; };
   }, [isValidId, numericId]);
 
   const questionEntryMap = useMemo(() => {
@@ -90,8 +69,7 @@ export default function ResultPage() {
       const pkgPassages = new Map(p.passages.map((ps) => [ps.id, ps]));
       p.subtests.forEach((section) =>
         section.questions.forEach((q) => {
-          const passage = q.passageId ? (pkgPassages.get(q.passageId) ?? null) : null;
-          map.set(q.id, { question: q, passage });
+          map.set(q.id, { question: q, passage: q.passageId ? (pkgPassages.get(q.passageId) ?? null) : null });
         }),
       );
     });
@@ -103,8 +81,7 @@ export default function ResultPage() {
       const existing = prev[questionId];
       if (!existing) return prev;
       const updated: ErrorBankItem = { ...existing };
-      if (nextReason) updated.mistakeReason = nextReason;
-      else delete updated.mistakeReason;
+      if (nextReason) updated.mistakeReason = nextReason; else delete updated.mistakeReason;
       return { ...prev, [questionId]: updated };
     });
     void updateErrorBankReason(questionId, nextReason);
@@ -118,12 +95,8 @@ export default function ResultPage() {
             {errorText ?? 'Memuat hasil evaluasi'}
           </p>
           {!loading && (
-            <button
-              type="button"
-              onClick={() => navigate(backTarget)}
-              className="clay-accent px-5 py-3 text-sm font-semibold text-white"
-            >
-              {fromHistory ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard'}
+            <button type="button" onClick={() => navigate(backTarget)} className="clay-accent px-5 py-3 text-sm font-semibold text-white">
+              {backLabel}
             </button>
           )}
         </div>
@@ -137,98 +110,37 @@ export default function ResultPage() {
     .filter((entry) => filter === 'all' || !entry.attempt.isCorrect);
 
   return (
-    <main className="max-w-md mx-auto min-h-dvh px-4 safe-top safe-bottom flex flex-col gap-4">
-      <AppTopBar
-        title="Evaluasi & Pembahasan"
-        subtitle={session.packageTitle}
-        backLabel={fromHistory ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard'}
-        onBack={() => navigate(backTarget)}
-      />
+    <main className="max-w-md lg:max-w-5xl mx-auto min-h-dvh px-4 lg:px-6 safe-top safe-bottom lg:pb-8 flex flex-col gap-4">
+      <AppTopBar title="Evaluasi & Pembahasan" subtitle={session.packageTitle} backLabel={backLabel} onBack={() => navigate(backTarget)} />
 
-      <ResultOverview session={session} />
-      <PacingAnalysisCard session={session} />
-
-      <section className="flex flex-col gap-3" aria-label="Review soal">
-        <div className="grid grid-cols-2 gap-2">
+      <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
+        <div className="flex flex-col gap-4 lg:col-span-5 lg:sticky lg:top-6">
+          <ResultOverview session={session} />
+          <PacingAnalysisCard session={session} />
           <button
             type="button"
-            onClick={() => setFilter('all')}
-            className={`py-2 px-4 rounded-2xl text-xs font-semibold tabular-nums ${
-              filter === 'all' ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
-            }`}
+            onClick={() => navigate(backTarget)}
+            className="hidden lg:flex clay-accent min-h-11 w-full py-3 px-4 text-sm font-semibold text-white items-center justify-center"
           >
-            Semua ({session.attempts.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setFilter('wrong')}
-            className={`py-2 px-4 rounded-2xl text-xs font-semibold tabular-nums ${
-              filter === 'wrong' ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
-            }`}
-          >
-            Salah ({wrongCount})
+            {backLabel}
           </button>
         </div>
 
-        {packages.length === 0 ? (
-          <div className="clay-card p-4 text-center">
-            <p className="text-sm text-[#7B84A6]">
-              Paket soal asli sudah tidak tersedia untuk menampilkan pembahasan
-            </p>
-          </div>
-        ) : reviewItems.length === 0 ? (
-          <div className="clay-card p-4 text-center">
-            <p className="text-sm font-medium text-[#16A34A]">
-              Semua soal dijawab benar
-            </p>
-          </div>
-        ) : (
-          reviewItems.map(({ attempt, number }) => {
-            const entry = questionEntryMap.get(attempt.questionId);
-            if (!entry) return null;
-            const { question, passage } = entry;
-
-            return (
-              <article
-                key={attempt.questionId}
-                className="flex flex-col gap-3 pt-2"
-              >
-                <div className="flex items-center justify-between text-xs font-semibold text-[#7B84A6] tabular-nums">
-                  <span>
-                    Soal #{number} · {attempt.subtest}
-                  </span>
-                  <span>{attempt.timeSpentSeconds} dtk</span>
-                </div>
-                <QuestionView
-                  question={question}
-                  passage={passage}
-                  answer={attempt.answer}
-                  isChecked={true}
-                  isCorrect={attempt.isCorrect}
-                  timeSpentSeconds={attempt.timeSpentSeconds}
-                  defaultPassageExpanded={false}
-                />
-                {errorBankMap[attempt.questionId] && (
-                  <ResultErrorFeedback
-                    mode={session.mode}
-                    isCorrect={attempt.isCorrect}
-                    wasAnswered={attempt.answer !== null}
-                    item={errorBankMap[attempt.questionId]}
-                    onReasonChange={(reason) => handleReasonChange(attempt.questionId, reason)}
-                  />
-                )}
-              </article>
-            );
-          })
-        )}
-      </section>
+        <div className="lg:col-span-7">
+          <ResultReviewList
+            session={session} filter={filter} wrongCount={wrongCount} hasPackages={packages.length > 0}
+            reviewItems={reviewItems} questionEntryMap={questionEntryMap} errorBankMap={errorBankMap}
+            onFilterChange={setFilter} onReasonChange={handleReasonChange}
+          />
+        </div>
+      </div>
 
       <button
         type="button"
         onClick={() => navigate(backTarget)}
-        className="clay-accent w-full py-3 px-4 text-sm font-semibold text-white mt-2"
+        className="lg:hidden clay-accent w-full py-3 px-4 text-sm font-semibold text-white mt-2"
       >
-        {fromHistory ? 'Kembali ke Riwayat' : 'Kembali ke Dashboard'}
+        {backLabel}
       </button>
     </main>
   );

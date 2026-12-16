@@ -11,7 +11,12 @@ const DESKTOP_SIDEBAR_ROUTES = new Set([
   '/generate',
   '/error-bank',
   '/history',
+  '/tryout-builder',
 ]);
+
+function shouldShowDesktopSidebar(pathname: string): boolean {
+  return DESKTOP_SIDEBAR_ROUTES.has(pathname) || pathname.startsWith('/result/');
+}
 
 const QuizPage = lazy(() => import('./pages/quiz'));
 const ResultPage = lazy(() => import('./pages/result'));
@@ -42,7 +47,7 @@ function QuizRouteWrapper() {
 
 function AppRoutes() {
   const location = useLocation();
-  const showDesktopSidebar = DESKTOP_SIDEBAR_ROUTES.has(location.pathname);
+  const showDesktopSidebar = shouldShowDesktopSidebar(location.pathname);
   const [exitNotice, setExitNotice] = useState<string | null>(null);
   const exitTimerRef = useRef<number | null>(null);
 
