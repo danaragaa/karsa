@@ -33,14 +33,14 @@ export const SUBTEST_BLUEPRINTS: Record<
     blueprint:
       'Sertakan variasi "short_answer" (isian singkat numerik eksak) dan 2 format khas PK dengan uji kasus batas (bilangan negatif, 0, dan pecahan murni 0 < x < 1): (a) Perbandingan Kuantitas P vs Q WAJIB memakai TEPAT 4 opsi saling eksklusif (A. Kuantitas P lebih besar daripada Q, B. Kuantitas Q lebih besar daripada P, C. Kuantitas P sama dengan Q, D. Informasi yang diberikan tidak cukup untuk memutuskan hubungan P dan Q — DILARANG menambah opsi E yang tumpang tindih) dan (b) Kecukupan Data Pernyataan (1) & (2) dengan 5 opsi baku A-E ((1) saja cukup; (2) saja cukup; bersama-sama cukup; masing-masing cukup; keduanya tidak cukup).',
   },
-  LBI: {
-    name: 'Literasi dalam Bahasa Indonesia',
-    secondsPerQuestion: SNPMB_TARGET_SECONDS_PER_QUESTION.LBI,
+  LIP: {
+    name: 'Literasi Ilmu Pengetahuan',
+    secondsPerQuestion: SNPMB_TARGET_SECONDS_PER_QUESTION.LIP,
     blueprint:
-      'Prioritaskan wacana panjang multi-paragraf (minimal 3 paragraf) berbasis literasi ilmu pengetahuan (sains populer, biologi/fisika/kimia/lingkungan terapan, kesehatan, atau ekonomi-data simulasi) di samping teks opini/sastra pada "passages" via "passageId". Uji gagasan utama, fakta vs opini, inferensi sebab-akibat berbasis bukti teks, evaluasi tabel klaim, dan sintesis.',
+      'LIP (30 soal pada SNPMB 2027, menggantikan LBI; catatan: kisi-kisi rinci resmi LIP 2027 belum dirilis penuh). Fokus memahami, menalar, dan menilai teks ilmiah secara luas — mencakup sains & teknologi (Saintek: kesehatan, lingkungan, energi, biologi/fisika/kimia terapan) maupun sosial & humaniora (Soshum: ekonomi, sejarah, sosiogeografi, kebijakan publik) pada "passages" via "passageId". BUKAN hafalan rumus fisika atau tanggal sejarah; uji gagasan utama, fakta vs opini, rantai sebab-akibat berbasis bukti teks, evaluasi tabel klaim, dan sintesis dua bacaan.',
   },
   LBE: {
-    name: 'Literasi dalam Bahasa Inggris',
+    name: 'Literasi Bahasa Inggris',
     secondsPerQuestion: SNPMB_TARGET_SECONDS_PER_QUESTION.LBE,
     blueprint:
       'Variasikan bacaan bahasa Inggris bertema saintek, sosial-humaniora, dan diskusi/ulasan komparatif (artikel akademik, dua teks pembanding, atau pola latihan utas forum daring 4-5 komentator) di "passages" via "passageId". Soal dan opsi dalam bahasa Inggris akademik, pembahasan boleh bahasa Indonesia. Uji main idea, vocabulary in context, author tone/purpose, paraphrase, dan inference.',

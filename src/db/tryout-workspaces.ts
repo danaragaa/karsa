@@ -6,6 +6,7 @@ import {
   type TryoutWorkspaceRecord,
 } from '../types/tryout';
 import { createEmptyWorkspace, TRYOUT_PRESETS } from '../utils/tryout-presets';
+import { normalizeTryoutWorkspace } from '../utils/subtest-code';
 
 function isValidWorkspaceShape(record: unknown): record is TryoutWorkspaceRecord {
   if (!record || typeof record !== 'object') return false;
@@ -24,7 +25,7 @@ function isValidWorkspaceShape(record: unknown): record is TryoutWorkspaceRecord
 export async function getActiveWorkspace(): Promise<TryoutWorkspaceRecord> {
   const existing = await db.tryoutWorkspaces.get(ACTIVE_TRYOUT_WORKSPACE_ID);
   if (isValidWorkspaceShape(existing)) {
-    return existing;
+    return normalizeTryoutWorkspace(existing);
   }
   const fresh = createEmptyWorkspace('full_195', 'utbk');
   await db.tryoutWorkspaces.put(fresh);
@@ -34,10 +35,11 @@ export async function getActiveWorkspace(): Promise<TryoutWorkspaceRecord> {
 export async function saveTryoutWorkspace(
   workspace: TryoutWorkspaceRecord,
 ): Promise<TryoutWorkspaceRecord> {
+  const base = normalizeTryoutWorkspace(workspace);
   const normalized: TryoutWorkspaceRecord = {
-    ...workspace,
-    id: workspace.id || ACTIVE_TRYOUT_WORKSPACE_ID,
-    preset: workspace.preset in TRYOUT_PRESETS ? workspace.preset : 'full_195',
+    ...base,
+    id: base.id || ACTIVE_TRYOUT_WORKSPACE_ID,
+    preset: base.preset in TRYOUT_PRESETS ? base.preset : 'full_195',
     updatedAt: new Date().toISOString(),
   };
   await db.tryoutWorkspaces.put(normalized);

@@ -3,11 +3,11 @@ import type { SyllabusTopic } from '../../types/study';
 export const LBI_ADVANCED_TOPICS: readonly SyllabusTopic[] = [
   {
     id: 'lbi-hots-sintesis-teks',
-    subtest: 'LBI',
+    subtest: 'LIP',
     tier: 'hots',
     title: 'Sintesis Dua Bacaan, Tujuan & Keberpihakan',
     summary:
-      'Soal LBI HOTS kerap menyajikan dua teks bertema sama dengan sudut pandang berbeda (misal teks 1 menyoroti manfaat ekonomi, teks 2 menyoroti dampak lingkungan).\n\nBuat pemetaan singkat di kepala: apa **titik temu** (kesepakatan) kedua teks dan di mana **titik beda** (fokus, bukti, atau sikap penulisnya).',
+      'Soal LIP HOTS kerap menyajikan dua teks ilmiah bertema sama dengan sudut pandang berbeda (misal teks 1 menyoroti manfaat ekonomi/Soshum, teks 2 menyoroti dampak lingkungan/Saintek).\n\nBuat pemetaan singkat di kepala: apa **titik temu** (kesepakatan) kedua teks dan di mana **titik beda** (fokus, bukti, atau sikap penulisnya).',
     keyFormulas: [
       '**Peta 2 teks:** catat 3 hal tiap teks $\\to$ Topik inti, Klaim/posisi, dan Jenis bukti yang dipakai',
       '**Tujuan penulis:** cocokkan dengan bentuk dominan teks (memaparkan data = informatif; mengajak/mengkritik = persuasif/argumentatif)',
@@ -32,20 +32,20 @@ export const LBI_ADVANCED_TOPICS: readonly SyllabusTopic[] = [
   },
   {
     id: 'lbi-hots-literasi-sains-ekonomi',
-    subtest: 'LBI',
+    subtest: 'LIP',
     tier: 'hots',
-    title: 'Bedah Bacaan Sains Populer, Ekonomi & Makna Teks Sastra',
+    title: 'Bedah Bacaan Saintek & Ekonomi-Kebijakan Publik',
     summary:
-      'Sesuai kerangka SNPMB, bacaan LBI mencakup **wacana literasi ilmu pengetahuan** (biologi, fisika/energi, kimia lingkungan, indikator ekonomi) serta kutipan **teks sastra**.\n\nUntuk bacaan sains/ekonomi, gambar rantai mekanisme ($A \\uparrow \\implies B \\downarrow \\implies C \\uparrow$) di coretan. Untuk teks sastra, tangkap konflik batin tokoh dan makna simbolik dari dialog/latar, bukan sekadar arti harfiah.',
+      'Sesuai kerangka SNPMB 2027 (**LIP — Literasi Ilmu Pengetahuan**), fokus subtes ini adalah memahami, menalar, dan menilai teks ilmiah secara luas mencakup **Sains & Teknologi** (kesehatan, lingkungan, biologi, fisika/energi) maupun **Sosial-Humaniora** (ekonomi, kebijakan) — **bukan** hafalan rumus fisika atau tanggal sejarah *(catatan: kisi-kisi rinci resmi LIP belum dirilis penuh)*.\n\nGambar rantai mekanisme ($A \\uparrow \\implies B \\downarrow \\implies C \\uparrow$) langsung di coretan dari bukti teks.',
     keyFormulas: [
-      '**Rantai mekanisme sains:** lacak urutan proses (pemicu $\\to$ reaksi/perantara $\\to$ dampak akhir) tanpa perlu hafal teori sekolah di luar teks',
-      '**Logika indikator ekonomi:** bedakan inflasi (kenaikan harga), daya beli (kemampuan belanja), dan pertumbuhan (laju output)',
-      '**Bedah sastra:** analisis watak tokoh lewat tindakan & dialog, lalu tarik amanat/nilai sosial yang tersirat',
+      '**Rantai mekanisme sains:** lacak urutan proses (pemicu $\\to$ reaksi/perantara $\\to$ dampak akhir) tanpa perlu hafal rumus fisika/kimia di luar teks',
+      '**Logika indikator ekonomi & kebijakan:** bedakan inflasi (kenaikan harga), daya beli (kemampuan belanja), pertumbuhan (laju output), serta dampak kebijakan ke kelompok berbeda',
+      '**Uji klaim ilmiah:** cek apakah kesimpulan didukung data/eksperimen teks atau sekadar korelasi dua variabel',
     ],
     commonTraps: [
-      'Menjawab bacaan sains memakai hafalan buku biologi/kimia padahal teks menyajikan temuan eksperimen khusus yang berbeda.',
-      'Terbalik membaca arah panah sebab-akibat pada rantai ekonomi (misal suku bunga naik $\\to$ kredit melambat).',
-      'Menafsirkan metafora sastra secara kaku/harfiah.',
+      'Menjawab bacaan sains memakai hafalan rumus/teori sekolah padahal teks menyajikan temuan eksperimen khusus yang berbeda.',
+      'Terbalik membaca arah panah sebab-akibat pada rantai ekonomi/kebijakan (misal suku bunga naik $\\to$ kredit melambat).',
+      'Menganggap dua variabel yang bergerak bersamaan otomatis memiliki hubungan sebab-akibat.',
     ],
     workedExample: {
       prompt:
@@ -61,9 +61,9 @@ export const LBI_ADVANCED_TOPICS: readonly SyllabusTopic[] = [
   },
   {
     id: 'lbi-hots-sejarah-sosiogeografi',
-    subtest: 'LBI',
+    subtest: 'LIP',
     tier: 'hots',
-    title: 'Bacaan Sejarah & Sosiogeografi: Kronologi, Sebab-Akibat & Keruangan',
+    title: 'Bacaan Sejarah & Sosiogeografi (Soshum): Kronologi & Keruangan',
     summary:
       'Bacaan **sejarah** menuntut urutan waktu dan sebab-akibat berlapis: kondisi jangka panjang, pemicu langsung, lalu dampak lanjutan. Bacaan **sosiogeografi** menuntut hubungan ruang (letak, iklim, relief, perairan) dengan perilaku sosial-ekonomi (mata pencaharian, permukiman, migrasi).\n\nTeks bisa memakai kilas balik, sehingga urutan penyebutan belum tentu urutan kejadian. Semua tokoh, tempat, dan angka pada contoh latihan ini fiktif dan berlabel **Data Simulasi**.',
     keyFormulas: [

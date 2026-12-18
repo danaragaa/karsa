@@ -8,14 +8,14 @@ import { AutoGeneratePanel } from '../components/generate/AutoGeneratePanel';
 import { GenerateDesktopAiCard } from '../components/generate/GenerateDesktopAiCard';
 import { GeneratorForm } from '../components/generate/GeneratorForm';
 import { ManualImportPanel } from '../components/generate/ManualImportPanel';
-import { SUBTEST_FILTER_LIST, SYLLABUS_TOPICS } from '../data/syllabus';
+import { SYLLABUS_TOPICS } from '../data/syllabus';
 import { DEFAULT_GEMINI_PROFILE, hasProviderAccess } from '../utils/ai/ai-presets';
 import { useActiveAiProfile } from '../hooks/useActiveAiProfile';
 import { db, initAndSeedDb } from '../db/database';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { TopicProgressRecord } from '../types/study';
 import { copyTextWithFallback, type GeminiAttachment, type GeminiGenerateOutcome } from '../utils/gemini-helpers';
-import { buildSnbtGeneratorPrompt, createInitialGeneratorConfig, createSeedSuffix, type GeneratorConfig } from '../utils/snbt-blueprint';
+import { buildSnbtGeneratorPrompt, createInitialGeneratorConfig, createSeedSuffix, normalizeSubtestCode, type GeneratorConfig } from '../utils/snbt-blueprint';
 import { buildSnbtMarkdownPrompt } from '../utils/snbt-markdown-prompt';
 import type { SmartImportFormat } from '../utils/smart-package-import';
 import { countDueErrors } from '../utils/srs-scheduler';
@@ -25,7 +25,7 @@ export default function GeneratePage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const topicIdParam = searchParams.get('topicId');
-  const subtestParam = SUBTEST_FILTER_LIST.find((s) => s.code === searchParams.get('subtest'))?.code ?? null;
+  const subtestParam = normalizeSubtestCode(searchParams.get('subtest')) ?? null;
   const focusParam = searchParams.get('focus');
 
   const [config, setConfig] = useState<GeneratorConfig>(() => createInitialGeneratorConfig(topicIdParam, subtestParam, focusParam));

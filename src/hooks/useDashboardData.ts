@@ -4,16 +4,23 @@ import { clearActiveSimulationDraft, getActiveSimulationDraft } from '../db/simu
 import type { QuestionPackage, QuizSessionRecord } from '../types/snbt';
 import type { SimulationDraftRecord } from '../types/tryout';
 import { countDueErrors, getNormalizedSrsState, isItemDue } from '../utils/srs-scheduler';
+import { normalizeErrorBankItem, normalizePackageSubtests, normalizeSessionRecord, normalizeSubtestCode } from '../utils/subtest-code';
 
 async function fetchDashboardSnapshot() {
   await initAndSeedDb();
-  const [pkgs, sessions, errors, draft] = await Promise.all([
+  const [rawPkgs, rawSessions, rawErrors, draft] = await Promise.all([
     db.packages.toArray(),
     db.sessions.toArray(),
     db.errorBank.toArray(),
     getActiveSimulationDraft(),
   ]);
-  const validDraft = draft && pkgs.some((p) => p.id === draft.packageId) ? draft : null;
+  const pkgs = rawPkgs.map(normalizePackageSubtests);
+  const sessions = rawSessions.map(normalizeSessionRecord);
+  const errors = rawErrors.map(normalizeErrorBankItem);
+  const normalizedDraft = draft && draft.subtestFilter
+    ? { ...draft, subtestFilter: normalizeSubtestCode(draft.subtestFilter) ?? null }
+    : draft;
+  const validDraft = normalizedDraft && pkgs.some((p) => p.id === normalizedDraft.packageId) ? normalizedDraft : null;
   if (draft && !validDraft) await clearActiveSimulationDraft();
   const now = Date.now();
   const dueErrorCount = countDueErrors(errors, now);

@@ -12,6 +12,7 @@ import {
   filterSessionsByMode,
   type HistoryModeFilter,
 } from '../utils/history-analytics';
+import { normalizeSessionRecord } from '../utils/subtest-code';
 
 type HistoryViewTab = 'analytics' | 'list';
 
@@ -35,7 +36,7 @@ export default function HistoryPage() {
       .then(() => Promise.all([db.sessions.toArray(), db.topicProgress.toArray()]))
       .then(([list, progress]) => {
         if (!active) return;
-        const sorted = [...list].sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+        const sorted = list.map(normalizeSessionRecord).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
         setSessions(sorted);
         setTopicProgress(progress);
         setLoading(false);

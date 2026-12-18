@@ -1,40 +1,9 @@
 import type { Passage, SubtestCode } from '../types/snbt';
+import { normalizeSubtestCode, SUBTEST_DISPLAY_NAMES } from './subtest-code.ts';
+
+export { normalizeSubtestCode, SUBTEST_DISPLAY_NAMES };
 
 const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'] as const;
-
-const SUBTEST_NAME_MAP: Record<string, SubtestCode> = {
-  pu: 'PU',
-  'penalaran umum': 'PU',
-  ppu: 'PPU',
-  'pengetahuan & pemahaman umum': 'PPU',
-  'pengetahuan dan pemahaman umum': 'PPU',
-  pbm: 'PBM',
-  'pemahaman bacaan & menulis': 'PBM',
-  'pemahaman bacaan dan menulis': 'PBM',
-  pk: 'PK',
-  'pengetahuan kuantitatif': 'PK',
-  lbi: 'LBI',
-  'literasi dalam bahasa indonesia': 'LBI',
-  'literasi bahasa indonesia': 'LBI',
-  // TODO(Tahap 2): keep 'LIP' directly once SubtestCode in src/types/snbt.ts supports 'LIP'
-  lip: 'LBI',
-  'literasi ilmu pengetahuan': 'LBI',
-  lbe: 'LBE',
-  'literasi dalam bahasa inggris': 'LBE',
-  'literasi bahasa inggris': 'LBE',
-  pm: 'PM',
-  'penalaran matematika': 'PM',
-};
-
-export const SUBTEST_DISPLAY_NAMES: Record<SubtestCode, string> = {
-  PU: 'Penalaran Umum',
-  PPU: 'Pengetahuan & Pemahaman Umum',
-  PBM: 'Pemahaman Bacaan & Menulis',
-  PK: 'Pengetahuan Kuantitatif',
-  LBI: 'Literasi dalam Bahasa Indonesia',
-  LBE: 'Literasi dalam Bahasa Inggris',
-  PM: 'Penalaran Matematika',
-};
 
 export function isRecord(val: unknown): val is Record<string, unknown> {
   return Boolean(val) && typeof val === 'object' && !Array.isArray(val);
@@ -43,20 +12,6 @@ export function isRecord(val: unknown): val is Record<string, unknown> {
 export function pickNonEmptyString(...values: unknown[]): string | undefined {
   for (const val of values) {
     if (typeof val === 'string' && val.trim()) return val.trim();
-  }
-  return undefined;
-}
-
-export function normalizeSubtestCode(raw: unknown): SubtestCode | undefined {
-  if (typeof raw !== 'string') return undefined;
-  const cleaned = raw.trim().toLowerCase();
-  if (!cleaned) return undefined;
-  if (SUBTEST_NAME_MAP[cleaned]) return SUBTEST_NAME_MAP[cleaned];
-  const upper = cleaned.toUpperCase();
-  // TODO(Tahap 2): remove 'LIP' -> 'LBI' mapping once SubtestCode includes 'LIP'
-  if (upper === 'LIP') return 'LBI';
-  if (['PU', 'PPU', 'PBM', 'PK', 'LBI', 'LBE', 'PM'].includes(upper)) {
-    return upper as SubtestCode;
   }
   return undefined;
 }

@@ -8,6 +8,7 @@ import { db, initAndSeedDb } from '../db/database';
 import { updateErrorBankReason } from '../db/error-bank';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { ErrorBankItem, MistakeReason, Passage, Question, QuestionPackage, QuizSessionRecord } from '../types/snbt';
+import { normalizePackageSubtests, normalizeSessionRecord } from '../utils/subtest-code';
 
 export default function ResultPage() {
   const navigate = useNavigate();
@@ -50,8 +51,8 @@ export default function ResultPage() {
         if (!active) return;
         const ebMap: Record<string, ErrorBankItem> = {};
         for (const item of ebItems) { if (item) ebMap[item.questionId] = item; }
-        setSession(foundSession);
-        setPackages(foundPackages);
+        setSession(normalizeSessionRecord(foundSession));
+        setPackages(foundPackages.map(normalizePackageSubtests));
         setErrorBankMap(ebMap);
         setLoading(false);
       })

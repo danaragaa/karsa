@@ -7,7 +7,7 @@ export const LBE_CORE_TOPICS: readonly SyllabusTopic[] = [
     tier: 'fondasi',
     title: 'Main Idea, Stated Detail & Contextual Vocabulary',
     summary:
-      'Seperti LBI, baca pertanyaan LBE terlebih dahulu. Untuk **Main Idea**, jangan berasumsi ide pokok ada di kalimat pertama. Baca paragraf secukupnya, lalu cari pernyataan yang **diterangkan oleh kalimat-kalimat lain**; ia bisa berada di awal, di akhir, di awal dan akhir, atau hanya tersirat.\n\nUntuk **Vocabulary in Context** (*"The word X is closest in meaning to..."*), jangan mengandalkan hafalan arti. Baca satu kalimat penuh dan cari petunjuk kontras (*however*, *unlike*) atau penjelasan (*such as*, *which means*).',
+      'Seperti LIP (sebelumnya LBI), baca pertanyaan LBE terlebih dahulu. Untuk **Main Idea**, jangan berasumsi ide pokok ada di kalimat pertama. Baca paragraf secukupnya, lalu cari pernyataan yang **diterangkan oleh kalimat-kalimat lain**; ia bisa berada di awal, di akhir, di awal dan akhir, atau hanya tersirat.\n\nUntuk **Vocabulary in Context** (*"The word X is closest in meaning to..."*), jangan mengandalkan hafalan arti. Baca satu kalimat penuh dan cari petunjuk kontras (*however*, *unlike*) atau penjelasan (*such as*, *which means*).',
     keyFormulas: [
       '**Uji main idea:** pilih pernyataan yang dicakup oleh semua kalimat paragraf; satu contoh saja = terlalu sempit, melampaui teks = terlalu luas',
       '**Scanning detail:** cari *proper nouns*, tahun, angka, atau istilah unik dari pertanyaan langsung di paragraf',

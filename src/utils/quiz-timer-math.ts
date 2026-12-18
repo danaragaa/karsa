@@ -1,5 +1,5 @@
-import type { SubtestCode, SubtestSection } from '../types/snbt';
-import { SNPMB_TARGET_SECONDS_PER_QUESTION } from './pacing-benchmark.ts';
+import type { SubtestSection } from '../types/snbt';
+import { getTargetSecondsPerQuestion } from './pacing-benchmark.ts';
 
 export interface InitialSectionRemaining {
   key: string;
@@ -43,7 +43,7 @@ export function resolveSectionDurationSeconds(
     Array.isArray(section.questions) && section.questions.length > 0
       ? section.questions.length
       : 20;
-  const perQuestion = SNPMB_TARGET_SECONDS_PER_QUESTION[section.code as SubtestCode] ?? 60;
+  const perQuestion = getTargetSecondsPerQuestion(section.code);
   return Math.max(60, Math.round(qCount * perQuestion));
 }
 

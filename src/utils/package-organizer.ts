@@ -1,4 +1,5 @@
 import type { QuestionPackage, QuizSessionRecord, SubtestCode } from '../types/snbt';
+import { normalizeSubtestCode } from './subtest-code.ts';
 
 export type PackageTab = 'latihan' | 'tryout';
 export type PackageStatus = 'active' | 'uncompleted' | 'completed' | 'archived';
@@ -17,7 +18,7 @@ export interface PackageTimeGroup {
 }
 
 const ARCHIVE_KEY = 'karsa:archived-package-ids:v1';
-const SUBTESTS: readonly SubtestCode[] = ['PM', 'PU', 'PK', 'LBI', 'LBE', 'PPU', 'PBM'];
+const SUBTESTS: readonly SubtestCode[] = ['PM', 'PU', 'PK', 'LIP', 'LBE', 'PPU', 'PBM'];
 
 export function isTryOutPackage(
   pkg: QuestionPackage,
@@ -94,7 +95,7 @@ function getGroupLabel(createdAt: string, now: Date): PackageTimeGroup['label'] 
 function matchesQuery(pkg: QuestionPackage, query: string): boolean {
   if (!query) return true;
   const content = [pkg.title, pkg.description ?? '', ...pkg.subtests.flatMap((section) => [
-    section.code,
+    normalizeSubtestCode(section.code) ?? section.code,
     section.name,
     ...section.questions.map((question) => question.topic ?? ''),
   ])].join(' ').toLocaleLowerCase();
@@ -121,7 +122,7 @@ export function filterAndGroupPackages(
         (filter.status === 'completed' ? isCompleted : !isCompleted));
     return statusMatch && (filter.tab === 'tryout') === isTryout &&
       (filter.subtest === 'ALL' || pkg.subtests.some((section) =>
-        section.code === filter.subtest && section.questions.length > 0)) &&
+        (normalizeSubtestCode(section.code) ?? section.code) === filter.subtest && section.questions.length > 0)) &&
       matchesQuery(pkg, query);
   });
   filtered.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));

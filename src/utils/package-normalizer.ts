@@ -4,10 +4,13 @@ import type { ValidationIssue } from './package-validator.ts';
 import {
   isRecord,
   normalizeQuestionObject,
-  normalizeSubtestCode,
   pickNonEmptyString,
-  SUBTEST_DISPLAY_NAMES,
 } from './question-normalizer.ts';
+import {
+  normalizeSubtestCode,
+  normalizeSubtestSectionName,
+  SUBTEST_DISPLAY_NAMES,
+} from './subtest-code.ts';
 
 const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E'] as const;
 
@@ -105,6 +108,8 @@ export function normalizeRawPackage(raw: unknown): unknown {
 
     if (!pickNonEmptyString(section.name)) {
       section.name = SUBTEST_DISPLAY_NAMES[resolvedCode];
+    } else {
+      section.name = normalizeSubtestSectionName(resolvedCode, String(section.name));
     }
 
     const qList = Array.isArray(section.questions) ? section.questions : [];

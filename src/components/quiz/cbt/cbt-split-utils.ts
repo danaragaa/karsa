@@ -1,6 +1,7 @@
 import type { Passage, Question, SubtestCode } from '../../../types/snbt';
+import { normalizeSubtestCode } from '../../../utils/subtest-code';
 
-const READING_SUBTESTS = new Set<SubtestCode>(['LBI', 'LBE', 'PBM', 'PPU']);
+const READING_SUBTESTS = new Set<SubtestCode>(['LIP', 'LBE', 'PBM', 'PPU']);
 const LONG_STIMULUS_CHARS = 280;
 
 export interface DesktopSplitContent {
@@ -15,9 +16,10 @@ export function resolveDesktopSplitContent(
   passage: Passage | null,
   subtestCode: SubtestCode,
 ): DesktopSplitContent {
+  const canonicalCode = normalizeSubtestCode(subtestCode) ?? subtestCode;
   if (passage) {
     const isLongPassage = passage.content.trim().length > LONG_STIMULUS_CHARS;
-    const isReadingSubtest = READING_SUBTESTS.has(subtestCode);
+    const isReadingSubtest = READING_SUBTESTS.has(canonicalCode);
     return {
       isSplitPane: isLongPassage || isReadingSubtest,
       passage,
@@ -36,7 +38,7 @@ export function resolveDesktopSplitContent(
     if (blocks.length >= 2) {
       const promptTail = blocks[blocks.length - 1];
       const stimulusText = blocks.slice(0, -1).join('\n\n');
-      const minStimulus = READING_SUBTESTS.has(subtestCode) ? 180 : LONG_STIMULUS_CHARS + 1;
+      const minStimulus = READING_SUBTESTS.has(canonicalCode) ? 180 : LONG_STIMULUS_CHARS + 1;
       if (stimulusText.length >= minStimulus && promptTail.length >= 15) {
         return {
           isSplitPane: true,

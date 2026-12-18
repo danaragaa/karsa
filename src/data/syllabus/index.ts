@@ -44,7 +44,7 @@ export const SUBTEST_FILTER_LIST: readonly {
   { code: 'PPU', name: 'Pengetahuan & Pemahaman Umum' },
   { code: 'PBM', name: 'Pemahaman Bacaan & Menulis' },
   { code: 'PK', name: 'Pengetahuan Kuantitatif' },
-  { code: 'LBI', name: 'Literasi Bahasa Indonesia' },
+  { code: 'LIP', name: 'Literasi Ilmu Pengetahuan (Sebelumnya LBI)' },
   { code: 'LBE', name: 'Literasi Bahasa Inggris' },
   { code: 'PM', name: 'Penalaran Matematika' },
 ];

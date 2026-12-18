@@ -5,12 +5,8 @@ import { BottomNav } from '../components/clay/BottomNav';
 import { SyllabusSearchBar } from '../components/study/SyllabusSearchBar';
 import { SyllabusTopicCard } from '../components/study/SyllabusTopicCard';
 import { TopicDetailSheet } from '../components/study/TopicDetailSheet';
-import {
-  SUBTEST_FILTER_LIST,
-  SYLLABUS_TOPICS,
-  TIER_META,
-  TIER_ORDER,
-} from '../data/syllabus';
+import { SYLLABUS_TOPICS, TIER_META, TIER_ORDER, SUBTEST_FILTER_LIST } from '../data/syllabus';
+import { normalizeSubtestCode } from '../utils/subtest-code';
 import { db, initAndSeedDb, saveTopicProgress } from '../db/database';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { SubtestCode } from '../types/snbt';
@@ -27,7 +23,7 @@ const STATUS_BADGE: Record<TopicMasteryStatus, { label: string; className: strin
 export default function MateriPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const initialSubtest = SUBTEST_FILTER_LIST.find((s) => s.code === searchParams.get('subtest'))?.code ?? 'ALL';
+  const initialSubtest = normalizeSubtestCode(searchParams.get('subtest')) ?? 'ALL';
   const [progressMap, setProgressMap] = useState<Record<string, TopicProgressRecord>>({});
   const [unmasteredErrorCount, setUnmasteredErrorCount] = useState(0);
   const [selectedSubtest, setSelectedSubtest] = useState<SubtestCode | 'ALL'>(initialSubtest);
@@ -192,6 +188,11 @@ export default function MateriPage() {
           ))}
         </div>
 
+        {selectedSubtest === 'LIP' && (
+          <p className="reading-surface px-3.5 py-2.5 text-xs text-[#7B84A6] leading-relaxed">
+            <strong className="text-[#1D2042]">LIP (Literasi Ilmu Pengetahuan · Sebelumnya LBI):</strong> Fokus penalaran teks ilmiah Saintek &amp; Soshum (bukan hafalan rumus/tanggal; kisi-kisi rinci 2027 belum dirilis penuh).
+          </p>
+        )}
         <div className="flex flex-col gap-5">
           {TIER_ORDER.map((tier) => {
             const tierTopics = filteredTopics.filter((topic) => topic.tier === tier);

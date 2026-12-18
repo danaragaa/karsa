@@ -25,6 +25,7 @@ import {
   isItemDue,
   sortErrorBankForDrill,
 } from '../utils/srs-scheduler';
+import { normalizeErrorBankItem, normalizePackageSubtests } from '../utils/subtest-code';
 
 interface ResolvedErrorEntry {
   item: ErrorBankItem;
@@ -49,8 +50,8 @@ export default function ErrorBankPage() {
       .then(() => Promise.all([db.packages.toArray(), db.errorBank.toArray()]))
       .then(([pkgs, errors]) => {
         if (!active) return;
-        setPackages(pkgs);
-        setErrorItems(errors);
+        setPackages(pkgs.map(normalizePackageSubtests));
+        setErrorItems(errors.map(normalizeErrorBankItem));
         setLoading(false);
       })
       .catch((err) => {

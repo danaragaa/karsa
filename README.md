@@ -2,7 +2,7 @@
 
 **Offline-first UTBK-SNBT exam simulator, structured syllabus roadmap, and hybrid multimodal AI question generator for Android & Web.**
 
-![Version](https://img.shields.io/badge/version-1.12.1-4F46E5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.13.0-4F46E5?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -22,14 +22,15 @@
 * **Universal BYOK Multi-Provider AI & Dynamic Model Loader (`v1.9.0`):** Local profiles for **Google Gemini**, **OpenAI**, **Anthropic Claude**, OpenRouter, Groq, DeepSeek, Mistral, xAI, Together, Fireworks, Cerebras, and custom gateways. Fetches and searches provider models with a manual model-ID fallback, supports native Android HTTP and browser requests, and sends keys directly to the selected provider.
 * **Package Organizer (`v1.9.1`):** Separates **Latihan** and **Try Out** packages with subtest, status, and topic search filters, local archive and restore controls that preserve history and SRS reviews, recent-date groups, and 10-package progressive loading.
 * **AI Recovery & Portable Local Notes (`v1.10.0`):** Retries JSON generation once when an OpenAI-compatible provider rejects `response_format`, provides saved-request retry for temporary network, timeout, and quota errors, stores short Error Notes locally, and includes notes plus archived package IDs in optional backups. A weekly reminder helps protect progress; API keys stay on-device and outside backup files.
+* **Anti-Gagal Generator, SNBT 2027 (`LIP` / `LBE`), & Partial Try Out (`v1.13.0`):** Adds structured plain-text / Markdown prompt & parser (`=== BACAAN ===` / `=== SOAL ===`) as default Free Mode format with truncated-output partial rescue, local JSON auto-repair (`<think>` stripping, comments, trailing/missing commas, curly delimiters, single-backslash LaTeX, line/column syntax diagnostics) plus administrative auto-fill and humanized validation messages; updates canonical `SubtestCode` to SNPMB 2027 (`LIP` *Literasi Ilmu Pengetahuan* replacing `LBI`, `LBE` *Literasi Bahasa Inggris*, 160 questions / 195 min total with per-subtest durations labeled as 2026 estimates) while keeping 100% backwards compatibility for stored legacy `LBI` data & backups (`0` IndexedDB migration); and unlocks partial `/tryout-builder` simulations (`>= 1` question with proportional durations), source-order protection for PU 3×10 min blocks, and fault-tolerant per-subtest queue retries.
 * **Desktop Polish & Dialog Overhaul (`v1.12.1`):** Extends `DesktopNavSidebar` to `/tryout-builder` and `/result/:sessionId` (auto-hiding only on `/quiz`), upgrades `BottomSheet`, `PackageManagerSheet`, and `TopicDetailSheet` into centered `>= 1024px` modal dialogs with `desktopSize` sizing (`sm`/`md`/`lg`), adds 2-column sticky desktop layouts for `/tryout-builder` (`lg:max-w-5xl`, settings + 7 slots left, sticky summary + launch CTA right) and `/result/:sessionId` (`lg:max-w-5xl`, overview + pacing left, review + error notes right), and expands `AiSettingsModal` / `AiProfileForm` (2-col grid), `ModelPickerSheet` (2-col models), `TopicPickerSheet`, `BatchImportModal`, `BackupRestoreModal`, `ImportPackageModal`, and `AppearanceModal` with zero `< 1024px` mobile regression.
 * **Desktop Web Multi-Column Layout & Unified Brand Identity (`v1.12.0`):** Adds a Soft Claymorphism `DesktopNavSidebar` (`>= 1024px`) for primary routes (`/`, `/materi`, `/generate`, `/error-bank`, `/history`) with theme & backup shortcuts, active *Ulasan* count badge, and auto-hide during `/quiz` while hiding mobile `BottomNav` on desktop; expands Beranda (`lg:max-w-6xl` 12-col sticky split), Materi (`lg:max-w-5xl` 2–3 col topic grid), Buat Soal (`lg:max-w-5xl` 7/5 workspace), and Ulasan/Riwayat (`lg:max-w-4xl`/`5xl`) with zero `< 1024px` mobile regression; and unifies the `K` brand mark across `public/favicon.svg`, Android adaptive vectors/mipmaps, and `#5B63F6` Android 12+ & Capacitor splash screens.
 * **Simulasi UTBK-SNBT Desktop CBT (`v1.11.0`):** Dedicated `>= 1024px` 2-column CBT exam interface featuring a pre-exam BPPP participant confirmation lobby (pauses timer until *"Mulai Ujian"* and skips on `resume=1`), ~72% left workspace with `A-`/`A`/`A+` font scaling and automatic independent-scroll split-pane reading, ~28% right sidebar (editable participant card, `< 2 min` timer warning, and 5-column green/yellow/neutral UTBK question grid), `fullscreenchange`-synced fullscreen control with auto-exit on finish/exit, and keyboard shortcuts (`A–E`/`1–5` options, `←`/`→` safe navigation, `R` *Ragu-ragu*, input-safe) while keeping the `< 1024px` Android mobile layout identical.
 * **Stability & UI Patch (`v1.10.1`):** Isolates resumable quiz drafts by package and mode, gates resume on an explicit link, refreshes archived package state after backup restore, ignores stale AI results after cancellation, and tightens Error Note visibility, retry selection, touch targets, and long profile-name wrapping.
 * **Hybrid AI Question Generator (SNPMB 2026/2027 Calibrated):**
   * **Path A (Universal BYOK AI):** Multimodal generation through Gemini, OpenAI-compatible, or Anthropic APIs, supporting Gemini YouTube URLs, **PDF/photo notes (`<= 12 MB`)**, and syllabus topics. It filters reasoning blocks and performs **1× automatic Zod schema repair**.
-  * **Path B (Free Mode — 1-Click Copy/Paste):** Shares the same 2026/2027 `snbt-blueprint` calibration engine (Data Sufficiency edge cases, `P` vs `Q`, 3-pillar PBM, scientific LBI, Formulating→Employing→Interpreting PM, anti-longest-option guardrails, plus optional **Few-Shot Real Exam / FR Style Reference**) with a string-aware JSON extractor and automatic `429` fallback.
-* **195-Minute Try Out Builder (`/tryout-builder`):** Assembles official **Full SNBT (160 questions / 195 min)** or **Half (80 questions / 97.5 min)** packages from deduplicated local question pools, resumable 10-question API batches, or **full-slot Free Mode batches** (with automatic ordered PU 3-block distributions), remapping question and passage IDs cleanly.
+  * **Path B (Free Mode — 1-Click Copy/Paste):** Shares the same 2027 `snbt-blueprint` & `snbt-markdown-prompt` calibration engine (fail-safe structured text default + JSON option, Data Sufficiency edge cases, `P` vs `Q`, 3-pillar PBM, Saintek/Soshum `LIP`, Formulating→Employing→Interpreting PM, anti-longest-option guardrails, plus optional **Few-Shot Real Exam / FR Style Reference**) with local JSON auto-repair, partial Markdown rescue, and automatic `429` fallback.
+* **195-Minute Try Out Builder (`/tryout-builder`):** Assembles official **Full SNBT 2027 (160 questions / 195 min)**, **Half (80 questions / 97.5 min)**, or flexible **partial simulations (`>= 1` question, proportional durations)** from local question pools (preserving ordered PU 3-block slots), fault-tolerant 10-question API queues, or Free Mode batches, remapping question and passage IDs cleanly.
 * **Process-Kill Resilient CBT Exam Engine:** Continuous IndexedDB auto-save drafts (`activeDrafts`), anti-drift wall-clock deadline timer (`deadlineMs - Date.now()`) with instant `visibilitychange` resync & manual freeze on *"Simpan & Keluar"*, full **Ragu-ragu** flagging with amber strip/drawer counters & pre-submit warnings, Screen Wake Lock, optional **Strict PU 3×10 min** runtime split, and strict preflight `.json` backup restore validation.
 * **Mini Scratchpad (*Kertas Buram*) & SVG Performance Analytics (`v1.7.0`–`v1.7.2`):** Built-in 60fps HTML5 `<canvas>` **Kertas Buram** (*Tembus Pandang* & themed *Kertas Kotak* modes, quadratic Bezier pen, undo-safe eraser, 3 theme-adaptive ink swatches, per-question memory) accessible across all quiz modes, plus pure-SVG **Tren Akurasi** (up to 12 chronological sessions with 75% target line & tap-to-inspect points) and **Kecepatan Jawab & Subtes Prioritas** analytics on `/history` (*Perkembangan* vs *Riwayat*).
 * **Spaced Repetition *Ulasan Soal* & Humanized UX Copy (`v1.6.0`–`v1.7.2`):** Local-calendar spaced repetition queue (*Hari Ini* · *Nanti* · *Dikuasai*) with automatic **Sering Salah** detection, 1-tap mistake tagging (**Belum Paham Konsep**, **Kurang Teliti**, **Kepepet Waktu**, **Kena Jebakan**), warm peer-mentor AI explanations across *Jelaskan Ulang* and question generation, and 1-click **"Buat Soal Baru"** transfer to `/generate`.
@@ -43,18 +44,20 @@
 
 ---
 
-## Official SNBT 195-Minute Structure Supported
+## Official SNBT 2027 195-Minute Structure Supported
 
-| Subtest | Code | Questions | Duration | Target Pace |
+*(Total 160 questions / 195 min reflects SNPMB 2027; per-subtest minute breakdowns and `PU` sub-block estimates follow 2026 benchmarks while detailed 2027 per-subtest timings are not yet published separately.)*
+
+| Subtest | Code | Questions | Duration (2026 Est.) | Target Pace (2026 Est.) |
 | :--- | :---: | :---: | :---: | :---: |
 | Penalaran Umum *(Induktif · Deduktif · Kuantitatif)* | `PU` | 30 *(3 × 10)* | 30 min *(3 × 10 min)* | 60.0 s / q |
 | Pengetahuan & Pemahaman Umum | `PPU` | 20 | 15 min | 45.0 s / q |
 | Pemahaman Bacaan & Menulis | `PBM` | 20 | 25 min | 75.0 s / q |
 | Pengetahuan Kuantitatif | `PK` | 20 | 20 min | 60.0 s / q |
-| Literasi dalam Bahasa Indonesia | `LBI` | 30 | 42.5 min | 85.0 s / q |
-| Literasi dalam Bahasa Inggris | `LBE` | 20 | 20 min | 60.0 s / q |
+| Literasi Ilmu Pengetahuan *(formerly `LBI`)* | `LIP` | 30 | 42.5 min | 85.0 s / q |
+| Literasi Bahasa Inggris | `LBE` | 20 | 20 min | 60.0 s / q |
 | Penalaran Matematika | `PM` | 20 | 42.5 min | 127.5 s / q |
-| **Total** | **7 Subtests** | **160** | **195 min** | — |
+| **Total** | **7 Subtests** | **160** | **195 min (Official 2027)** | — |
 
 ---
 

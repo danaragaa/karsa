@@ -20,7 +20,7 @@ export function TryoutPromoBanner({ onOpen }: TryoutPromoBannerProps) {
             Susun Try Out
           </h2>
           <p className="text-xs text-[#7B84A6] truncate">
-            Gabungkan soal tersimpan &amp; AI jadi 160 soal waktu resmi UTBK
+            Gabungkan soal tersimpan &amp; AI (160 soal · 195 mnt, atau parsial)
           </p>
         </div>
       </div>

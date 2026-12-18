@@ -26,7 +26,7 @@ function buildBatchConfig(
     topicId: '',
     customNotes: '',
     youtubeUrl: '',
-    sourceText: `Susun batch soal autentik UTBK-SNBT subtes ${slot.subtest} (${slot.name})${
+    sourceText: `Susun batch soal autentik UTBK-SNBT 2027 subtes ${slot.subtest} (${slot.name})${
       subBlockFocus ? ` dengan fokus khusus pada ${subBlockFocus}` : ''
     }.`,
     subtests: [slot.subtest],
@@ -57,14 +57,18 @@ export function useTryoutBuilderQueue({
   const [busySlot, setBusySlot] = useState<SubtestCode | null>(null);
   const [queueRunning, setQueueRunning] = useState(false);
   const [queueStatus, setQueueStatus] = useState<string | null>(null);
-  const [apiError, setApiError] = useState<TryoutApiError | null>(null);
+  const [failedSlots, setFailedSlots] = useState<TryoutApiError[]>([]);
   const abortRef = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    return () => {
-      abortRef.current?.abort();
-    };
-  }, []);
+  useEffect(() => () => { abortRef.current?.abort(); }, []);
+
+  const upsertFailedSlot = (subtest: SubtestCode, message: string) => {
+    setFailedSlots((prev) => [...prev.filter((e) => e.subtest !== subtest), { subtest, message }]);
+  };
+
+  const clearFailedSlot = (subtest?: SubtestCode) => {
+    setFailedSlots((prev) => (subtest ? prev.filter((e) => e.subtest !== subtest) : []));
+  };
 
   const runBatchForSlot = async (
     currentWs: TryoutWorkspaceRecord,
@@ -112,17 +116,14 @@ export function useTryoutBuilderQueue({
 
   const generateSingleSlot = async (subtest: SubtestCode) => {
     if (!workspace) return;
-    if (!hasProviderAccess(profile)) {
-      onRequireApiKey();
-      return;
-    }
+    if (!hasProviderAccess(profile)) { onRequireApiKey(); return; }
     const slot = workspace.slots.find((s) => s.subtest === subtest);
     if (!slot || !computeNextSlotBatch(slot)) return;
 
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    setApiError(null);
+    clearFailedSlot(subtest);
     setBusySlot(subtest);
 
     try {
@@ -130,7 +131,7 @@ export function useTryoutBuilderQueue({
       if (res.ok) {
         onNotice(`+${res.addedCount} soal ${subtest} berhasil ditambahkan.`);
       } else if (!res.aborted) {
-        setApiError({ subtest, message: res.message });
+        upsertFailedSlot(subtest, res.message);
       }
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
@@ -140,21 +141,23 @@ export function useTryoutBuilderQueue({
 
   const autoFillAllApi = async () => {
     if (!workspace) return;
-    if (!hasProviderAccess(profile)) {
-      onRequireApiKey();
-      return;
-    }
+    if (!hasProviderAccess(profile)) { onRequireApiKey(); return; }
     abortRef.current?.abort();
     const controller = new AbortController();
     abortRef.current = controller;
-    setApiError(null);
+    setFailedSlots([]);
     setQueueRunning(true);
 
     let currentWs = workspace;
     let totalAdded = 0;
+    const skippedSlots = new Set<SubtestCode>();
+    let failedCount = 0;
+
     try {
       while (!controller.signal.aborted) {
-        const targetSlot = currentWs.slots.find((s) => s.questions.length < s.targetCount);
+        const targetSlot = currentWs.slots.find(
+          (s) => s.questions.length < s.targetCount && !skippedSlots.has(s.subtest),
+        );
         if (!targetSlot) break;
         const plan = computeNextSlotBatch(targetSlot);
         if (!plan) break;
@@ -167,17 +170,26 @@ export function useTryoutBuilderQueue({
         if (!res.ok) {
           if (res.aborted) {
             onNotice(`Antrean dijeda. ${totalAdded} soal baru sudah tersimpan aman.`);
-          } else {
-            setApiError({ subtest: targetSlot.subtest, message: res.message });
+            break;
           }
-          break;
+          failedCount += 1;
+          skippedSlots.add(targetSlot.subtest);
+          upsertFailedSlot(targetSlot.subtest, res.message);
+          continue;
         }
+        clearFailedSlot(targetSlot.subtest);
         currentWs = res.nextWs;
         totalAdded += res.addedCount;
       }
 
-      if (!controller.signal.aborted && getWorkspaceProgress(currentWs).isComplete) {
-        onNotice(`Semua bagian lengkap! +${totalAdded} soal baru siap dimulai.`);
+      if (!controller.signal.aborted) {
+        if (failedCount > 0) {
+          onNotice(
+            `Antrean selesai: +${totalAdded} soal tersimpan, ${failedCount} subtes gagal (bisa coba lagi satu per satu).`,
+          );
+        } else if (getWorkspaceProgress(currentWs).isComplete) {
+          onNotice(`Semua bagian lengkap! +${totalAdded} soal baru siap dimulai.`);
+        }
       }
     } finally {
       if (abortRef.current === controller) abortRef.current = null;
@@ -191,8 +203,8 @@ export function useTryoutBuilderQueue({
     busySlot,
     queueRunning,
     queueStatus,
-    apiError,
-    clearApiError: () => setApiError(null),
+    failedSlots,
+    clearFailedSlot,
     stopQueue: () => abortRef.current?.abort(),
     generateSingleSlot,
     autoFillAllApi,

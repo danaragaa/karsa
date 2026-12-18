@@ -3,11 +3,11 @@ import type { SyllabusTopic } from '../../types/study';
 export const LBI_CORE_TOPICS: readonly SyllabusTopic[] = [
   {
     id: 'lbi-fondasi-ide-pokok',
-    subtest: 'LBI',
+    subtest: 'LIP',
     tier: 'fondasi',
     title: 'Scanning Fakta, Angka & Pernyataan Sesuai Teks',
     summary:
-      'Teknik **scanning** hanya untuk soal yang jawabannya berupa **fakta atau detail**: angka, nama, istilah, tahun, urutan, atau pernyataan yang "sesuai teks". Baca **pertanyaan lebih dulu**, tandai kata kunci spesifik, pindai teks sampai menemukannya, lalu baca satu kalimat sebelum dan sesudahnya untuk memastikan konteks.\n\nScanning tidak cocok untuk gagasan utama, sikap penulis, atau sintesis. Untuk soal semacam itu, pakai pemetaan struktur paragraf di topik berikutnya.',
+      '*(Catatan SNPMB 2027: subtes **LIP — Literasi Ilmu Pengetahuan** 30 soal menggantikan LBI untuk teks ilmiah Saintek & Soshum).* Teknik **scanning** hanya untuk soal yang jawabannya berupa **fakta atau detail**: angka, nama, istilah, tahun, urutan, atau pernyataan yang "sesuai teks". Baca **pertanyaan lebih dulu**, tandai kata kunci spesifik, pindai teks sampai menemukannya, lalu baca satu kalimat sebelum dan sesudahnya untuk memastikan konteks.\n\nScanning tidak cocok untuk gagasan utama, sikap penulis, atau sintesis. Untuk soal semacam itu, pakai pemetaan struktur paragraf di topik berikutnya.',
     keyFormulas: [
       '**Alur scanning:** soal $\\to$ kata kunci (angka/nama/istilah) $\\to$ cari di teks $\\to$ baca 1 kalimat sebelum dan sesudah $\\to$ cocokkan persis',
       '**Penanda kuantitas:** bandingkan persis kata *sebagian, sebagian besar, semua, hanya, meningkat, menurun, rata-rata* dengan teks',
@@ -34,7 +34,7 @@ export const LBI_CORE_TOPICS: readonly SyllabusTopic[] = [
   },
   {
     id: 'lbi-inti-peta-struktur-paragraf',
-    subtest: 'LBI',
+    subtest: 'LIP',
     tier: 'inti',
     title: 'Peta Struktur Paragraf: Gagasan Utama, Sikap Penulis & Transisi',
     summary:
@@ -64,7 +64,7 @@ export const LBI_CORE_TOPICS: readonly SyllabusTopic[] = [
   },
   {
     id: 'lbi-inti-inferensi-opini',
-    subtest: 'LBI',
+    subtest: 'LIP',
     tier: 'inti',
     title: 'Fakta vs Opini, Inferensi & Evaluasi Tabel',
     summary:
@@ -93,11 +93,11 @@ export const LBI_CORE_TOPICS: readonly SyllabusTopic[] = [
   },
   {
     id: 'lbi-inti-parafrasa-konsep',
-    subtest: 'LBI',
+    subtest: 'LIP',
     tier: 'inti',
     title: 'Menyatakan Ulang Gagasan, Perbedaan Konsep & Fungsi Konjungsi',
     summary:
-      'Soal LBI modern kerap meminta **menyatakan ulang gagasan** kalimat panjang dengan kata berbeda, membedakan **dua konsep berdekatan** yang dikontraskan di teks, serta menilai **fungsi konjungsi** dalam alur argumen.\n\nPada parafrasa, jaga 3 unsur tetap utuh: subjek pelaku, relasi logis (sebab-akibat vs pertentangan), dan batasan kuantitas.',
+      'Soal LIP (sebelumnya LBI) kerap meminta **menyatakan ulang gagasan** kalimat panjang dengan kata berbeda, membedakan **dua konsep berdekatan** yang dikontraskan di teks ilmiah, serta menilai **fungsi konjungsi** dalam alur argumen.\n\nPada parafrasa, jaga 3 unsur tetap utuh: subjek pelaku, relasi logis (sebab-akibat vs pertentangan), dan batasan kuantitas.',
     keyFormulas: [
       '**Uji parafrasa:** bandingkan relasi logis kalimat asli vs opsi (jangan sampai *meskipun* berubah jadi *karena*)',
       '**Peta beda konsep:** buat 2 kolom cepat untuk konsep $A$ vs $B$ berdasarkan kata kontras (*sedangkan*, *berbeda dengan*, *sebaliknya*)',

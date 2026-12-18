@@ -38,10 +38,12 @@ export function TryoutSlotCard({
               {slot.subtest}
             </span>
             <span className="text-xs font-medium text-[#7B84A6] tabular-nums">
-              {formatSlotMinutes(slot.durationSeconds)}
+              {formatSlotMinutes(slot.durationSeconds)} · est. 2026
             </span>
           </div>
-          <h2 className="mt-1 text-sm font-semibold text-[#1D2042] truncate">{slot.name}</h2>
+          <h2 className="mt-1 text-sm font-semibold text-[#1D2042] wrap-break-word">
+            {slot.subtest === 'LIP' ? `${slot.name} (Sebelumnya LBI)` : slot.name}
+          </h2>
         </div>
 
         <div className="flex items-center gap-1.5 shrink-0">

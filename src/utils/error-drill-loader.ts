@@ -12,6 +12,11 @@ import {
   isItemDue,
   sortErrorBankForDrill,
 } from './srs-scheduler';
+import {
+  normalizeErrorBankItem,
+  normalizePackageSubtests,
+  normalizeSubtestCode,
+} from './subtest-code';
 
 export type ErrorDrillScope = 'due' | 'scheduled' | 'all';
 
@@ -42,13 +47,14 @@ export function buildErrorDrillBundle(
   options: ErrorDrillOptions = {},
 ): ErrorDrillBundle {
   const { scope = 'due', reasonFilter = null, now = Date.now() } = options;
+  const normalizedFilter = subtestFilter ? normalizeSubtestCode(subtestFilter) ?? subtestFilter : null;
 
-  const matching = errorItems.filter((item) => {
+  const matching = errorItems.map(normalizeErrorBankItem).filter((item) => {
     const state = getNormalizedSrsState(item, now);
     if (state.mastered) return false;
     if (scope === 'due' && !isItemDue(item, now)) return false;
     if (scope === 'scheduled' && isItemDue(item, now)) return false;
-    if (subtestFilter && item.subtest !== subtestFilter) return false;
+    if (normalizedFilter && item.subtest !== normalizedFilter) return false;
     if (reasonFilter && item.mistakeReason !== reasonFilter) return false;
     return true;
   });
@@ -58,7 +64,7 @@ export function buildErrorDrillBundle(
   const byPkgQuestion = new Map<string, IndexedQuestion>();
   const globalByQuestion = new Map<string, IndexedQuestion>();
 
-  for (const pkg of packages) {
+  for (const pkg of packages.map(normalizePackageSubtests)) {
     const passageLookup = new Map(pkg.passages.map((p) => [p.id, p]));
     for (const section of pkg.subtests) {
       for (const question of section.questions) {
@@ -122,7 +128,7 @@ export function buildErrorDrillBundle(
   const sections = Array.from(sectionMap.values());
   const syntheticPkg: QuestionPackage = {
     id: activeErrors[0]?.packageId ?? packages[0]?.id ?? 'error-bank-drill',
-    title: subtestFilter ? `Ulasan Soal · ${subtestFilter}` : 'Ulasan Soal',
+    title: normalizedFilter ? `Ulasan Soal · ${normalizedFilter}` : 'Ulasan Soal',
     version: '1.0.0',
     createdAt: packages[0]?.createdAt ?? new Date().toISOString(),
     passages: Array.from(passageMap.values()),

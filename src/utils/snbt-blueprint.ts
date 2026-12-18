@@ -13,6 +13,7 @@ import {
   type GeneratorDifficulty,
 } from './snbt-subtest-rules.ts';
 
+export { normalizeSubtestCode } from './subtest-code.ts';
 export type { GeneratorDifficulty };
 export { STYLE_REFERENCE_MAX_CHARS };
 export type GeneratorSourceType = 'topic' | 'youtube_url' | 'text' | 'file';
@@ -183,7 +184,7 @@ export function buildSnbtGeneratorPrompt(config: GeneratorConfig): string {
     : [];
 
   return [
-    'Bertindaklah sebagai penyusun soal senior UTBK-SNBT (kerangka resmi SNPMB 2026). Buatkan 1 paket soal JSON terkalibrasi penuh untuk aplikasi latihan offline Karsa.',
+    'Bertindaklah sebagai penyusun soal senior UTBK-SNBT (kerangka resmi SNPMB 2027: 160 soal, 195 menit). Buatkan 1 paket soal JSON terkalibrasi penuh untuk aplikasi latihan offline Karsa.',
     '',
     '=== SPESIFIKASI PAKET ===',
     `Total Soal: tepat ${config.questionCount} soal. Pembagian Subtes Wajib (${allocations.length} objek terpisah di array "subtests"): ${allocationSummary}.`,
@@ -209,7 +210,7 @@ export function buildSnbtGeneratorPrompt(config: GeneratorConfig): string {
     '3. Gunakan delimiter "$...$" untuk rumus inline dan "$$...$$" untuk rumus blok (hindari "\\\\(...\\\\)" atau "\\\\[...\\\\]"), serta escape ganda seluruh backslash LaTeX di dalam string JSON (contoh: "$\\\\frac{x+1}{2}$", "$p \\\\implies q$", "$$x_p = -\\\\frac{b}{2a}$$").',
     '4. DILARANG memakai simbol backtick Markdown untuk kata biasa. Gunakan tanda kutip biasa atau cetak miring *kata*.',
     '5. Gaya bahasa "explanation" WAJIB terasa seperti mentor sebaya UTBK yang hangat, lugas, dan nyaman dibaca di layar HP 360px (bukan buku teks kaku): (a) langsung buka dengan 1 kalimat inti jawaban ("Jawabannya A, karena..." / "Hasil yang tepat adalah 12, karena..."), (b) gunakan bahasa lisan yang rapi dan kalimat aktif ("Perhatikan bagian...", "Kita masukkan angkanya dulu..."), (c) pecah langkah hitungan atau penalaran menjadi poin bernomor pendek ("1. ...", "2. ...") yang dipisah double newline (\\\\n\\\\n di dalam string JSON), (d) tutup dengan pengingat singkat jebakan soal ("Hati-hati, opsi D ini jebakan karena..."). Letakkan rumus panjang di baris sendiri dengan $$...$$, lalu verifikasi ulang hitungan agar "correctKey" (wajib ada pada "options" soal) / "correctColumnIndex" (0 atau 1) / "acceptedAnswers" 100% akurat.',
-    '6. Isi "durationSeconds" tiap subtes sesuai pembagian wajib di atas (bilangan bulat positif hasil pembulatan jumlah soal × patokan detik/soal SNPMB 2026, misal PM = 127,5 dtk/soal → 2550 dtk untuk 20 soal).',
+    '6. Isi "durationSeconds" tiap subtes sesuai pembagian wajib di atas (estimasi acuan 2026 per subtes karena rincian durasi per subtes 2027 belum diumumkan terpisah — total resmi 2027 tetap 195 menit; misal PM = 127,5 dtk/soal → 2550 dtk untuk 20 soal).',
     '',
     'Struktur JSON wajib:',
     ...buildJsonStructureExample(packageId, allocations, config.includeMixedTypes, lockedTopic, config.subBlockFocus),

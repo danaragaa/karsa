@@ -1,5 +1,6 @@
 import type { Passage, Question, QuestionPackage, SubtestCode } from '../types/snbt';
 import type { TryoutSlot, TryoutWorkspaceRecord } from '../types/tryout.ts';
+import { normalizePackageSubtests, normalizeSubtestCode } from './subtest-code.ts';
 export { compileTryoutPackage, type CompileTryoutResult } from './tryout-compiler.ts';
 
 export interface PooledQuestionItem {
@@ -25,13 +26,14 @@ export function collectLocalQuestionPool(
     PPU: [],
     PBM: [],
     PK: [],
-    LBI: [],
+    LIP: [],
     LBE: [],
     PM: [],
   };
   const seenPrompts = new Set<string>();
 
-  for (const pkg of packages) {
+  for (const rawPkg of packages) {
+    const pkg = normalizePackageSubtests(rawPkg);
     const passageMap = new Map(pkg.passages.map((p) => [p.id, p]));
     for (const section of pkg.subtests) {
       for (const question of section.questions) {
@@ -44,7 +46,7 @@ export function collectLocalQuestionPool(
         const key = normalizePromptKey(question.subtest, question.prompt);
         if (seenPrompts.has(key)) continue;
         seenPrompts.add(key);
-        pool[question.subtest].push({
+        pool[question.subtest]?.push({
           sourcePackageId: pkg.id,
           question,
           passage,
@@ -67,67 +69,120 @@ function shuffleItems<T>(items: T[], rng: () => number): T[] {
   return copy;
 }
 
+function classifyPuBlockRank(topic?: string): number {
+  const lower = (topic ?? '').toLowerCase();
+  if (/induktif/.test(lower)) return 0;
+  if (/deduktif|silogisme|kontraposisi/.test(lower)) return 1;
+  if (/kuantitatif|pola\s+bilangan|deret/.test(lower)) return 2;
+  return 3;
+}
+
+function orderPuCandidates(items: PooledQuestionItem[]): PooledQuestionItem[] {
+  const multiPkg = new Set(items.map((item) => item.sourcePackageId)).size > 1;
+  const ranks = items.map((item) => classifyPuBlockRank(item.question.topic));
+  const explicitRanks = new Set(ranks.filter((r) => r < 3));
+  if (!multiPkg || explicitRanks.size <= 1) return [...items];
+
+  return items
+    .map((item, idx) => ({ item, idx, rank: ranks[idx] }))
+    .sort((a, b) => (a.rank !== b.rank ? a.rank - b.rank : a.idx - b.idx))
+    .map((entry) => entry.item);
+}
+
+function appendQuestionToSlotState(
+  state: {
+    questions: Question[];
+    passages: Passage[];
+    promptKeys: Set<string>;
+    questionIds: Set<string>;
+    passageById: Map<string, Passage>;
+  },
+  params: { question: Question; sourcePassage?: Passage; subtest: SubtestCode; idPrefix: string },
+): boolean {
+  const { question, sourcePassage, subtest, idPrefix } = params;
+  const promptKey = normalizePromptKey(subtest, question.prompt);
+  if (state.promptKeys.has(promptKey)) return false;
+
+  let mappedPassageId: string | undefined;
+  if (question.passageId) {
+    if (!sourcePassage) return false;
+    mappedPassageId = `${idPrefix}--${cleanId(question.passageId)}`;
+    if (!state.passageById.has(mappedPassageId)) {
+      const clonedPassage: Passage = { ...sourcePassage, id: mappedPassageId };
+      state.passageById.set(mappedPassageId, clonedPassage);
+      state.passages.push(clonedPassage);
+    }
+  }
+
+  let mappedQuestionId = `${idPrefix}--${cleanId(question.id)}`;
+  let suffix = 2;
+  while (state.questionIds.has(mappedQuestionId)) {
+    mappedQuestionId = `${idPrefix}--${cleanId(question.id)}-${suffix}`;
+    suffix += 1;
+  }
+
+  state.promptKeys.add(promptKey);
+  state.questionIds.add(mappedQuestionId);
+  state.questions.push({
+    ...question,
+    subtest,
+    id: mappedQuestionId,
+    ...(mappedPassageId ? { passageId: mappedPassageId } : { passageId: undefined }),
+  });
+  return true;
+}
+
+function createSlotMergeState(slot: TryoutSlot, slotCode: SubtestCode) {
+  return {
+    questions: [...slot.questions],
+    passages: [...slot.passages],
+    promptKeys: new Set(slot.questions.map((q) => normalizePromptKey(slotCode, q.prompt))),
+    questionIds: new Set(slot.questions.map((q) => q.id)),
+    passageById: new Map(slot.passages.map((p) => [p.id, p])),
+  };
+}
+
 export function autoFillWorkspaceFromPool(
   workspace: TryoutWorkspaceRecord,
   packages: QuestionPackage[],
   rng: () => number = Math.random,
-): { workspace: TryoutWorkspaceRecord; addedTotal: number } {
+): { workspace: TryoutWorkspaceRecord; addedTotal: number; puMixedSources: boolean } {
   const pool = collectLocalQuestionPool(packages);
   let addedTotal = 0;
+  let puMixedSources = false;
 
   const nextSlots: TryoutSlot[] = workspace.slots.map((slot) => {
-    const remaining = slot.targetCount - slot.questions.length;
-    if (remaining <= 0) return slot;
+    const slotCode = normalizeSubtestCode(slot.subtest) ?? slot.subtest;
+    if (slot.targetCount - slot.questions.length <= 0) return slot;
 
-    const existingPromptKeys = new Set(
-      slot.questions.map((q) => normalizePromptKey(slot.subtest, q.prompt)),
-    );
-    const existingQuestionIds = new Set(slot.questions.map((q) => q.id));
-    const passageById = new Map(slot.passages.map((p) => [p.id, p]));
-    const nextQuestions = [...slot.questions];
-    const nextPassages = [...slot.passages];
-
-    const candidates = shuffleItems(pool[slot.subtest], rng);
+    const state = createSlotMergeState(slot, slotCode);
+    const candidates =
+      slotCode === 'PU' ? orderPuCandidates(pool.PU) : shuffleItems(pool[slotCode] ?? [], rng);
+    const puSourcesUsed = new Set<string>();
     for (const item of candidates) {
-      if (nextQuestions.length >= slot.targetCount) break;
-      const promptKey = normalizePromptKey(slot.subtest, item.question.prompt);
-      if (existingPromptKeys.has(promptKey)) continue;
-
-      let mappedPassageId: string | undefined;
-      if (item.passage && item.question.passageId) {
-        mappedPassageId = `src-${cleanId(item.sourcePackageId)}--${cleanId(item.question.passageId)}`;
-        if (!passageById.has(mappedPassageId)) {
-          const clonedPassage: Passage = { ...item.passage, id: mappedPassageId };
-          passageById.set(mappedPassageId, clonedPassage);
-          nextPassages.push(clonedPassage);
-        }
-      }
-
-      let mappedQuestionId = `src-${cleanId(item.sourcePackageId)}--${cleanId(item.question.id)}`;
-      let suffix = 2;
-      while (existingQuestionIds.has(mappedQuestionId)) {
-        mappedQuestionId = `src-${cleanId(item.sourcePackageId)}--${cleanId(item.question.id)}-${suffix}`;
-        suffix += 1;
-      }
-
-      const clonedQuestion: Question = {
-        ...item.question,
-        id: mappedQuestionId,
-        ...(mappedPassageId ? { passageId: mappedPassageId } : { passageId: undefined }),
-      };
-
-      existingPromptKeys.add(promptKey);
-      existingQuestionIds.add(mappedQuestionId);
-      nextQuestions.push(clonedQuestion);
+      if (state.questions.length >= slot.targetCount) break;
+      const added = appendQuestionToSlotState(state, {
+        question: item.question,
+        sourcePassage: item.passage,
+        subtest: slotCode,
+        idPrefix: `src-${cleanId(item.sourcePackageId)}`,
+      });
+      if (!added) continue;
+      if (slotCode === 'PU') puSourcesUsed.add(item.sourcePackageId);
       addedTotal += 1;
     }
 
-    return { ...slot, questions: nextQuestions, passages: nextPassages };
+    if (slotCode === 'PU' && (puSourcesUsed.size > 1 || (slot.questions.length > 0 && puSourcesUsed.size >= 1))) {
+      puMixedSources = true;
+    }
+
+    return { ...slot, subtest: slotCode, questions: state.questions, passages: state.passages };
   });
 
   return {
     workspace: { ...workspace, slots: nextSlots, updatedAt: new Date().toISOString() },
     addedTotal,
+    puMixedSources,
   };
 }
 
@@ -138,61 +193,26 @@ export function appendBatchToSlot(
   incomingPassages: Passage[],
   batchTag: string,
 ): { workspace: TryoutWorkspaceRecord; addedCount: number } {
+  const targetSubtest = normalizeSubtestCode(subtest) ?? subtest;
   const incomingPassageMap = new Map(incomingPassages.map((p) => [p.id, p]));
   const tag = cleanId(batchTag);
   let addedCount = 0;
 
   const nextSlots: TryoutSlot[] = workspace.slots.map((slot) => {
-    if (slot.subtest !== subtest) return slot;
-    if (slot.questions.length >= slot.targetCount) return slot;
+    const slotCode = normalizeSubtestCode(slot.subtest) ?? slot.subtest;
+    if (slotCode !== targetSubtest || slot.questions.length >= slot.targetCount) return slot;
 
-    const existingPromptKeys = new Set(
-      slot.questions.map((q) => normalizePromptKey(slot.subtest, q.prompt)),
-    );
-    const existingQuestionIds = new Set(slot.questions.map((q) => q.id));
-    const passageById = new Map(slot.passages.map((p) => [p.id, p]));
-    const nextQuestions = [...slot.questions];
-    const nextPassages = [...slot.passages];
-
+    const state = createSlotMergeState(slot, slotCode);
     for (const q of incomingQuestions) {
-      if (nextQuestions.length >= slot.targetCount) break;
-      if (q.subtest !== subtest) continue;
-
-      const promptKey = normalizePromptKey(subtest, q.prompt);
-      if (existingPromptKeys.has(promptKey)) continue;
-
-      let mappedPassageId: string | undefined;
-      if (q.passageId) {
-        const sourcePassage = incomingPassageMap.get(q.passageId);
-        if (!sourcePassage) continue;
-        mappedPassageId = `batch-${tag}--${cleanId(q.passageId)}`;
-        if (!passageById.has(mappedPassageId)) {
-          const clonedPassage: Passage = { ...sourcePassage, id: mappedPassageId };
-          passageById.set(mappedPassageId, clonedPassage);
-          nextPassages.push(clonedPassage);
-        }
+      if (state.questions.length >= slot.targetCount) break;
+      if ((normalizeSubtestCode(q.subtest) ?? q.subtest) !== targetSubtest) continue;
+      const sourcePassage = q.passageId ? incomingPassageMap.get(q.passageId) : undefined;
+      if (appendQuestionToSlotState(state, { question: q, sourcePassage, subtest: targetSubtest, idPrefix: `batch-${tag}` })) {
+        addedCount += 1;
       }
-
-      let mappedQuestionId = `batch-${tag}--${cleanId(q.id)}`;
-      let suffix = 2;
-      while (existingQuestionIds.has(mappedQuestionId)) {
-        mappedQuestionId = `batch-${tag}--${cleanId(q.id)}-${suffix}`;
-        suffix += 1;
-      }
-
-      const clonedQuestion: Question = {
-        ...q,
-        id: mappedQuestionId,
-        ...(mappedPassageId ? { passageId: mappedPassageId } : { passageId: undefined }),
-      };
-
-      existingPromptKeys.add(promptKey);
-      existingQuestionIds.add(mappedQuestionId);
-      nextQuestions.push(clonedQuestion);
-      addedCount += 1;
     }
 
-    return { ...slot, questions: nextQuestions, passages: nextPassages };
+    return { ...slot, subtest: slotCode, questions: state.questions, passages: state.passages };
   });
 
   return {
@@ -205,10 +225,13 @@ export function clearSlotInWorkspace(
   workspace: TryoutWorkspaceRecord,
   subtest: SubtestCode,
 ): TryoutWorkspaceRecord {
+  const target = normalizeSubtestCode(subtest) ?? subtest;
   return {
     ...workspace,
     slots: workspace.slots.map((slot) =>
-      slot.subtest === subtest ? { ...slot, questions: [], passages: [] } : slot,
+      (normalizeSubtestCode(slot.subtest) ?? slot.subtest) === target
+        ? { ...slot, subtest: target, questions: [], passages: [] }
+        : slot,
     ),
     updatedAt: new Date().toISOString(),
   };

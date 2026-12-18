@@ -6,7 +6,7 @@
   "createdAt": "2026-12-05T00:00:00Z",
   "passages": [
     {
-      "id": "p-lbi-01",
+      "id": "p-lip-01",
       "title": "Transisi Energi dan Tantangan Penyimpanan Daya",
       "content": "Peralihan menuju energi terbarukan seperti tenaga surya dan angin menghadirkan tantangan teknis yang tidak ditemukan pada pembangkit berbahan bakar fosil. Sifat energi surya yang intermiten membuat pasokan listrik sangat bergantung pada kondisi cuaca dan waktu, sehingga puncak produksi energi sering kali tidak sejajar dengan puncak konsumsi rumah tangga pada malam hari.\n\nUntuk menjembatani kesenjangan tersebut, pengembangan sistem penyimpanan energi skala jaringan (grid-scale energy storage) menjadi krusial. Baterai litium-ion memang masih mendominasi pasar karena kepadatan energinya yang tinggi, tetapi biaya material dan keterbatasan durasi penyimpanan membuat peneliti mulai melirik alternatif seperti baterai aliran (flow battery) dan penyimpanan energi termal.\n\nTanpa investasi paralel pada infrastruktur penyimpanan dan jaringan listrik pintar, penambahan kapasitas panel surya secara masif justru berisiko menyebabkan pembuangan energi berlebih (curtailment) saat siang hari, sementara beban puncak malam hari tetap harus ditopang oleh pembangkit konvensional.",
       "source": "Adaptasi Artikel Sains Populer"
@@ -14,15 +14,15 @@
   ],
   "subtests": [
     {
-      "code": "LBI",
-      "name": "Literasi dalam Bahasa Indonesia",
+      "code": "LIP",
+      "name": "Literasi Ilmu Pengetahuan",
       "durationSeconds": 600,
       "questions": [
         {
-          "id": "lbi-01",
-          "subtest": "LBI",
+          "id": "lip-01",
+          "subtest": "LIP",
           "type": "single_choice",
-          "passageId": "p-lbi-01",
+          "passageId": "p-lip-01",
           "topic": "Gagasan Utama & Hubungan Sebab-Akibat",
           "prompt": "Berdasarkan bacaan di atas, risiko utama yang muncul apabila kapasitas panel surya ditambah secara masif tanpa pembangunan infrastruktur penyimpanan daya adalah...",
           "options": [

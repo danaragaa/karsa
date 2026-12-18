@@ -1,21 +1,28 @@
 import type { QuizSessionRecord, SubtestCode } from '../types/snbt';
+import { normalizeSubtestCode } from './subtest-code.ts';
 
+// Estimasi acuan per subtes 2026 (rincian per subtes SNPMB 2027 belum diumumkan terpisah; total 2027 = 195 menit).
 export const SNPMB_TARGET_SECONDS_PER_QUESTION: Record<SubtestCode, number> = {
   PPU: 45,
   PU: 60,
   PK: 60,
   LBE: 60,
   PBM: 75,
-  LBI: 85,
+  LIP: 85,
   PM: 127.5,
 };
+
+export function getTargetSecondsPerQuestion(code: unknown): number {
+  const normalized = normalizeSubtestCode(code);
+  return normalized ? SNPMB_TARGET_SECONDS_PER_QUESTION[normalized] : 60;
+}
 
 export function calculateSubtestDurationSeconds(
   code: SubtestCode,
   questionCount: number,
 ): number {
   const safeCount = Math.max(1, Math.trunc(questionCount));
-  return Math.max(1, Math.round(safeCount * SNPMB_TARGET_SECONDS_PER_QUESTION[code]));
+  return Math.max(1, Math.round(safeCount * getTargetSecondsPerQuestion(code)));
 }
 
 export type PaceStatus = 'ideal' | 'slightly_slow' | 'needs_speedup';
@@ -64,11 +71,13 @@ export function computeSessionPacing(session: QuizSessionRecord): SubtestPaceIte
       Number.isFinite(attempt.timeSpentSeconds) && attempt.timeSpentSeconds > 0
         ? attempt.timeSpentSeconds
         : 0;
-    let bucket = buckets.get(attempt.subtest);
+    const code = normalizeSubtestCode(attempt.subtest);
+    if (!code) continue;
+    let bucket = buckets.get(code);
     if (!bucket) {
       bucket = { count: 0, totalSec: 0 };
-      buckets.set(attempt.subtest, bucket);
-      order.push(attempt.subtest);
+      buckets.set(code, bucket);
+      order.push(code);
     }
     bucket.count += 1;
     bucket.totalSec += safeSec;
@@ -76,7 +85,7 @@ export function computeSessionPacing(session: QuizSessionRecord): SubtestPaceIte
 
   return order.map((subtest) => {
     const bucket = buckets.get(subtest)!;
-    const targetSeconds = SNPMB_TARGET_SECONDS_PER_QUESTION[subtest];
+    const targetSeconds = getTargetSecondsPerQuestion(subtest);
     const actualAvgSeconds =
       bucket.count > 0 ? Math.round((bucket.totalSec / bucket.count) * 10) / 10 : 0;
     const { status, label } = classifyPaceStatus(actualAvgSeconds, targetSeconds);

@@ -10,6 +10,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import type { QuestionPackage, SubtestCode } from '../../types/snbt';
+import { normalizeSubtestCode } from '../../utils/subtest-code';
 
 interface SubtestBentoCardProps {
   pkg: QuestionPackage;
@@ -26,7 +27,7 @@ const SUBTEST_META: readonly {
   { code: 'PPU', label: 'Pengetahuan & Pemahaman Umum', Icon: Lightbulb },
   { code: 'PBM', label: 'Pemahaman Bacaan & Menulis', Icon: FileText },
   { code: 'PK', label: 'Pengetahuan Kuantitatif', Icon: Calculator },
-  { code: 'LBI', label: 'Literasi Bahasa Indonesia', Icon: BookOpen },
+  { code: 'LIP', label: 'Literasi Ilmu Pengetahuan (Sebelumnya LBI)', Icon: BookOpen },
   { code: 'LBE', label: 'Literasi Bahasa Inggris', Icon: Languages },
   { code: 'PM', label: 'Penalaran Matematika', Icon: TrendingUp },
 ];
@@ -42,7 +43,8 @@ export function SubtestBentoCard({
   pkg.subtests.forEach((section) => {
     const count = section.questions.length;
     totalQuestions += count;
-    countMap.set(section.code, (countMap.get(section.code) ?? 0) + count);
+    const code = normalizeSubtestCode(section.code) ?? section.code;
+    countMap.set(code, (countMap.get(code) ?? 0) + count);
   });
 
   return (

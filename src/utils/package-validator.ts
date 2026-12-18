@@ -22,7 +22,7 @@ export type PackageValidationResult =
       errors: ValidationIssue[];
     };
 
-const SubtestCodeSchema = z.enum(['PU', 'PPU', 'PBM', 'PK', 'LBI', 'LBE', 'PM']);
+const SubtestCodeSchema = z.enum(['PU', 'PPU', 'PBM', 'PK', 'LIP', 'LBE', 'PM']);
 const OptionKeySchema = z.enum(['A', 'B', 'C', 'D', 'E']);
 const REQUIRED_OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'] as const;
 

@@ -1,11 +1,11 @@
 import { db } from '../db/database.ts';
 import type { QuizSessionRecord, SubtestCode, UserAnswer } from '../types/snbt';
 import type { EliminatedOptionsMap } from './option-elimination';
+import { normalizeSubtestCode, SUBTEST_CODES } from './subtest-code.ts';
 
 const STORAGE_KEY = 'karsa:quiz-session-drafts:v2';
 const LEGACY_STORAGE_KEY = 'karsa:quiz-session-drafts:v1';
 const MAX_DRAFT_AGE_MS = 14 * 24 * 60 * 60 * 1000;
-const SUBTEST_CODES: readonly SubtestCode[] = ['PU', 'PPU', 'PBM', 'PK', 'LBI', 'LBE', 'PM'];
 const OPTION_KEYS = ['A', 'B', 'C', 'D', 'E'] as const;
 
 export interface QuizSessionDraft {
@@ -88,13 +88,21 @@ function draftKey(draft: Pick<QuizSessionDraft, 'packageId' | 'mode'>): string {
   return `${draft.packageId}::${draft.mode}`;
 }
 
+function normalizeDraftSubtestFields(raw: unknown): unknown {
+  if (!isRecord(raw)) return raw;
+  const sectionCode = raw.sectionCode === null ? null : normalizeSubtestCode(raw.sectionCode) ?? raw.sectionCode;
+  const subtestFilter = raw.subtestFilter === null ? null : normalizeSubtestCode(raw.subtestFilter) ?? raw.subtestFilter;
+  if (sectionCode === raw.sectionCode && subtestFilter === raw.subtestFilter) return raw;
+  return { ...raw, sectionCode, subtestFilter };
+}
+
 function readDrafts(): QuizSessionDraft[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed: unknown = JSON.parse(raw);
       if (!isRecord(parsed)) throw new Error('Format draf tidak valid');
-      return Object.values(parsed).filter(isValidDraft);
+      return Object.values(parsed).map(normalizeDraftSubtestFields).filter(isValidDraft);
     }
   } catch {
     try { localStorage.removeItem(STORAGE_KEY); } catch { /* Storage may be unavailable. */ }
@@ -122,7 +130,7 @@ function migrateLegacyDrafts(): QuizSessionDraft[] {
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) throw new Error('Format draf lama tidak valid');
-    const drafts = parsed.filter(isValidDraft);
+    const drafts = parsed.map(normalizeDraftSubtestFields).filter(isValidDraft);
     if (writeDrafts(drafts) && drafts.length) localStorage.removeItem(LEGACY_STORAGE_KEY);
     return drafts;
   } catch {

@@ -1,4 +1,4 @@
-export type SubtestCode = 'PU' | 'PPU' | 'PBM' | 'PK' | 'LBI' | 'LBE' | 'PM';
+export type SubtestCode = 'PU' | 'PPU' | 'PBM' | 'PK' | 'LIP' | 'LBE' | 'PM';
 
 export type QuestionType = 'single_choice' | 'complex_table' | 'short_answer';
 

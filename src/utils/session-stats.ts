@@ -7,6 +7,7 @@ import type {
   UserAnswer,
 } from '../types/snbt';
 import { evaluateQuestionAnswer } from './quiz-evaluator.ts';
+import { normalizeSubtestCode } from './subtest-code.ts';
 
 export interface SubtestStat {
   subtest: SubtestCode;
@@ -76,11 +77,12 @@ export function computeSubtestStats(session: QuizSessionRecord): SubtestStat[] {
   >();
 
   session.attempts.forEach((attempt) => {
-    let bucket = buckets.get(attempt.subtest);
+    const code = normalizeSubtestCode(attempt.subtest) ?? attempt.subtest;
+    let bucket = buckets.get(code);
     if (!bucket) {
       bucket = { total: 0, correct: 0, totalTimeSeconds: 0 };
-      buckets.set(attempt.subtest, bucket);
-      order.push(attempt.subtest);
+      buckets.set(code, bucket);
+      order.push(code);
     }
     bucket.total += 1;
     if (attempt.isCorrect) bucket.correct += 1;

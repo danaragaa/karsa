@@ -82,9 +82,9 @@ export function buildSubtestAwareFormatRule(
       `Subtes bahasa (${langActive.join(', ')}): gunakan mayoritas atau 100% "single_choice" (5 opsi A-E); DILARANG memaksa "short_answer", sedangkan "complex_table" 2 kolom bersifat opsional maksimal 1 soal bila sangat natural.`,
     );
   }
-  if (subtests.includes('LBI')) {
+  if (subtests.includes('LIP')) {
     rules.push(
-      'Subtes LBI: padukan "single_choice" (5 opsi A-E) dengan 1-2 "complex_table" (misal ["Benar","Salah"] atau ["Fakta","Opini"]), TANPA "short_answer".',
+      'Subtes LIP (Literasi Ilmu Pengetahuan, 30 soal — sebelumnya LBI): padukan "single_choice" (5 opsi A-E) dengan 1-2 "complex_table" (misal ["Benar","Salah"] atau ["Fakta","Opini"]), TANPA "short_answer".',
     );
   }
   if (subtests.includes('PU')) {
@@ -120,7 +120,7 @@ export function buildJsonStructureExample(
     '  "title": "Judul paket ringkas & spesifik",',
     '  "description": "Deskripsi singkat 1 kalimat",',
     '  "version": "1.0.0",',
-    '  "createdAt": "2026-01-01T00:00:00Z",',
+    '  "createdAt": "2027-01-01T00:00:00Z",',
     `  "passages": [{ "id": "${packageId}-p1", "title": "Judul wacana (opsional)", "content": "Tulis teks bacaan utuh lengkap (minimal 1-3 paragraf penuh dipisah \\\\n\\\\n, JANGAN placeholder)...", "source": "Sumber simulasi/adaptasi (opsional)" }],`,
     '  "subtests": [',
   ];

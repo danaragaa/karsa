@@ -1,6 +1,7 @@
 import type { ErrorBankItem, QuizSessionRecord } from '../types/snbt';
 import type { TopicProgressRecord } from '../types/study';
 import type { TryoutWorkspaceRecord } from '../types/tryout';
+import { normalizeSubtestCode, normalizeSubtestOrAll } from './subtest-code.ts';
 
 const VALID_SESSION_MODES = new Set(['practice', 'simulation', 'error_bank']);
 const VALID_TOPIC_STATUSES = new Set(['belum', 'paham', 'lulus']);
@@ -32,7 +33,7 @@ export function isValidSession(item: unknown): item is QuizSessionRecord {
     !isNonEmptyString(item.packageId) ||
     typeof item.packageTitle !== 'string' ||
     !VALID_SESSION_MODES.has(String(item.mode)) ||
-    !isNonEmptyString(item.subtest) ||
+    normalizeSubtestOrAll(item.subtest) === undefined ||
     !isNonEmptyString(item.startedAt) ||
     !isNonEmptyString(item.completedAt) ||
     !isNonNegNumber(item.totalQuestions) ||
@@ -45,7 +46,7 @@ export function isValidSession(item: unknown): item is QuizSessionRecord {
     (a) =>
       isRecord(a) &&
       isNonEmptyString(a.questionId) &&
-      isNonEmptyString(a.subtest) &&
+      normalizeSubtestCode(a.subtest) !== undefined &&
       typeof a.isCorrect === 'boolean' &&
       isNonNegNumber(a.timeSpentSeconds),
   );
@@ -56,7 +57,7 @@ export function isValidErrorBankItem(item: unknown): item is ErrorBankItem {
   if (
     !isNonEmptyString(item.questionId) ||
     !isNonEmptyString(item.packageId) ||
-    !isNonEmptyString(item.subtest) ||
+    normalizeSubtestCode(item.subtest) === undefined ||
     !isNonNegNumber(item.wrongCount) ||
     !isNonNegNumber(item.consecutiveCorrect) ||
     typeof item.lastWrongAt !== 'string' ||

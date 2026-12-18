@@ -8,6 +8,7 @@ import {
 import { buildErrorDrillBundle, type ErrorDrillScope } from './error-drill-loader';
 import { resolveSectionDurationSeconds } from './quiz-timer-math';
 import { applyStrictPuSplit, canSplitPuStrictly } from './strict-pu';
+import { normalizePackageSubtests, normalizeSubtestCode } from './subtest-code';
 import type {
   MistakeReason,
   Passage,
@@ -17,9 +18,6 @@ import type {
   SubtestSection,
 } from '../types/snbt';
 
-const VALID_SUBTESTS: readonly SubtestCode[] = [
-  'PU', 'PPU', 'PBM', 'PK', 'LBI', 'LBE', 'PM',
-];
 const VALID_REASONS: readonly MistakeReason[] = ['konsep', 'teliti', 'waktu', 'jebakan'];
 
 export interface ParsedQuizParams {
@@ -63,7 +61,7 @@ export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams
         ? 'error_bank'
         : 'practice';
   const rawSubtest = searchParams.get('subtest');
-  const subtest = VALID_SUBTESTS.find((code) => code === rawSubtest) ?? null;
+  const subtest = normalizeSubtestCode(rawSubtest) ?? null;
   const rawScope = searchParams.get('scope');
   const drillScope: ErrorDrillScope =
     rawScope === 'scheduled' ? 'scheduled' : rawScope === 'all' ? 'all' : 'due';
@@ -88,7 +86,8 @@ export async function loadQuizBundle(
   params: ParsedQuizParams,
 ): Promise<LoadedQuizBundle> {
   await initAndSeedDb();
-  const packages = await db.packages.toArray();
+  const rawPackages = await db.packages.toArray();
+  const packages = rawPackages.map(normalizePackageSubtests);
   if (packages.length === 0) {
     throw new Error('Paket soal tidak ditemukan');
   }
@@ -107,7 +106,7 @@ export async function loadQuizBundle(
     : undefined;
   const pkg = matched ?? packages[0];
   const filtered = params.subtest
-    ? pkg.subtests.filter((s) => s.code === params.subtest)
+    ? pkg.subtests.filter((s) => normalizeSubtestCode(s.code) === params.subtest)
     : pkg.subtests;
 
   const rawSections: SubtestSection[] = filtered

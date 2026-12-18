@@ -35,7 +35,7 @@ export function PacingAnalysisCard({ session }: PacingAnalysisCardProps) {
           </h2>
         </div>
         <span className="text-[11px] font-medium text-[#7B84A6]">
-          Patokan UTBK
+          Estimasi Acuan 2026
         </span>
       </div>
 

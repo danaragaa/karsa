@@ -51,7 +51,7 @@ export function SubtestMasteryCard({
         </span>
         <div>
           <h2 className="text-sm font-semibold text-[#1D2042]">Kecepatan Jawab &amp; Akurasi</h2>
-          <p className="text-[11px] text-[#7B84A6]">Perbandingan waktu jawabmu dengan patokan resmi UTBK</p>
+          <p className="text-[11px] text-[#7B84A6]">Perbandingan waktu jawabmu dengan estimasi acuan 2026</p>
         </div>
       </div>
 

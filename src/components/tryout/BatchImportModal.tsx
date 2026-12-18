@@ -6,6 +6,7 @@ import { copyTextWithFallback } from '../../utils/gemini-helpers';
 import { buildSnbtGeneratorPrompt, createSeedSuffix, type GeneratorConfig } from '../../utils/snbt-blueprint';
 import { buildSnbtMarkdownPrompt } from '../../utils/snbt-markdown-prompt';
 import { smartImportPackage, type SmartImportFormat } from '../../utils/smart-package-import';
+import { normalizeSubtestCode } from '../../utils/subtest-code';
 import { computeNextSlotBatch, type SlotBatchSizeMode } from '../../utils/tryout-presets';
 import { BottomSheet } from '../clay/BottomSheet';
 import { PackageValidationAlert } from '../generate/PackageValidationAlert';
@@ -69,7 +70,7 @@ export function BatchImportModal({
     if (!extraction || !extraction.ok) return [];
     return extraction.pkg.subtests
       .flatMap((section) => section.questions)
-      .filter((q) => q.subtest === slot.subtest);
+      .filter((q) => (normalizeSubtestCode(q.subtest) ?? q.subtest) === slot.subtest);
   }, [extraction, slot.subtest]);
 
   const handleCopyPrompt = async () => {
@@ -205,12 +206,21 @@ export function BatchImportModal({
       )}
 
       {extraction && extraction.ok && (
-        <div className="clay-feedback-correct px-3 py-2 rounded-xl text-xs flex items-center gap-2 font-medium">
-          <CheckCircle2 size={15} className="shrink-0" />
-          <span>
-            Siap dimasukkan · {matchingQuestions.length} soal cocok untuk {slot.subtest}
-          </span>
-        </div>
+        matchingQuestions.length > 0 ? (
+          <div className="clay-feedback-correct px-3 py-2 rounded-xl text-xs flex items-center gap-2 font-medium">
+            <CheckCircle2 size={15} className="shrink-0" />
+            <span>
+              Siap dimasukkan · {matchingQuestions.length} soal cocok untuk {slot.subtest}
+            </span>
+          </div>
+        ) : (
+          <div role="alert" className="clay-feedback-wrong px-3 py-2.5 rounded-xl text-xs flex items-start gap-2 font-medium">
+            <AlertCircle size={15} className="shrink-0 mt-0.5" />
+            <span>
+              Tidak ada soal bertipe {slot.subtest} yang cocok. Pastikan header Subtes: {slot.subtest} atau gunakan soal tanpa tag subtes berbeda.
+            </span>
+          </div>
+        )
       )}
 
       {importWarning && (
@@ -222,7 +232,7 @@ export function BatchImportModal({
 
       <button
         type="button"
-        disabled={!extraction || !extraction.ok}
+        disabled={!extraction || !extraction.ok || matchingQuestions.length === 0}
         onClick={handleConfirmImport}
         className="clay-btn w-full min-h-11 py-3 px-4 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-2 disabled:opacity-45"
       >

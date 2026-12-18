@@ -7,6 +7,7 @@ import {
   type TryoutSlot,
   type TryoutWorkspaceRecord,
 } from '../types/tryout.ts';
+import { normalizeSubtestCode } from './subtest-code.ts';
 
 export interface TryoutSlotSpec {
   subtest: SubtestCode;
@@ -28,9 +29,9 @@ export interface TryoutPresetSpec {
 export const TRYOUT_PRESETS: Record<TryoutPresetId, TryoutPresetSpec> = {
   full_195: {
     id: 'full_195',
-    label: 'Try Out Penuh SNBT (195 Menit)',
+    label: 'Try Out Penuh SNBT 2027 (195 Menit)',
     shortLabel: 'Full 195m · 160',
-    description: '7 subtes resmi · 160 soal · 195 menit',
+    description: '7 subtes SNPMB 2027 · 160 soal · 195 menit (estimasi per subtes acuan 2026)',
     totalQuestions: 160,
     totalDurationSeconds: 11700,
     slots: [
@@ -38,16 +39,16 @@ export const TRYOUT_PRESETS: Record<TryoutPresetId, TryoutPresetSpec> = {
       { subtest: 'PPU', name: 'Pengetahuan & Pemahaman Umum', targetCount: 20, durationSeconds: 900 },
       { subtest: 'PBM', name: 'Pemahaman Bacaan & Menulis', targetCount: 20, durationSeconds: 1500 },
       { subtest: 'PK', name: 'Pengetahuan Kuantitatif', targetCount: 20, durationSeconds: 1200 },
-      { subtest: 'LBI', name: 'Literasi dalam Bahasa Indonesia', targetCount: 30, durationSeconds: 2550 },
-      { subtest: 'LBE', name: 'Literasi dalam Bahasa Inggris', targetCount: 20, durationSeconds: 1200 },
+      { subtest: 'LIP', name: 'Literasi Ilmu Pengetahuan', targetCount: 30, durationSeconds: 2550 },
+      { subtest: 'LBE', name: 'Literasi Bahasa Inggris', targetCount: 20, durationSeconds: 1200 },
       { subtest: 'PM', name: 'Penalaran Matematika', targetCount: 20, durationSeconds: 2550 },
     ],
   },
   half_97: {
     id: 'half_97',
-    label: 'Mini Try Out SNBT (97,5 Menit)',
+    label: 'Mini Try Out SNBT 2027 (97,5 Menit)',
     shortLabel: 'Mini 97,5m · 80',
-    description: '7 subtes proporsional · 80 soal · 97,5 menit',
+    description: '7 subtes proporsional · 80 soal · 97,5 menit (estimasi per subtes acuan 2026)',
     totalQuestions: 80,
     totalDurationSeconds: 5850,
     slots: [
@@ -55,8 +56,8 @@ export const TRYOUT_PRESETS: Record<TryoutPresetId, TryoutPresetSpec> = {
       { subtest: 'PPU', name: 'Pengetahuan & Pemahaman Umum', targetCount: 10, durationSeconds: 450 },
       { subtest: 'PBM', name: 'Pemahaman Bacaan & Menulis', targetCount: 10, durationSeconds: 750 },
       { subtest: 'PK', name: 'Pengetahuan Kuantitatif', targetCount: 10, durationSeconds: 600 },
-      { subtest: 'LBI', name: 'Literasi dalam Bahasa Indonesia', targetCount: 15, durationSeconds: 1275 },
-      { subtest: 'LBE', name: 'Literasi dalam Bahasa Inggris', targetCount: 10, durationSeconds: 600 },
+      { subtest: 'LIP', name: 'Literasi Ilmu Pengetahuan', targetCount: 15, durationSeconds: 1275 },
+      { subtest: 'LBE', name: 'Literasi Bahasa Inggris', targetCount: 10, durationSeconds: 600 },
       { subtest: 'PM', name: 'Penalaran Matematika', targetCount: 10, durationSeconds: 1275 },
     ],
   },
@@ -91,7 +92,9 @@ export function applyPresetToWorkspace(
   nextPreset: TryoutPresetId,
 ): TryoutWorkspaceRecord {
   const spec = TRYOUT_PRESETS[nextPreset];
-  const existingMap = new Map(workspace.slots.map((slot) => [slot.subtest, slot]));
+  const existingMap = new Map(
+    workspace.slots.map((slot) => [normalizeSubtestCode(slot.subtest) ?? slot.subtest, slot]),
+  );
 
   const nextSlots: TryoutSlot[] = spec.slots.map((slotSpec) => {
     const prev = existingMap.get(slotSpec.subtest);
@@ -209,16 +212,29 @@ export function computeNextSlotBatch(
   return { count: Math.min(10, remaining) };
 }
 
+export function calculateSlotCompiledDuration(slot: TryoutSlot, questionCount?: number): number {
+  const count = questionCount ?? Math.min(slot.questions.length, slot.targetCount);
+  if (count <= 0) return 0;
+  if (count >= slot.targetCount) return slot.durationSeconds;
+  return Math.max(1, Math.round((slot.durationSeconds * count) / Math.max(1, slot.targetCount)));
+}
+
 export function getWorkspaceProgress(workspace: TryoutWorkspaceRecord) {
   const filledQuestions = workspace.slots.reduce((sum, s) => sum + s.questions.length, 0);
   const targetQuestions = workspace.slots.reduce((sum, s) => sum + s.targetCount, 0);
   const totalDurationSeconds = workspace.slots.reduce((sum, s) => sum + s.durationSeconds, 0);
+  const activeDurationSeconds = workspace.slots.reduce(
+    (sum, s) => sum + calculateSlotCompiledDuration(s),
+    0,
+  );
   const missingSlots = workspace.slots.filter((s) => s.questions.length < s.targetCount);
   return {
     filledQuestions,
     targetQuestions,
     totalDurationSeconds,
+    activeDurationSeconds,
     missingSlots,
+    isPartialReady: filledQuestions > 0 && missingSlots.length > 0,
     isComplete: targetQuestions > 0 && missingSlots.length === 0,
   };
 }

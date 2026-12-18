@@ -89,7 +89,7 @@ export function DashboardHeroCard({
 
         {useSimulationPrimary && (
           <div className="-mt-1.5 flex flex-col items-center gap-1 text-center">
-            <p className="text-[11px] text-white/80">Pakai waktu resmi UTBK</p>
+            <p className="text-[11px] text-white/80">Total 2027 195 mnt · subtes acuan 2026</p>
             <button
               type="button"
               onClick={onStartPractice}

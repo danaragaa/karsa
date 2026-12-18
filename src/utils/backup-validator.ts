@@ -14,6 +14,11 @@ import {
   normalizeTopicProgress,
 } from './backup-item-validators.ts';
 import { parseAndValidatePackageJson } from './package-validator.ts';
+import {
+  normalizeErrorBankItem,
+  normalizeSessionRecord,
+  normalizeTryoutWorkspace,
+} from './subtest-code.ts';
 import { normalizeErrorNotes, type ErrorNoteMap } from './error-notes-storage.ts';
 
 export interface KarsaBackupData {
@@ -94,7 +99,7 @@ export function validateBackupPayloadObject(parsed: unknown): BackupValidationRe
     if (!isValidSession(sessions[i])) {
       return { ok: false, error: `Riwayat sesi #${i + 1} rusak atau tidak lengkap.` };
     }
-    validSessions.push(sessions[i]);
+    validSessions.push(normalizeSessionRecord(sessions[i]));
   }
 
   const validErrorBank: ErrorBankItem[] = [];
@@ -102,7 +107,7 @@ export function validateBackupPayloadObject(parsed: unknown): BackupValidationRe
     if (!isValidErrorBankItem(errorBank[i])) {
       return { ok: false, error: `Data ulasan soal #${i + 1} rusak atau tidak lengkap.` };
     }
-    validErrorBank.push(errorBank[i]);
+    validErrorBank.push(normalizeErrorBankItem(errorBank[i]));
   }
 
   const validTopicProgress: TopicProgressRecord[] = [];
@@ -119,7 +124,7 @@ export function validateBackupPayloadObject(parsed: unknown): BackupValidationRe
     if (!isValidWorkspace(tryoutWorkspaces[i])) {
       return { ok: false, error: `Susunan Try Out #${i + 1} rusak atau tidak valid.` };
     }
-    validWorkspaces.push(tryoutWorkspaces[i]);
+    validWorkspaces.push(normalizeTryoutWorkspace(tryoutWorkspaces[i]));
   }
 
   const rawExtras = isRecord(parsed.localExtras) ? parsed.localExtras : null;

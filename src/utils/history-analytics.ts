@@ -1,14 +1,13 @@
 import { SYLLABUS_TOPICS } from '../data/syllabus/index.ts';
 import type { QuizSessionRecord, SubtestCode } from '../types/snbt';
 import type { TopicProgressRecord } from '../types/study';
-import { SNPMB_TARGET_SECONDS_PER_QUESTION } from './pacing-benchmark.ts';
+import { getTargetSecondsPerQuestion } from './pacing-benchmark.ts';
+import { normalizeSubtestCode, SUBTEST_CODES } from './subtest-code.ts';
 
 export type HistoryModeFilter = 'all' | 'simulation' | 'practice';
 export type AnalyticsPaceStatus = 'fast' | 'ideal' | 'slow';
 
-export const ALL_SUBTESTS_ORDER: readonly SubtestCode[] = [
-  'PU', 'PPU', 'PBM', 'PK', 'LBI', 'LBE', 'PM',
-];
+export const ALL_SUBTESTS_ORDER: readonly SubtestCode[] = SUBTEST_CODES;
 
 export interface AccuracyTrendPoint {
   key: string;
@@ -144,7 +143,8 @@ export function buildSubtestPerformance(
 
   for (const s of sessions) {
     for (const a of Array.isArray(s.attempts) ? s.attempts : []) {
-      const b = buckets.get(a.subtest);
+      const code = normalizeSubtestCode(a.subtest);
+      const b = code ? buckets.get(code) : undefined;
       if (!b) continue;
       b.answered += 1;
       if (a.isCorrect) b.correct += 1;
@@ -158,7 +158,7 @@ export function buildSubtestPerformance(
   let hasData = false;
   const items: SubtestPerformanceItem[] = ALL_SUBTESTS_ORDER.map((subtest) => {
     const b = buckets.get(subtest)!;
-    const targetSecPerQuestion = SNPMB_TARGET_SECONDS_PER_QUESTION[subtest];
+    const targetSecPerQuestion = getTargetSecondsPerQuestion(subtest);
     const recommendedTopicId = pickRecommendedTopicId(subtest, topicProgress);
     if (b.answered === 0) {
       return { subtest, answeredCount: 0, correctCount: 0, accuracyPct: null, avgSecPerQuestion: null, targetSecPerQuestion, paceStatus: null, recommendedTopicId };

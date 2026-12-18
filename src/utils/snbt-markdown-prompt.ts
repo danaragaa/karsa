@@ -28,11 +28,13 @@ export function buildSnbtMarkdownPrompt(config: GeneratorConfig): string {
   const allocations = allocateSubtestSections(activeSubtests, count);
   const allocText = allocations.map((a) => `${a.code}: ${a.questionCount}`).join(', ');
   const diff = DIFFICULTY_GUIDE[config.difficulty];
-  const needsReading = allocations.some((a) => ['PPU', 'PBM', 'LBI', 'LBE', 'PM'].includes(a.code));
+  const needsReading = allocations.some((a) => ['PPU', 'PBM', 'LIP', 'LBE', 'PM'].includes(a.code));
+  const hasLip = allocations.some((a) => a.code === 'LIP');
 
   const formatHints = [
     '- Rumus pakai $...$ atau $$...$$ biasa (JANGAN diubah ke JSON).',
     needsReading ? '- Soal wacana wajib tulis teks utuh di === BACAAN B1 === dan tautkan "Bacaan: B1".' : '',
+    hasLip ? '- Subtes LIP (sebelumnya LBI): teks ilmiah Saintek/Soshum berbasis penalaran bacaan, bukan hafalan rumus/tanggal (kisi-kisi rinci 2027 belum dirilis penuh).' : '',
     config.includeMixedTypes
       ? '- Variasikan tipe: PG (A-E), TABEL ("Kolom: Benar | Salah" + baris "- Pernyataan => Benar"), dan ISIAN ("Kunci: 12 | 12,0").'
       : '- Semua soal tipe Pilihan Ganda 5 opsi A-E (4 opsi A-D khusus Perbandingan Kuantitas P vs Q).',
@@ -45,7 +47,7 @@ export function buildSnbtMarkdownPrompt(config: GeneratorConfig): string {
   const firstCode = allocations[0]?.code ?? 'PK';
 
   return [
-    `Buat tepat ${count} soal latihan UTBK-SNBT (${allocText}) level ${diff.label}.${subBlock}`,
+    `Buat tepat ${count} soal latihan UTBK-SNBT 2027 (acuan SNPMB 2027: 160 soal, 195 menit; target ${allocText}) level ${diff.label}.${subBlock}`,
     buildCompactSourceLine(config) + styleLine,
     '',
     'Keluarkan HANYA format teks terstruktur berikut (tanpa JSON, tanpa teks pembuka):',
