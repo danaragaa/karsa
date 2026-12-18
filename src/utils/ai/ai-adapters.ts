@@ -69,7 +69,7 @@ export function generationRequest(profile: AiProviderProfile, options: AiTextOpt
       ...(pdf ? [{ type: 'document', source: { type: 'base64', media_type: 'application/pdf', data: pdf.data } }] : []),
       text,
     ];
-    return { path: 'messages', body: { model, system, messages: [{ role: 'user', content }], max_tokens: 4096, temperature } };
+    return { path: 'messages', body: { model, system, messages: [{ role: 'user', content }], max_tokens: 8192, temperature } };
   }
   const media = [
     ...images.map(i => ({ type: 'image_url', image_url: { url: `data:${i.mimeType};base64,${i.data}` } })),

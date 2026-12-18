@@ -16,6 +16,8 @@ import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import type { TopicProgressRecord } from '../types/study';
 import { copyTextWithFallback, type GeminiAttachment, type GeminiGenerateOutcome } from '../utils/gemini-helpers';
 import { buildSnbtGeneratorPrompt, createInitialGeneratorConfig, createSeedSuffix, type GeneratorConfig } from '../utils/snbt-blueprint';
+import { buildSnbtMarkdownPrompt } from '../utils/snbt-markdown-prompt';
+import type { SmartImportFormat } from '../utils/smart-package-import';
 import { countDueErrors } from '../utils/srs-scheduler';
 import { useAiGeneration } from '../hooks/useAiGeneration';
 
@@ -35,6 +37,7 @@ export default function GeneratePage() {
   const [existingPackageIds, setExistingPackageIds] = useState<string[]>([]);
   const [unmasteredErrorCount, setUnmasteredErrorCount] = useState(0);
   const [showPreview, setShowPreview] = useState(false);
+  const [promptFormat, setPromptFormat] = useState<SmartImportFormat>('markdown');
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
   const [rawJson, setRawJson] = useState('');
   const [scrollTicks, setScrollTicks] = useState({ summary: 0, panel: 0 });
@@ -80,6 +83,10 @@ export default function GeneratePage() {
   }, [copyNotice]);
 
   const builtPrompt = useMemo(() => buildSnbtGeneratorPrompt(config), [config]);
+  const builtManualPrompt = useMemo(
+    () => (promptFormat === 'markdown' ? buildSnbtMarkdownPrompt(config) : builtPrompt),
+    [promptFormat, config, builtPrompt],
+  );
 
   const handleConfigPatch = useCallback((patch: Partial<GeneratorConfig>) => {
     setConfig((prev) => ({ ...prev, ...patch }));
@@ -105,7 +112,7 @@ export default function GeneratePage() {
   );
 
   const copyPromptAndRotate = async () => {
-    const ok = await copyTextWithFallback(builtPrompt);
+    const ok = await copyTextWithFallback(builtManualPrompt);
     if (ok) {
       setCopyNotice('Prompt tersalin! Tempel ke ChatGPT, Gemini, atau Claude.');
       setConfig((prev) => ({ ...prev, seedSuffix: createSeedSuffix() }));
@@ -190,7 +197,9 @@ export default function GeneratePage() {
 
             <AutoGeneratePanel
               profile={profile}
-              builtPrompt={builtPrompt}
+              manualPrompt={builtManualPrompt}
+              promptFormat={promptFormat}
+              onPromptFormatChange={setPromptFormat}
               attachedFileName={config.sourceType === 'file' ? attachment?.fileName : undefined}
               isGenerating={isGenerating}
               stage={stage}

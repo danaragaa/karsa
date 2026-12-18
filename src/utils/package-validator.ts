@@ -1,10 +1,13 @@
 import { z } from 'zod';
 import type { QuestionPackage } from '../types/snbt';
 import { findMissingContextIssues } from './context-validator.ts';
+import { tryParseRepairedJson } from './json-repair.ts';
+import { normalizeRawPackage } from './package-normalizer.ts';
 
 export interface ValidationIssue {
   path: string;
   message: string;
+  subtest?: string;
 }
 
 export type PackageValidationResult =
@@ -187,51 +190,46 @@ function formatPath(path: PropertyKey[]): string {
     .join('');
 }
 
-function normalizeRawPackageAliases(raw: unknown): unknown {
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
-  const obj = raw as Record<string, unknown>;
-  if (!Array.isArray(obj.subtests)) return raw;
-
-  obj.subtests.forEach((section) => {
-    if (!section || typeof section !== 'object' || Array.isArray(section)) return;
-    const sec = section as Record<string, unknown>;
-    if (!Array.isArray(sec.questions)) return;
-    sec.questions.forEach((question) => {
-      if (!question || typeof question !== 'object' || Array.isArray(question)) return;
-      const q = question as Record<string, unknown>;
-      if (q.passageId === undefined && typeof q.passage_id === 'string' && q.passage_id.trim()) {
-        q.passageId = q.passage_id.trim();
-      }
-    });
-  });
-
-  return raw;
+function attachIssueSubtest(path: PropertyKey[], normalized: unknown): string | undefined {
+  if (path[0] !== 'subtests' || typeof path[1] !== 'number') return undefined;
+  if (!normalized || typeof normalized !== 'object' || Array.isArray(normalized)) return undefined;
+  const subtests = (normalized as { subtests?: unknown }).subtests;
+  if (!Array.isArray(subtests)) return undefined;
+  const sec = subtests[path[1]];
+  if (!sec || typeof sec !== 'object') return undefined;
+  const code = (sec as { code?: unknown }).code;
+  return typeof code === 'string' ? code : undefined;
 }
 
-export function parseAndValidatePackageJson(rawText: string): PackageValidationResult {
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(rawText);
-  } catch {
-    return {
-      ok: false,
-      errors: [{ path: 'JSON', message: 'Format sintaks JSON tidak valid (periksa tanda koma atau kurung)' }],
-    };
-  }
-
-  const result = QuestionPackageSchema.safeParse(normalizeRawPackageAliases(parsed));
+export function validateNormalizedPackageObject(raw: unknown): PackageValidationResult {
+  const normalized = normalizeRawPackage(raw);
+  const result = QuestionPackageSchema.safeParse(normalized);
   if (!result.success) {
     return {
       ok: false,
-      errors: result.error.issues.map((issue) => ({ path: formatPath(issue.path), message: issue.message })),
+      errors: result.error.issues.map((issue) => ({
+        path: formatPath(issue.path),
+        message: issue.message,
+        subtest: attachIssueSubtest(issue.path, normalized),
+      })),
     };
   }
 
   const pkg = result.data as QuestionPackage;
-  const contextIssues = findMissingContextIssues(pkg);
+  const contextIssues = findMissingContextIssues(pkg).map((issue) => {
+    const m = /^subtests\[(\d+)\]/.exec(issue.path);
+    const subtest = m ? pkg.subtests[Number(m[1])]?.code : undefined;
+    return subtest ? { ...issue, subtest } : issue;
+  });
   if (contextIssues.length > 0) return { ok: false, errors: contextIssues };
 
   const subtestCount = pkg.subtests.filter((s) => s.questions.length > 0).length;
   const totalQuestions = pkg.subtests.reduce((sum, s) => sum + s.questions.length, 0);
   return { ok: true, pkg, subtestCount, totalQuestions };
+}
+
+export function parseAndValidatePackageJson(rawText: string): PackageValidationResult {
+  const parsed = tryParseRepairedJson(rawText);
+  if (!parsed.ok) return { ok: false, errors: [parsed.issue] };
+  return validateNormalizedPackageObject(parsed.data);
 }

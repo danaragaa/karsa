@@ -1,9 +1,6 @@
 import {
   AlertCircle,
   AlertTriangle,
-  Check,
-  ChevronDown,
-  ChevronUp,
   Copy,
   KeyRound,
   Loader2,
@@ -13,10 +10,14 @@ import {
 import { hasProviderAccess } from '../../utils/ai/ai-presets';
 import type { AiProviderProfile } from '../../utils/ai/ai-types';
 import type { GeminiFailure, GeminiStage } from '../../utils/gemini-helpers';
+import type { SmartImportFormat } from '../../utils/smart-package-import';
+import { ManualPromptSection } from './ManualPromptSection';
 
 interface AutoGeneratePanelProps {
   profile: AiProviderProfile;
-  builtPrompt: string;
+  manualPrompt: string;
+  promptFormat: SmartImportFormat;
+  onPromptFormatChange: (format: SmartImportFormat) => void;
   attachedFileName?: string;
   isGenerating: boolean;
   stage: GeminiStage | null;
@@ -42,7 +43,9 @@ const STAGE_LABEL: Record<GeminiStage, string> = {
 
 export function AutoGeneratePanel({
   profile,
-  builtPrompt,
+  manualPrompt,
+  promptFormat,
+  onPromptFormatChange,
   attachedFileName,
   isGenerating,
   stage,
@@ -183,52 +186,16 @@ export function AutoGeneratePanel({
         )}
       </div>
 
-      <div className="border-t border-[#7B84A6]/20 pt-3.5 flex flex-col gap-2.5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="text-sm font-semibold text-[#1D2042]">
-            Jalur B · Mode Gratis (Salin Prompt)
-          </h2>
-          <button
-            type="button"
-            onClick={onTogglePreview}
-            className="clay-pill px-2.5 py-1 text-[11px] font-semibold text-[#1D2042] inline-flex items-center gap-1"
-          >
-            {showPreview ? 'Tutup' : 'Pratinjau'}
-            {showPreview ? <ChevronUp size={13} /> : <ChevronDown size={13} />}
-          </button>
-        </div>
-
-        <button
-          type="button"
-          onClick={onCopyPrompt}
-          className="clay-btn w-full py-2.5 px-4 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-2"
-        >
-          {copyNotice ? (
-            <Check size={16} strokeWidth={2} className="text-[#16A34A]" />
-          ) : (
-            <Copy size={16} strokeWidth={1.75} className="text-[#5D6BFF]" />
-          )}
-          Salin Prompt Terkalibrasi
-        </button>
-
-        {attachedFileName && (
-          <p className="text-[11px] leading-relaxed text-[#7B84A6]">
-            Tips Mode Gratis: lampirkan file <span className="font-semibold">{attachedFileName}</span> secara manual saat menempel prompt di chat AI.
-          </p>
-        )}
-
-        {copyNotice && (
-          <p role="status" className="reading-surface px-3.5 py-2.5 text-xs font-medium text-[#1D2042]">
-            {copyNotice}
-          </p>
-        )}
-
-        {showPreview && (
-          <pre className="reading-surface allow-select p-3.5 max-h-56 overflow-y-auto whitespace-pre-wrap wrap-break-word text-xs leading-relaxed text-[#1D2042] font-sans">
-            {builtPrompt}
-          </pre>
-        )}
-      </div>
+      <ManualPromptSection
+        manualPrompt={manualPrompt}
+        promptFormat={promptFormat}
+        onPromptFormatChange={onPromptFormatChange}
+        attachedFileName={attachedFileName}
+        copyNotice={copyNotice}
+        showPreview={showPreview}
+        onTogglePreview={onTogglePreview}
+        onCopyPrompt={onCopyPrompt}
+      />
     </section>
   );
 }

@@ -1,17 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-  AlertCircle,
-  CheckCircle2,
-  ClipboardPaste,
-  Play,
-  Timer,
-  Trash2,
-} from 'lucide-react';
+import { CheckCircle2, ClipboardPaste, Play, Timer, Trash2 } from 'lucide-react';
 import { upsertPackageSafely } from '../../db/database';
-import { extractJsonFromAiOutput } from '../../utils/json-extractor';
+import { smartImportPackage } from '../../utils/smart-package-import';
 import { canSplitPuStrictly } from '../../utils/strict-pu';
-import { CopyRepairPromptButton } from './CopyRepairPromptButton';
+import { PackageValidationAlert } from './PackageValidationAlert';
 
 interface ManualImportPanelProps {
   rawJson: string;
@@ -38,7 +31,7 @@ export function ManualImportPanel({
   const [savingMode, setSavingMode] = useState<'practice' | 'simulation' | null>(null);
 
   const validation = useMemo(
-    () => (rawJson.trim() ? extractJsonFromAiOutput(rawJson) : null),
+    () => (rawJson.trim() ? smartImportPackage(rawJson) : null),
     [rawJson],
   );
 
@@ -120,8 +113,8 @@ export function ManualImportPanel({
               onRawJsonChange('');
               setPasteHint(null);
             }}
-            aria-label="Bersihkan kotak JSON"
-            className="clay-pill px-2.5 py-1 text-[11px] font-semibold text-[#7B84A6] inline-flex items-center gap-1"
+            aria-label="Bersihkan kotak teks"
+            className="clay-pill min-h-11 px-3 py-1.5 text-xs font-semibold text-[#7B84A6] inline-flex items-center gap-1"
           >
             <Trash2 size={12} strokeWidth={2} />
             Bersihkan
@@ -132,7 +125,7 @@ export function ManualImportPanel({
       <button
         type="button"
         onClick={() => void handlePasteFromClipboard()}
-        className="clay-btn w-full py-2.5 px-4 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-2"
+        className="clay-btn w-full min-h-11 py-2.5 px-4 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-2"
       >
         <ClipboardPaste size={16} strokeWidth={1.75} className="text-[#5D6BFF]" />
         Tempel Hasil Salinan
@@ -152,25 +145,18 @@ export function ManualImportPanel({
           onRawJsonChange(e.target.value);
           if (pasteHint) setPasteHint(null);
         }}
-        placeholder="Tempel seluruh balasan dari AI di sini (atau terisi otomatis saat membuat soal otomatis)..."
+        placeholder="Tempel hasil Teks atau JSON dari AI di sini (atau terisi otomatis saat membuat soal otomatis)..."
         className="clay-inset w-full p-3.5 text-xs leading-relaxed text-[#1D2042] placeholder:text-[#7B84A6] focus:outline-none focus:ring-2 focus:ring-[#5D6BFF]/40"
       />
 
-      {validation && !validation.ok && (
-        <div className="clay-feedback-wrong rounded-2xl p-4 flex flex-col gap-2">
-          <p className="inline-flex items-center gap-2 text-xs font-semibold">
-            <AlertCircle size={15} strokeWidth={2} />
-            Format jawaban AI belum pas ({validation.errors.length} bagian)
-          </p>
-          <ul className="max-h-40 overflow-y-auto flex flex-col gap-1 text-xs">
-            {validation.errors.slice(0, 8).map((err, idx) => (
-              <li key={`${err.path}-${idx}`} className="leading-relaxed">
-                <span className="font-mono font-semibold">{err.path}</span>: {err.message}
-              </li>
-            ))}
-          </ul>
-          <CopyRepairPromptButton rawOutput={rawJson} errors={validation.errors} />
-        </div>
+      {validation && (
+        <PackageValidationAlert
+          warnings={validation.warnings}
+          errors={!validation.ok ? validation.errors : undefined}
+          rawOutput={rawJson}
+          failureTitle={!validation.ok ? `Format jawaban AI belum pas (${validation.errors.length} bagian)` : undefined}
+          showRepairButton
+        />
       )}
 
       {validation && validation.ok && (
@@ -200,7 +186,7 @@ export function ManualImportPanel({
               type="button"
               disabled={savingMode !== null}
               onClick={() => void handleSaveAndStart('practice')}
-              className="clay-accent py-3 px-3 text-xs font-semibold text-white flex items-center justify-center gap-1.5 disabled:opacity-50"
+              className="clay-accent min-h-11 py-3 px-3 text-xs font-semibold text-white flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               <Play size={15} strokeWidth={2} />
               {savingMode === 'practice' ? 'Menyimpan...' : 'Simpan & Latihan'}
@@ -209,7 +195,7 @@ export function ManualImportPanel({
               type="button"
               disabled={savingMode !== null}
               onClick={() => void handleSaveAndStart('simulation')}
-              className="clay-btn py-3 px-3 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-1.5 disabled:opacity-50"
+              className="clay-btn min-h-11 py-3 px-3 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-1.5 disabled:opacity-50"
             >
               <Timer size={15} strokeWidth={2} />
               {savingMode === 'simulation' ? 'Menyimpan...' : 'Simpan & Simulasi'}

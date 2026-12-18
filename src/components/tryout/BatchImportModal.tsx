@@ -3,11 +3,12 @@ import { AlertCircle, CheckCircle2, Copy, PlusCircle } from 'lucide-react';
 import type { Passage, Question } from '../../types/snbt';
 import type { TryoutDifficulty, TryoutSlot } from '../../types/tryout';
 import { copyTextWithFallback } from '../../utils/gemini-helpers';
-import { extractJsonFromAiOutput } from '../../utils/json-extractor';
-import { buildSnbtGeneratorPrompt, createSeedSuffix } from '../../utils/snbt-blueprint';
+import { buildSnbtGeneratorPrompt, createSeedSuffix, type GeneratorConfig } from '../../utils/snbt-blueprint';
+import { buildSnbtMarkdownPrompt } from '../../utils/snbt-markdown-prompt';
+import { smartImportPackage, type SmartImportFormat } from '../../utils/smart-package-import';
 import { computeNextSlotBatch, type SlotBatchSizeMode } from '../../utils/tryout-presets';
 import { BottomSheet } from '../clay/BottomSheet';
-import { CopyRepairPromptButton } from '../generate/CopyRepairPromptButton';
+import { PackageValidationAlert } from '../generate/PackageValidationAlert';
 
 interface BatchImportModalProps {
   slot: TryoutSlot;
@@ -23,7 +24,8 @@ export function BatchImportModal({
   onClose,
 }: BatchImportModalProps) {
   const [seedSuffix, setSeedSuffix] = useState(() => createSeedSuffix());
-  const [batchMode, setBatchMode] = useState<SlotBatchSizeMode>('full_remaining');
+  const [batchMode, setBatchMode] = useState<SlotBatchSizeMode>('safe_10');
+  const [promptFormat, setPromptFormat] = useState<SmartImportFormat>('markdown');
   const [rawJson, setRawJson] = useState('');
   const [copyNotice, setCopyNotice] = useState<string | null>(null);
   const [importWarning, setImportWarning] = useState<string | null>(null);
@@ -36,31 +38,32 @@ export function BatchImportModal({
   const batchCount = nextBatch?.count ?? 5;
   const subBlockFocus = nextBatch?.subBlockFocus;
 
-  const promptText = useMemo(
-    () =>
-      buildSnbtGeneratorPrompt({
-        sourceType: 'text',
-        topicId: '',
-        customNotes: '',
-        youtubeUrl: '',
-        sourceText: `Susun batch soal autentik UTBK-SNBT subtes ${slot.subtest} (${slot.name})${
-          subBlockFocus ? ` dengan fokus khusus pada ${subBlockFocus}` : ''
-        }.`,
-        subtests: [slot.subtest],
-        questionCount: batchCount,
-        difficulty,
-        includeMixedTypes: true,
-        randomizeAngle: true,
-        seedSuffix,
-        subBlockFocus,
-      }),
-    [slot.subtest, slot.name, batchCount, difficulty, seedSuffix, subBlockFocus],
-  );
+  const promptText = useMemo(() => {
+    const cfg: GeneratorConfig = {
+      sourceType: 'text',
+      topicId: '',
+      customNotes: '',
+      youtubeUrl: '',
+      sourceText: `Susun batch soal autentik UTBK-SNBT subtes ${slot.subtest} (${slot.name})${
+        subBlockFocus ? ` dengan fokus khusus pada ${subBlockFocus}` : ''
+      }.`,
+      subtests: [slot.subtest],
+      questionCount: batchCount,
+      difficulty,
+      includeMixedTypes: true,
+      randomizeAngle: true,
+      seedSuffix,
+      subBlockFocus,
+    };
+    return promptFormat === 'markdown'
+      ? buildSnbtMarkdownPrompt(cfg)
+      : buildSnbtGeneratorPrompt(cfg);
+  }, [slot.subtest, slot.name, batchCount, difficulty, seedSuffix, subBlockFocus, promptFormat]);
 
-  const extraction = useMemo(() => {
-    if (!rawJson.trim()) return null;
-    return extractJsonFromAiOutput(rawJson);
-  }, [rawJson]);
+  const extraction = useMemo(
+    () => (rawJson.trim() ? smartImportPackage(rawJson) : null),
+    [rawJson],
+  );
 
   const matchingQuestions = useMemo(() => {
     if (!extraction || !extraction.ok) return [];
@@ -101,115 +104,131 @@ export function BatchImportModal({
       desktopSize="lg"
       onClose={onClose}
     >
+      {remaining > 10 && (
+        <div className="grid grid-cols-2 gap-2">
+          <button
+            type="button"
+            onClick={() => setBatchMode('safe_10')}
+            className={`min-h-11 py-2 px-2.5 text-xs font-semibold tabular-nums ${
+              batchMode === 'safe_10' ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
+            }`}
+          >
+            Bertahap ({safeCount} soal)
+          </button>
+          <button
+            type="button"
+            onClick={() => setBatchMode('full_remaining')}
+            className={`min-h-11 py-2 px-2.5 text-xs font-semibold tabular-nums ${
+              batchMode === 'full_remaining' ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
+            }`}
+          >
+            Langsung Penuh ({remaining} soal)
+          </button>
+        </div>
+      )}
 
-        {remaining > 10 && (
-          <div className="grid grid-cols-2 gap-2">
-            <button
-              type="button"
-              onClick={() => setBatchMode('full_remaining')}
-              className={`py-2 px-2.5 text-xs font-semibold tabular-nums ${
-                batchMode === 'full_remaining' ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
-              }`}
-            >
-              Langsung Penuh ({remaining} soal)
-            </button>
-            <button
-              type="button"
-              onClick={() => setBatchMode('safe_10')}
-              className={`py-2 px-2.5 text-xs font-semibold tabular-nums ${
-                batchMode === 'safe_10' ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
-              }`}
-            >
-              Bertahap ({safeCount} soal)
-            </button>
-          </div>
-        )}
-
-        {subBlockFocus && (
-          <p className="text-xs font-medium text-[#5D6BFF] bg-[#EEF1FF] px-3 py-1.5 rounded-xl leading-relaxed">
-            Fokus sub-blok: {subBlockFocus}
-          </p>
-        )}
-
+      <div className="grid grid-cols-2 gap-2" role="group" aria-label="Format prompt salin">
         <button
           type="button"
-          onClick={() => void handleCopyPrompt()}
-          className="clay-accent w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-2"
+          aria-pressed={promptFormat === 'markdown'}
+          onClick={() => setPromptFormat('markdown')}
+          className={`min-h-11 py-2 px-2.5 text-xs font-semibold ${
+            promptFormat === 'markdown' ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
+          }`}
         >
-          <Copy size={14} strokeWidth={2} />
-          1. Salin Perintah AI ({batchCount} Soal {slot.subtest})
+          Format Teks (Disarankan)
         </button>
+        <button
+          type="button"
+          aria-pressed={promptFormat === 'json'}
+          onClick={() => setPromptFormat('json')}
+          className={`min-h-11 py-2 px-2.5 text-xs font-semibold ${
+            promptFormat === 'json' ? 'clay-pill-accent text-white' : 'clay-pill text-[#1D2042]'
+          }`}
+        >
+          JSON
+        </button>
+      </div>
 
-        {batchCount >= 20 && (
-          <p className="text-[11px] text-[#7B84A6] leading-relaxed">
-            Jika output JSON terpotong oleh AI gratis, beralih ke mode Bertahap ({safeCount} soal).
-          </p>
-        )}
+      {subBlockFocus && (
+        <p className="text-xs font-medium text-[#5D6BFF] bg-[#EEF1FF] px-3 py-1.5 rounded-xl leading-relaxed">
+          Fokus sub-blok: {subBlockFocus}
+        </p>
+      )}
 
-        {copyNotice && (
-          <p className="text-xs font-medium text-[#16A34A] bg-[#DCFCE7] px-3 py-2 rounded-xl">
-            {copyNotice}
-          </p>
-        )}
+      <button
+        type="button"
+        onClick={() => void handleCopyPrompt()}
+        className="clay-accent w-full min-h-11 py-2.5 px-4 rounded-xl text-xs font-semibold text-white flex items-center justify-center gap-2"
+      >
+        <Copy size={14} strokeWidth={2} />
+        1. Salin Perintah {promptFormat === 'markdown' ? 'Teks' : 'JSON'} ({batchCount} Soal {slot.subtest})
+      </button>
 
-        <label className="flex flex-col gap-1.5">
-          <span className="text-xs font-semibold text-[#1D2042]">
-            2. Tempel Jawaban dari AI
+      {batchCount >= 20 && (
+        <p className="text-[11px] text-[#7B84A6] leading-relaxed">
+          Jika output terpotong oleh AI gratis, pilih mode Bertahap ({safeCount} soal).
+        </p>
+      )}
+
+      {copyNotice && (
+        <p className="clay-feedback-correct px-3 py-2 rounded-xl text-xs font-medium">
+          {copyNotice}
+        </p>
+      )}
+
+      <label className="flex flex-col gap-1.5">
+        <span className="text-xs font-semibold text-[#1D2042]">
+          2. Tempel Jawaban dari AI
+        </span>
+        <textarea
+          rows={6}
+          value={rawJson}
+          onChange={(e) => {
+            setRawJson(e.target.value);
+            setImportWarning(null);
+          }}
+          placeholder="Tempel hasil Teks Terstruktur atau JSON dari AI di sini..."
+          className="clay-inset p-3 rounded-xl text-xs font-mono text-[#1D2042] focus:outline-none allow-select"
+        />
+      </label>
+
+      {extraction && (
+        <PackageValidationAlert
+          warnings={extraction.warnings}
+          errors={!extraction.ok ? extraction.errors : undefined}
+          rawOutput={rawJson}
+          maxErrors={4}
+          failureTitle={!extraction.ok ? `Validasi gagal (${extraction.errors.length} masalah)` : undefined}
+          showRepairButton
+        />
+      )}
+
+      {extraction && extraction.ok && (
+        <div className="clay-feedback-correct px-3 py-2 rounded-xl text-xs flex items-center gap-2 font-medium">
+          <CheckCircle2 size={15} className="shrink-0" />
+          <span>
+            Siap dimasukkan · {matchingQuestions.length} soal cocok untuk {slot.subtest}
           </span>
-          <textarea
-            rows={6}
-            value={rawJson}
-            onChange={(e) => {
-              setRawJson(e.target.value);
-              setImportWarning(null);
-            }}
-            placeholder='Tempel seluruh jawaban AI (termasuk ```json ... ```)...'
-            className="clay-inset p-3 rounded-xl text-xs font-mono text-[#1D2042] focus:outline-none allow-select"
-          />
-        </label>
+        </div>
+      )}
 
-        {extraction && !extraction.ok && (
-          <div className="bg-[#FEE2E2] text-[#DC2626] px-3 py-2.5 rounded-xl text-xs flex flex-col gap-2">
-            <div className="flex items-start gap-2 font-semibold">
-              <AlertCircle size={15} className="shrink-0 mt-0.5" />
-              <span>Validasi gagal ({extraction.errors.length} masalah)</span>
-            </div>
-            <ul className="max-h-28 overflow-y-auto flex flex-col gap-1">
-              {extraction.errors.slice(0, 4).map((err, idx) => (
-                <li key={`${err.path}-${idx}`} className="leading-relaxed">
-                  <span className="font-mono font-semibold">{err.path}</span>: {err.message}
-                </li>
-              ))}
-            </ul>
-            <CopyRepairPromptButton rawOutput={rawJson} errors={extraction.errors} />
-          </div>
-        )}
+      {importWarning && (
+        <div className="clay-feedback-doubt px-3 py-2.5 rounded-xl text-xs flex items-start gap-2 font-medium">
+          <AlertCircle size={15} className="shrink-0 mt-0.5" />
+          <span>{importWarning}</span>
+        </div>
+      )}
 
-        {extraction && extraction.ok && (
-          <div className="bg-[#DCFCE7] text-[#16A34A] px-3 py-2 rounded-xl text-xs flex items-center gap-2 font-medium">
-            <CheckCircle2 size={15} className="shrink-0" />
-            <span>
-              Siap dimasukkan · {matchingQuestions.length} soal cocok untuk {slot.subtest}
-            </span>
-          </div>
-        )}
-
-        {importWarning && (
-          <div className="bg-[#FEF3C7] text-[#B45309] px-3 py-2.5 rounded-xl text-xs flex items-start gap-2 font-medium">
-            <AlertCircle size={15} className="shrink-0 mt-0.5" />
-            <span>{importWarning}</span>
-          </div>
-        )}
-
-        <button
-          type="button"
-          disabled={!extraction || !extraction.ok}
-          onClick={handleConfirmImport}
-          className="clay-btn w-full py-3 px-4 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-2 disabled:opacity-45"
-        >
-          <PlusCircle size={15} strokeWidth={2} />
-          Masukkan ke {slot.subtest}
-        </button>
+      <button
+        type="button"
+        disabled={!extraction || !extraction.ok}
+        onClick={handleConfirmImport}
+        className="clay-btn w-full min-h-11 py-3 px-4 text-xs font-semibold text-[#1D2042] flex items-center justify-center gap-2 disabled:opacity-45"
+      >
+        <PlusCircle size={15} strokeWidth={2} />
+        Masukkan ke {slot.subtest}
+      </button>
     </BottomSheet>
   );
 }

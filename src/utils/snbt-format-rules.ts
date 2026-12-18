@@ -156,7 +156,7 @@ export function buildJsonStructureExample(
       `      "durationSeconds": ${alloc.durationSeconds},`,
       '      "questions": [',
       qExamples.join(',\n'),
-      `      ] /* tepat ${alloc.questionCount} soal dengan subtest "${alloc.code}" */`,
+      '      ]',
       isLastSec ? '    }' : '    },',
     );
   });
