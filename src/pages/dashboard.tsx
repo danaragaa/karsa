@@ -10,11 +10,19 @@ import { TryoutPromoBanner } from '../components/clay/TryoutPromoBanner';
 import { BackupReminder } from '../components/dashboard/BackupReminder';
 import { PackageOrganizer } from '../components/dashboard/PackageOrganizer';
 import { ResumeSessionBanner } from '../components/dashboard/ResumeSessionBanner';
+import { AtomicMissionCard } from '../components/home/AtomicMissionCard';
+import { AtomicSetupSheet } from '../components/home/AtomicSetupSheet';
 import { deletePackageSafely } from '../db/database';
 import { clearActiveSimulationDraft } from '../db/simulation-drafts';
 import { useHardwareBackHandler } from '../hooks/useAndroidBridge';
 import { useDashboardData } from '../hooks/useDashboardData';
 import type { QuestionPackage, SubtestCode } from '../types/snbt';
+import {
+  loadAtomicHabits,
+  saveAtomicPreferences,
+  type AtomicHabitsState,
+} from '../utils/atomic-habits-store';
+import { buildAtomicQuizUrl } from '../utils/atomic-session-launcher';
 import { isTryOutPackage } from '../utils/package-organizer';
 import { canSplitPuStrictly } from '../utils/strict-pu';
 
@@ -34,6 +42,15 @@ export default function DashboardPage() {
   const [importOpen, setImportOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
   const [packageSheetOpen, setPackageSheetOpen] = useState(false);
+  const [atomicSetupOpen, setAtomicSetupOpen] = useState(false);
+  const [atomicState, setAtomicState] = useState<AtomicHabitsState>(() => loadAtomicHabits());
+
+  useEffect(() => {
+    const syncAtomic = () => setAtomicState(loadAtomicHabits());
+    syncAtomic();
+    window.addEventListener('karsa:atomic-updated', syncAtomic);
+    return () => window.removeEventListener('karsa:atomic-updated', syncAtomic);
+  }, []);
 
   useHardwareBackHandler(importOpen || backupOpen || packageSheetOpen, () => {
     if (backupOpen) setBackupOpen(false);
@@ -62,6 +79,10 @@ export default function DashboardPage() {
   }
 
   const totalQuestions = activePackage.subtests.reduce((sum, s) => sum + s.questions.length, 0);
+  const totalBankQuestions = packages.reduce(
+    (sum, p) => sum + p.subtests.reduce((secSum, sec) => secSum + sec.questions.length, 0),
+    0,
+  );
   const availableSubtests = new Set(activePackage.subtests.filter((s) => s.questions.length > 0).map((s) => s.code)).size;
   const coveragePct = Math.round((availableSubtests / 7) * 100);
   const totalMinutes = Math.max(1, Math.round(activePackage.subtests.reduce((sum, s) => sum + s.durationSeconds, 0) / 60));
@@ -101,6 +122,15 @@ export default function DashboardPage() {
   return (
     <div className="min-h-dvh">
       <main className="max-w-md lg:max-w-6xl mx-auto min-h-dvh px-4 lg:px-6 safe-top safe-bottom-nav lg:pb-8 flex flex-col gap-4">
+        <AtomicMissionCard
+          state={atomicState}
+          hasQuestions={totalBankQuestions > 0}
+          onEditSetup={() => setAtomicSetupOpen(true)}
+          onStartAtomic={() => navigate(buildAtomicQuizUrl())}
+          onPrepareQuestions={() => navigate('/generate')}
+          onCopiedLog={setNotice}
+        />
+
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:gap-6 lg:items-start">
           <div className="grid grid-cols-2 gap-4 lg:col-span-5 lg:sticky lg:top-6">
             <ResumeSessionBanner
@@ -172,6 +202,17 @@ export default function DashboardPage() {
 
       <BottomNav activeTab="home" errorCount={dueErrorCount} />
       <Snackbar message={notice} hasBottomNav />
+
+      {atomicSetupOpen && (
+        <AtomicSetupSheet
+          state={atomicState}
+          onSave={(prefs) => {
+            setAtomicState(saveAtomicPreferences(prefs));
+            setNotice('Identitas & pemicu Atomic diperbarui');
+          }}
+          onClose={() => setAtomicSetupOpen(false)}
+        />
+      )}
 
       {importOpen && (
         <Suspense fallback={null}>

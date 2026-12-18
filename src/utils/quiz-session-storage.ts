@@ -30,6 +30,8 @@ export interface QuizSessionDraft {
   startedAt: string;
   savedAt: string;
   timerPaused: boolean;
+  atomic?: boolean;
+  untimed?: boolean;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -80,7 +82,9 @@ function isValidDraft(value: unknown): value is QuizSessionDraft {
     Number.isInteger(value.answeredCount) && isNonNegative(value.answeredCount) &&
     Number.isInteger(value.totalQuestions) && isNonNegative(value.totalQuestions) &&
     isTimestamp(value.startedAt) && isTimestamp(value.savedAt) &&
-    typeof value.timerPaused === 'boolean'
+    typeof value.timerPaused === 'boolean' &&
+    (value.atomic === undefined || typeof value.atomic === 'boolean') &&
+    (value.untimed === undefined || typeof value.untimed === 'boolean')
   );
 }
 

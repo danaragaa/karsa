@@ -14,6 +14,7 @@ import { useScratchpad } from '../hooks/useScratchpad';
 import { useScreenWakeLock } from '../hooks/useScreenWakeLock';
 import { useAppBackgrounded, useSimulationDraft } from '../hooks/useSimulationDraft';
 import type { Question, SubtestCode, UserAnswer } from '../types/snbt';
+import { getLocalDateString, markAtomicCheckIn } from '../utils/atomic-habits-store';
 import type { EliminatedOptionsMap } from '../utils/option-elimination';
 import { clearPracticeFlags, countFlaggedQuestions, loadPracticeFlags, savePracticeFlags, toggleFlaggedMap } from '../utils/question-flags';
 import { evaluateQuestionAnswer, isAnswerComplete } from '../utils/quiz-evaluator';
@@ -33,6 +34,8 @@ export default function QuizPage() {
   const effectiveMode = bundle?.resolvedMode ?? urlMode;
   const isSimulation = effectiveMode === 'simulation';
   const isErrorDrill = source === 'error-bank' || effectiveMode === 'error_bank';
+  const isAtomic = Boolean(bundle?.isAtomic || parsed.atomic);
+  const isUntimed = Boolean(bundle?.isUntimed || parsed.untimed);
   const exitPath = isErrorDrill ? '/error-bank' : '/';
   const [sectionIndex, setSectionIndex] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -99,10 +102,11 @@ export default function QuizPage() {
       questions: activeSections.flatMap((s) => s.questions), answers: answersRef.current, timeSpent: finalTimeSpent,
     });
     const sessionId = await saveSessionAndSyncErrorBank(record, bundle.questionPackageMap);
+    markAtomicCheckIn(getLocalDateString());
     clearQuizDraftNow();
     if (isSimulation) await completeDraftNow(); else clearPracticeFlags(hydration.key);
     exitFullscreenSafely();
-    navigate(`/result/${sessionId}`, { replace: true });
+    navigate(isAtomic ? `/result/${sessionId}?atomic=1` : `/result/${sessionId}`, { replace: true });
   };
 
   const advanceOrSubmitSimulation = () => {
@@ -128,7 +132,7 @@ export default function QuizPage() {
     getActiveDeadlineMs, answers, doubtful, timeSpent, startedAt: hydration.startedAt,
   });
   const { saveNow: saveQuizDraftNow, clearNow: clearQuizDraftNow } = useQuizSessionPersistence({
-    enabled: Boolean(bundle) && !isLobbyOpen, bundle, mode: effectiveMode, sectionIndex, currentIndex,
+    enabled: Boolean(bundle) && !isLobbyOpen && !parsed.atomic, bundle, mode: effectiveMode, sectionIndex, currentIndex,
     sectionCode: activeSection?.code ?? null, subtestFilter: subtest, isTransitioning: isClockPaused,
     transitionSeconds: activeSection?.durationSeconds ?? remainingSeconds, remainingSeconds,
     getActiveDeadlineMs, answers, checked, doubtful, eliminatedOptions, timeSpent, startedAt: hydration.startedAt,
@@ -181,7 +185,7 @@ export default function QuizPage() {
   return (
     <QuizViewRouter
       isLobbyOpen={isLobbyOpen} isDesktopCbtActive={cbt.isDesktopCbtActive} isDesktopViewport={cbt.isDesktopViewport}
-      isSimulation={isSimulation} isErrorDrill={isErrorDrill} effectiveMode={effectiveMode} packageTitle={bundle.pkg.title}
+      isSimulation={isSimulation} isErrorDrill={isErrorDrill} isAtomic={isAtomic} isUntimed={isUntimed} effectiveMode={effectiveMode} packageTitle={bundle.pkg.title}
       activeSections={activeSections} activeSection={activeSection} sectionIndex={sectionIndex}
       subtestCode={subtestCode} subtestName={subtestName} sectionStepLabel={sectionStepLabel} items={items}
       currentIndex={currentIndex} question={question} passage={passage} answer={currentAnswer} answers={answers}

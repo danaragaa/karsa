@@ -79,7 +79,10 @@ export function useQuizSessionLoader(
   params: ParsedQuizParams,
   onHydrated: (state: QuizHydratedState) => void,
 ) {
-  const { mode, explicitMode, source, packageId, subtest, drillScope, reason, resume, strictPu, explicitStrictPu } = params;
+  const {
+    mode, explicitMode, source, atomic, untimed, excludeIds,
+    packageId, subtest, drillScope, reason, resume, strictPu, explicitStrictPu,
+  } = params;
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -96,7 +99,10 @@ export function useQuizSessionLoader(
           strictPu: localDraft.strictPu,
           explicitStrictPu: true,
         }
-      : { mode, explicitMode, source, packageId, subtest, drillScope, reason, resume, strictPu, explicitStrictPu };
+      : {
+          mode, explicitMode, source, atomic, untimed, excludeIds,
+          packageId, subtest, drillScope, reason, resume, strictPu, explicitStrictPu,
+        };
     loadQuizBundle(loadParams)
       .then((loaded) => {
         if (!active) return;
@@ -156,7 +162,7 @@ export function useQuizSessionLoader(
     return () => {
       active = false;
     };
-  }, [mode, explicitMode, source, packageId, subtest, params.subtest, params, drillScope, reason, resume, strictPu, explicitStrictPu, onHydrated]);
+  }, [mode, explicitMode, source, atomic, untimed, excludeIds, packageId, subtest, params.subtest, params, drillScope, reason, resume, strictPu, explicitStrictPu, onHydrated]);
 
   return { loadError };
 }

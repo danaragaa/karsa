@@ -15,6 +15,8 @@ interface QuizViewRouterProps {
   isDesktopViewport: boolean;
   isSimulation: boolean;
   isErrorDrill: boolean;
+  isAtomic?: boolean;
+  isUntimed?: boolean;
   effectiveMode: QuizSessionRecord['mode'];
   packageTitle: string;
   activeSections: SubtestSection[];
@@ -180,6 +182,8 @@ export function QuizViewRouter(props: QuizViewRouterProps) {
       headerMode={props.isErrorDrill ? 'error_bank' : props.effectiveMode}
       footerMode={props.effectiveMode}
       isSimulation={props.isSimulation}
+      isUntimed={props.isUntimed}
+      isAtomic={props.isAtomic}
       isDesktopViewport={props.isDesktopViewport}
       onToggleDesktopCbt={props.onToggleCbtDesktop}
       onOpenDrawer={props.onOpenDrawer}

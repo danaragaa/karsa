@@ -5,6 +5,7 @@ import {
   resolveResumableDraft,
   type ResolvedSimulationDraft,
 } from '../db/simulation-drafts';
+import { buildAtomicMicroBundle } from './atomic-session-launcher';
 import { buildErrorDrillBundle, type ErrorDrillScope } from './error-drill-loader';
 import { resolveSectionDurationSeconds } from './quiz-timer-math';
 import { applyStrictPuSplit, canSplitPuStrictly } from './strict-pu';
@@ -24,6 +25,9 @@ export interface ParsedQuizParams {
   mode: QuizSessionRecord['mode'];
   explicitMode: boolean;
   source: 'error-bank' | null;
+  atomic: boolean;
+  untimed: boolean;
+  excludeIds: string[];
   packageId: string | null;
   subtest: SubtestCode | null;
   drillScope: ErrorDrillScope;
@@ -41,6 +45,8 @@ export interface LoadedQuizBundle {
   questionPackageMap: Record<string, string>;
   resumedDraft?: ResolvedSimulationDraft | null;
   strictPu?: boolean;
+  isAtomic?: boolean;
+  isUntimed?: boolean;
 }
 
 export function isTryoutPackage(pkg: Pick<QuestionPackage, 'id' | 'title'>): boolean {
@@ -67,11 +73,18 @@ export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams
     rawScope === 'scheduled' ? 'scheduled' : rawScope === 'all' ? 'all' : 'due';
   const rawReason = searchParams.get('reason');
   const reason = VALID_REASONS.find((r) => r === rawReason) ?? null;
+  const atomic = searchParams.get('atomic') === '1';
+  const untimed = searchParams.get('untimed') === '1' || atomic;
+  const rawExclude = searchParams.get('exclude') ?? '';
+  const excludeIds = rawExclude.split(',').map((s) => s.trim()).filter(Boolean);
 
   return {
     mode,
     explicitMode,
     source: searchParams.get('source') === 'error-bank' ? 'error-bank' : null,
+    atomic,
+    untimed,
+    excludeIds,
     packageId: searchParams.get('packageId'),
     subtest,
     drillScope,
@@ -90,6 +103,18 @@ export async function loadQuizBundle(
   const packages = rawPackages.map(normalizePackageSubtests);
   if (packages.length === 0) {
     throw new Error('Paket soal tidak ditemukan');
+  }
+
+  if (params.atomic) {
+    const errorItems = await db.errorBank.toArray();
+    const atomicBundle = buildAtomicMicroBundle(packages, errorItems, {
+      excludeQuestionIds: params.excludeIds,
+      count: 3,
+    });
+    if (!atomicBundle) {
+      throw new Error('Belum ada soal tersimpan untuk Misi 2 Menit. Buat atau impor paket soal dulu ya.');
+    }
+    return atomicBundle;
   }
 
   if (params.source === 'error-bank' || params.mode === 'error_bank') {
@@ -170,5 +195,6 @@ export async function loadQuizBundle(
     questionPackageMap,
     resumedDraft,
     strictPu: effectiveStrictPu,
+    isUntimed: resolvedMode !== 'simulation' && params.untimed,
   };
 }

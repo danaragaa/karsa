@@ -10,6 +10,8 @@ export interface QuizMobileShellProps {
   headerMode: QuizSessionRecord['mode'];
   footerMode: QuizSessionRecord['mode'];
   isSimulation: boolean;
+  isUntimed?: boolean;
+  isAtomic?: boolean;
   isDesktopViewport: boolean;
   subtestCode: SubtestCode;
   subtestName: string;
@@ -49,6 +51,8 @@ export function QuizMobileShell({
   headerMode,
   footerMode,
   isSimulation,
+  isUntimed = false,
+  isAtomic = false,
   isDesktopViewport,
   subtestCode,
   subtestName,
@@ -108,7 +112,9 @@ export function QuizMobileShell({
         doubtful={doubtful}
         sectionStepLabel={sectionStepLabel}
         remainingSeconds={remainingSeconds}
-        elapsedSeconds={isSimulation ? undefined : elapsedSeconds}
+        elapsedSeconds={isSimulation || isUntimed ? undefined : elapsedSeconds}
+        isUntimed={isUntimed}
+        isAtomic={isAtomic}
         hasScratch={hasScratch}
         onOpenScratchpad={onOpenScratchpad}
         onSelectIndex={onSelectIndex}

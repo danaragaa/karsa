@@ -25,6 +25,8 @@ interface QuizHeaderProps {
   sectionStepLabel?: string;
   remainingSeconds?: number;
   elapsedSeconds?: number;
+  isUntimed?: boolean;
+  isAtomic?: boolean;
   hasScratch?: boolean;
   onSelectIndex: (idx: number) => void;
   onOpenScratchpad?: () => void;
@@ -44,6 +46,8 @@ export function QuizHeader({
   sectionStepLabel,
   remainingSeconds,
   elapsedSeconds,
+  isUntimed = false,
+  isAtomic = false,
   hasScratch = false,
   onSelectIndex,
   onOpenScratchpad,
@@ -61,7 +65,7 @@ export function QuizHeader({
         : 'clay-inset text-[#1D2042]';
   const subtitleLabel = isSimulation
     ? `${subtestCode} · ${sectionStepLabel ? `${sectionStepLabel} · ` : ''}${currentIndex + 1}/${items.length}`
-    : `${subtestCode} · ${mode === 'error_bank' ? 'Ulasan' : 'Latihan'} · ${currentIndex + 1}/${items.length}`;
+    : `${subtestCode} · ${isAtomic ? 'Misi Atomic' : mode === 'error_bank' ? 'Ulasan' : 'Latihan'} · ${currentIndex + 1}/${items.length}`;
 
   return (
     <header className="clay-card px-3.5 py-3.5 flex flex-col gap-3">
@@ -93,6 +97,13 @@ export function QuizHeader({
             >
               <Clock size={13} strokeWidth={1.75} />
               {formatTimer(safeRemaining)}
+            </span>
+          ) : isUntimed ? (
+            <span
+              className="clay-inset px-2.5 py-1.5 rounded-xl inline-flex items-center text-[11px] font-semibold text-[#5D6BFF] shrink-0"
+              aria-label="Mode santai tanpa batas waktu"
+            >
+              Tanpa Timer
             </span>
           ) : (
             <span
