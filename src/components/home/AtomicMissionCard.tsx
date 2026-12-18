@@ -8,6 +8,7 @@ import {
   type AtomicHabitsState,
 } from '../../utils/atomic-habits-store';
 import { copyTextWithFallback } from '../../utils/gemini-helpers';
+import { SyncStatusPill } from '../layout/SyncStatusPill';
 
 interface AtomicMissionCardProps {
   state: AtomicHabitsState;
@@ -77,6 +78,7 @@ export function AtomicMissionCard({
               <span className="text-[11px] font-bold uppercase tracking-wide text-[#5D6BFF]">
                 Mode Atomic
               </span>
+              <SyncStatusPill compact />
               <span
                 className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${
                   recovery === 'done_today'

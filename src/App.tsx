@@ -4,6 +4,7 @@ import { Snackbar } from './components/clay/Snackbar';
 import { DesktopNavSidebar } from './components/layout/DesktopNavSidebar';
 import { useAndroidBridge } from './hooks/useAndroidBridge';
 import DashboardPage from './pages/dashboard';
+import { initCloudSyncEngine } from './utils/cloud-sync-engine';
 
 const DESKTOP_SIDEBAR_ROUTES = new Set([
   '/',
@@ -12,6 +13,7 @@ const DESKTOP_SIDEBAR_ROUTES = new Set([
   '/error-bank',
   '/history',
   '/tryout-builder',
+  '/settings',
 ]);
 
 function shouldShowDesktopSidebar(pathname: string): boolean {
@@ -25,6 +27,7 @@ const MateriPage = lazy(() => import('./pages/materi'));
 const GeneratePage = lazy(() => import('./pages/generate'));
 const TryoutBuilderPage = lazy(() => import('./pages/tryout-builder'));
 const HistoryPage = lazy(() => import('./pages/history'));
+const SettingsPage = lazy(() => import('./pages/settings'));
 
 function RouteFallback({ label }: { label: string }) {
   return (
@@ -71,6 +74,8 @@ function AppRoutes() {
   }, []);
 
   useAndroidBridge(handleExitPrompt);
+
+  useEffect(() => initCloudSyncEngine(), []);
 
   return (
     <>
@@ -125,6 +130,14 @@ function AppRoutes() {
               element={
                 <Suspense fallback={<RouteFallback label="Memuat Perkembangan & Riwayat" />}>
                   <HistoryPage />
+                </Suspense>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <Suspense fallback={<RouteFallback label="Memuat Pengaturan & Cloud" />}>
+                  <SettingsPage />
                 </Suspense>
               }
             />

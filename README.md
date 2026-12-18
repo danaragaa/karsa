@@ -2,7 +2,7 @@
 
 **Offline-first UTBK-SNBT exam simulator, structured syllabus roadmap, and hybrid multimodal AI question generator for Android & Web.**
 
-![Version](https://img.shields.io/badge/version-1.13.1-4F46E5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.14.0-4F46E5?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -17,6 +17,7 @@
 
 ### Key Highlights
 
+* **Automatic Real-Time Cloud Sync (`v1.14.0`):** Optional Firebase Auth (Email/Password) + Firestore per-document sync (`users/{uid}/packages|sessions|errorBank|meta/atomicHabits`) that preserves Dexie & `localStorage` offline-first behavior (`0` destructive migrations; graceful local-only mode when `VITE_FIREBASE_*` env vars are absent). Features smart non-destructive newest-wins merge with tombstone support (`deletedAt`), monotonic `totalVotes` & 90-day `completedDates` union for Mode Atomic, debounced auto-push (`650ms`), real-time `onSnapshot` listeners with echo guard, `/settings` page + `CloudSyncCard` / `SyncStatusPill`, while retaining manual JSON backup as *"Cadangan Darurat (Opsional)"*.
 * **Zero-to-HOTS Offline Syllabus Roadmap (51 Topics) & Global Search:** Complete 51-topic curriculum across all 7 SNBT subtests (*Fondasi → Inti → HOTS*) with instant cross-subtest search across titles, concepts, formulas, traps, and **Active Recall Worked Examples**, plus mastery tracking and auto-saved personal notes.
 * **Native Android Craft × Soft Claymorphism (`v1.5.1`):** Calibrated tactile Soft Claymorphism across 3 reading themes (**Terang**, **Sepia**, **Gelap**) synced with the Android status bar, **S / M / L** font scaling accessible mid-exam, docked clay `BottomNav` with dimensional active pills, unified **44dp `AppTopBar`**, animated **`BottomSheet`** dialogs with keyboard-aware `resizes-content`, double-tap Back exit `Snackbar`, custom searchable **`TopicPickerSheet`**, **Markdown Tables & Lists** inside `<MathText />`, smart fraction/decimal **Short-Answer Grader**, **Option Elimination**, **Sticky Split-View Passage Pinning** (*Kunci Bacaan*), and **1-Click "Masih Bingung? Jelaskan Ulang"** AI tutor across Practice, Results, and Error Bank.
 * **Universal BYOK Multi-Provider AI & Dynamic Model Loader (`v1.9.0`):** Local profiles for **Google Gemini**, **OpenAI**, **Anthropic Claude**, OpenRouter, Groq, DeepSeek, Mistral, xAI, Together, Fireworks, Cerebras, and custom gateways. Fetches and searches provider models with a manual model-ID fallback, supports native Android HTTP and browser requests, and sends keys directly to the selected provider.

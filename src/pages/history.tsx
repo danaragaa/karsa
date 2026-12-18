@@ -32,20 +32,27 @@ export default function HistoryPage() {
 
   useEffect(() => {
     let active = true;
-    initAndSeedDb()
-      .then(() => Promise.all([db.sessions.toArray(), db.topicProgress.toArray()]))
-      .then(([list, progress]) => {
-        if (!active) return;
-        const sorted = list.map(normalizeSessionRecord).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
-        setSessions(sorted);
-        setTopicProgress(progress);
-        setLoading(false);
-      })
-      .catch(() => {
-        if (active) setLoading(false);
-      });
+    const loadHistory = () => {
+      initAndSeedDb()
+        .then(() => Promise.all([db.sessions.toArray(), db.topicProgress.toArray()]))
+        .then(([list, progress]) => {
+          if (!active) return;
+          const sorted = list.map(normalizeSessionRecord).sort((a, b) => b.completedAt.localeCompare(a.completedAt));
+          setSessions(sorted);
+          setTopicProgress(progress);
+          setLoading(false);
+        })
+        .catch(() => {
+          if (active) setLoading(false);
+        });
+    };
+    loadHistory();
+    window.addEventListener('karsa:cloud-updated', loadHistory);
+    window.addEventListener('karsa:data-restored', loadHistory);
     return () => {
       active = false;
+      window.removeEventListener('karsa:cloud-updated', loadHistory);
+      window.removeEventListener('karsa:data-restored', loadHistory);
     };
   }, []);
 
@@ -64,7 +71,8 @@ export default function HistoryPage() {
 
   const handleDelete = async (id?: number) => {
     if (typeof id !== 'number') return;
-    await db.sessions.delete(id);
+    const { deleteSessionSafely } = await import('../db/sessions');
+    await deleteSessionSafely(id);
     setSessions((prev) => prev.filter((item) => item.id !== id));
   };
 

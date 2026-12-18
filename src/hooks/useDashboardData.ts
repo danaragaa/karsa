@@ -81,10 +81,12 @@ export function useDashboardData() {
       void refreshData();
     };
     window.addEventListener('karsa:data-restored', onDataRestored);
+    window.addEventListener('karsa:cloud-updated', onDataRestored);
 
     return () => {
       active = false;
       window.removeEventListener('karsa:data-restored', onDataRestored);
+      window.removeEventListener('karsa:cloud-updated', onDataRestored);
     };
   }, [applySnapshot, refreshData]);
 

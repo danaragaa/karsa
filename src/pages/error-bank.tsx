@@ -15,23 +15,15 @@ import { updateErrorBankReason } from '../db/error-bank';
 import type {
   ErrorBankItem,
   MistakeReason,
-  Passage,
-  Question,
   QuestionPackage,
   SubtestCode,
 } from '../types/snbt';
 import {
-  getNormalizedSrsState,
-  isItemDue,
-  sortErrorBankForDrill,
-} from '../utils/srs-scheduler';
+  buildErrorBuckets,
+  buildQuestionEntryMap,
+  type ResolvedErrorEntry,
+} from '../utils/error-bank-buckets';
 import { normalizeErrorBankItem, normalizePackageSubtests } from '../utils/subtest-code';
-
-interface ResolvedErrorEntry {
-  item: ErrorBankItem;
-  question: Question;
-  passage: Passage | null;
-}
 
 export default function ErrorBankPage() {
   const navigate = useNavigate();
@@ -46,68 +38,37 @@ export default function ErrorBankPage() {
 
   useEffect(() => {
     let active = true;
-    initAndSeedDb()
-      .then(() => Promise.all([db.packages.toArray(), db.errorBank.toArray()]))
-      .then(([pkgs, errors]) => {
-        if (!active) return;
-        setPackages(pkgs.map(normalizePackageSubtests));
-        setErrorItems(errors.map(normalizeErrorBankItem));
-        setLoading(false);
-      })
-      .catch((err) => {
-        if (!active) return;
-        setLoadError(err instanceof Error ? err.message : 'Gagal memuat Ulasan Soal');
-        setLoading(false);
-      });
+    const loadErrors = () => {
+      initAndSeedDb()
+        .then(() => Promise.all([db.packages.toArray(), db.errorBank.toArray()]))
+        .then(([pkgs, errors]) => {
+          if (!active) return;
+          setPackages(pkgs.map(normalizePackageSubtests));
+          setErrorItems(errors.map(normalizeErrorBankItem));
+          setLoading(false);
+        })
+        .catch((err) => {
+          if (!active) return;
+          setLoadError(err instanceof Error ? err.message : 'Gagal memuat Ulasan Soal');
+          setLoading(false);
+        });
+    };
+    loadErrors();
+    window.addEventListener('karsa:cloud-updated', loadErrors);
+    window.addEventListener('karsa:data-restored', loadErrors);
     return () => {
       active = false;
+      window.removeEventListener('karsa:cloud-updated', loadErrors);
+      window.removeEventListener('karsa:data-restored', loadErrors);
     };
   }, []);
 
-  const questionEntryMap = useMemo(() => {
-    const map = new Map<string, { question: Question; passage: Passage | null }>();
-    packages.forEach((pkg) => {
-      const pMap = new Map(pkg.passages.map((p) => [p.id, p]));
-      pkg.subtests.forEach((section) =>
-        section.questions.forEach((q) =>
-          map.set(q.id, {
-            question: q,
-            passage: q.passageId ? (pMap.get(q.passageId) ?? null) : null,
-          }),
-        ),
-      );
-    });
-    return map;
-  }, [packages]);
+  const questionEntryMap = useMemo(() => buildQuestionEntryMap(packages), [packages]);
 
-  const buckets = useMemo(() => {
-    const resolved: ResolvedErrorEntry[] = [];
-    for (const item of errorItems) {
-      const found = questionEntryMap.get(item.questionId);
-      if (found) resolved.push({ item, question: found.question, passage: found.passage });
-    }
-    const orderByDrill = (list: ResolvedErrorEntry[]) => {
-      const rank = new Map(
-        sortErrorBankForDrill(list.map((e) => e.item), referenceNow).map((it, idx) => [
-          it.questionId,
-          idx,
-        ]),
-      );
-      return [...list].sort(
-        (a, b) => (rank.get(a.item.questionId) ?? 0) - (rank.get(b.item.questionId) ?? 0),
-      );
-    };
-    const due = orderByDrill(resolved.filter((e) => isItemDue(e.item, referenceNow)));
-    const scheduled = orderByDrill(
-      resolved.filter(
-        (e) => !getNormalizedSrsState(e.item, referenceNow).mastered && !isItemDue(e.item, referenceNow),
-      ),
-    );
-    const mastered = resolved
-      .filter((e) => getNormalizedSrsState(e.item, referenceNow).mastered)
-      .sort((a, b) => (b.item.lastReviewedAt ?? 0) - (a.item.lastReviewedAt ?? 0));
-    return { due, scheduled, mastered };
-  }, [errorItems, questionEntryMap, referenceNow]);
+  const buckets = useMemo(
+    () => buildErrorBuckets(errorItems, questionEntryMap, referenceNow),
+    [errorItems, questionEntryMap, referenceNow],
+  );
 
   const effectiveTab: ErrorBankTab =
     activeTab ?? (buckets.due.length > 0 ? 'due' : buckets.scheduled.length > 0 ? 'scheduled' : 'due');

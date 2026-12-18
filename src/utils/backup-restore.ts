@@ -16,6 +16,12 @@ import {
   type KarsaBackupData,
   type KarsaBackupPayload,
 } from './backup-validator.ts';
+import {
+  markErrorsChangedInMeta,
+  markPackageChangedInMeta,
+  markSessionChangedInMeta,
+} from './cloud-sync-meta.ts';
+import { scheduleCloudPush } from './cloud-sync-trigger.ts';
 
 export {
   validateBackupJson,
@@ -96,6 +102,7 @@ export async function restoreKarsaBackup(
   }
 
   let addedSessions = 0;
+  const addedSessionRecords: QuizSessionRecord[] = [];
   const tables = [
     database.packages,
     database.sessions,
@@ -140,9 +147,21 @@ export async function restoreKarsaBackup(
       const { id: _discardedId, ...sessionWithoutId } = incoming;
       void _discardedId;
       await database.sessions.add(sessionWithoutId);
+      addedSessionRecords.push(incoming);
       addedSessions += 1;
     }
   });
+
+  if (database === (db as unknown as BackupDatabaseLike)) {
+    for (const pkg of safeBackup.data.packages) {
+      markPackageChangedInMeta(pkg.id);
+    }
+    for (const session of addedSessionRecords) {
+      markSessionChangedInMeta(session);
+    }
+    markErrorsChangedInMeta(safeBackup.data.errorBank.map((item) => item.questionId));
+    scheduleCloudPush();
+  }
 
   if (safeBackup.localExtras) {
     const archives = mode === 'replace'

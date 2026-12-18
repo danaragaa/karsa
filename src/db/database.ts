@@ -66,6 +66,13 @@ export function initAndSeedDb(): Promise<void> {
   return seedPromise;
 }
 
+import {
+  markErrorsDeletedInMeta,
+  markPackageChangedInMeta,
+  markPackageDeletedInMeta,
+} from '../utils/cloud-sync-meta';
+import { scheduleCloudPush } from '../utils/cloud-sync-trigger';
+
 export async function upsertPackageSafely(pkg: QuestionPackage): Promise<void> {
   const validQuestionIds = new Set(
     pkg.subtests.flatMap((section) => section.questions.map((q) => q.id)),
@@ -82,8 +89,11 @@ export async function upsertPackageSafely(pkg: QuestionPackage): Promise<void> {
       .map((item) => item.questionId);
     if (orphanIds.length > 0) {
       await db.errorBank.bulkDelete(orphanIds);
+      markErrorsDeletedInMeta(orphanIds);
     }
+    markPackageChangedInMeta(pkg.id);
   });
+  scheduleCloudPush();
 }
 
 export async function deletePackageSafely(packageId: string): Promise<boolean> {
@@ -95,9 +105,15 @@ export async function deletePackageSafely(packageId: string): Promise<boolean> {
     async () => {
       const count = await db.packages.count();
       if (count <= 1) return false;
+      const deletedErrorIds = (
+        await db.errorBank.where('packageId').equals(packageId).toArray()
+      ).map((item) => item.questionId);
       await db.packages.delete(packageId);
       await db.errorBank.where('packageId').equals(packageId).delete();
       await db.activeDrafts.where('packageId').equals(packageId).delete();
+      markPackageDeletedInMeta(packageId);
+      markErrorsDeletedInMeta(deletedErrorIds);
+      scheduleCloudPush();
       return true;
     },
   );

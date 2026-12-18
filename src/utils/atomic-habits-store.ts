@@ -1,3 +1,5 @@
+import { scheduleCloudPush } from './cloud-sync-trigger.ts';
+
 export const ATOMIC_STORAGE_KEY = 'karsa.atomicHabits.v1';
 const MAX_HISTORY_DAYS = 90;
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -14,6 +16,7 @@ export interface AtomicHabitsState {
   habitStackAction: string;
   completedDates: string[];
   totalVotes: number;
+  updatedAt?: number;
 }
 
 export interface AtomicPreferencesInput {
@@ -101,12 +104,16 @@ export function normalizeAtomicHabitsState(raw: unknown): AtomicHabitsState {
   const rawVotes = typeof obj.totalVotes === 'number' && Number.isFinite(obj.totalVotes) && obj.totalVotes >= 0
     ? Math.trunc(obj.totalVotes)
     : 0;
+  const updatedAt = typeof obj.updatedAt === 'number' && Number.isFinite(obj.updatedAt) && obj.updatedAt >= 0
+    ? Math.trunc(obj.updatedAt)
+    : undefined;
   return {
     identityText: cleanText(obj.identityText, DEFAULT_ATOMIC_PROFILE.identityText),
     habitStackCue: cleanText(obj.habitStackCue, DEFAULT_ATOMIC_PROFILE.habitStackCue),
     habitStackAction: cleanText(obj.habitStackAction, DEFAULT_ATOMIC_PROFILE.habitStackAction),
     completedDates,
     totalVotes: Math.max(rawVotes, completedDates.length),
+    ...(updatedAt !== undefined ? { updatedAt } : {}),
   };
 }
 
@@ -138,15 +145,18 @@ export function saveAtomicPreferences(
   customStorage?: StorageLike,
 ): AtomicHabitsState {
   const current = loadAtomicHabits(customStorage);
-  return persistAtomicHabits(
+  const saved = persistAtomicHabits(
     {
       ...current,
       identityText: cleanText(prefs.identityText, DEFAULT_ATOMIC_PROFILE.identityText),
       habitStackCue: cleanText(prefs.habitStackCue, DEFAULT_ATOMIC_PROFILE.habitStackCue),
       habitStackAction: cleanText(prefs.habitStackAction, DEFAULT_ATOMIC_PROFILE.habitStackAction),
+      updatedAt: Date.now(),
     },
     customStorage,
   );
+  if (!customStorage) scheduleCloudPush();
+  return saved;
 }
 
 /** Record today's attendance once per calendar day; never resets totalVotes. */
@@ -160,7 +170,20 @@ export function markAtomicCheckIn(
 
   const completedDates = [...current.completedDates, targetDay].sort().slice(-MAX_HISTORY_DAYS);
   const totalVotes = Math.max(current.totalVotes + 1, completedDates.length);
-  return persistAtomicHabits({ ...current, completedDates, totalVotes }, customStorage);
+  const saved = persistAtomicHabits(
+    { ...current, completedDates, totalVotes, updatedAt: Date.now() },
+    customStorage,
+  );
+  if (!customStorage) scheduleCloudPush();
+  return saved;
+}
+
+/** Applies a merged cloud Atomic Habits state locally without re-triggering push. */
+export function applyCloudAtomicState(
+  state: AtomicHabitsState,
+  customStorage?: StorageLike,
+): AtomicHabitsState {
+  return persistAtomicHabits(state, customStorage);
 }
 
 export function getFourteenDayStrip(

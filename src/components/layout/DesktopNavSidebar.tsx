@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import {
   BarChart3,
   BookOpen,
+  Cloud,
   HardDriveDownload,
   LayoutGrid,
   Palette,
@@ -15,6 +16,7 @@ import { countDueErrors } from '../../utils/srs-scheduler';
 import { AppearanceModal } from '../clay/AppearanceModal';
 import { KarsaBrandMark } from '../clay/KarsaBrandMark';
 import { Snackbar } from '../clay/Snackbar';
+import { SyncStatusPill } from './SyncStatusPill';
 
 const BackupRestoreModal = lazy(() => import('../clay/BackupRestoreModal'));
 
@@ -61,9 +63,11 @@ export function DesktopNavSidebar() {
       void loadDueCount();
     };
     window.addEventListener('karsa:data-restored', onDataRestored);
+    window.addEventListener('karsa:cloud-updated', onDataRestored);
     return () => {
       active = false;
       window.removeEventListener('karsa:data-restored', onDataRestored);
+      window.removeEventListener('karsa:cloud-updated', onDataRestored);
     };
   }, [location.pathname, loadDueCount]);
 
@@ -131,6 +135,23 @@ export function DesktopNavSidebar() {
         </nav>
 
         <div className="clay-card rounded-3xl p-3 flex flex-col gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => navigate('/settings')}
+            className={`min-h-11 w-full px-3.5 py-2.5 rounded-2xl flex items-center justify-between gap-2 text-xs font-semibold text-left ${
+              location.pathname === '/settings' ? 'clay-accent text-white' : 'clay-btn text-[#1D2042]'
+            }`}
+          >
+            <span className="flex items-center gap-2.5 min-w-0">
+              <Cloud
+                size={16}
+                strokeWidth={2}
+                className={location.pathname === '/settings' ? 'text-white shrink-0' : 'text-[#5D6BFF] shrink-0'}
+              />
+              <span className="wrap-break-word leading-snug">Sinkronisasi Cloud</span>
+            </span>
+            <SyncStatusPill compact />
+          </button>
           <button
             type="button"
             onClick={() => setAppearanceOpen(true)}
