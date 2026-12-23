@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Check, Sparkles } from 'lucide-react';
 import { TRACK_META, type LearningItem } from '../../data/learning-path-types';
+import { resolvePracticePrefill } from '../../utils/learning-item-prefill';
 import type { LearningPathState, MasteryStatus } from '../../utils/learning-path-store';
 import { BottomSheet } from '../clay/BottomSheet';
 import { LearningItemNoteAndLink } from './LearningItemNoteAndLink';
@@ -45,7 +46,7 @@ export function LearningItemSheet({
   }, [highlightSubStepId]);
 
   const currentMastery = state.masteryMap[item.id]?.status ?? 'todo';
-  const targetSubtest = item.subtestCodes[0] ?? 'PK';
+  const practicePrefill = resolvePracticePrefill(item, highlightSubStepId);
 
   return (
     <BottomSheet
@@ -151,7 +152,7 @@ export function LearningItemSheet({
         onClick={() => {
           onClose();
           navigate(
-            `/generate?subtest=${encodeURIComponent(targetSubtest)}&focus=${encodeURIComponent(item.subSteps[0]?.title ?? item.displayTitle)}`,
+            `/generate?subtest=${encodeURIComponent(practicePrefill.subtest)}&focus=${encodeURIComponent(practicePrefill.focus)}`,
           );
         }}
         className="clay-accent min-h-11 px-4 rounded-2xl text-sm font-bold text-white inline-flex items-center justify-center gap-2 w-full"

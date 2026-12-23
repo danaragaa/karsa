@@ -147,24 +147,38 @@ export function CloudSyncCard() {
           )}
 
           <div className="flex flex-wrap gap-2.5">
-            <button
-              type="button"
-              onClick={() => void handleManualSync()}
-              disabled={busy || snap.status === 'syncing'}
-              className="clay-btn flex-1 min-h-11 min-w-11 px-4 text-xs font-bold text-(--text-primary) flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              <RefreshCw className={`w-4 h-4 ${snap.status === 'syncing' ? 'animate-spin' : ''}`} />
-              <span>Sinkronkan Sekarang</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => void handleSignOut()}
-              disabled={busy}
-              className="clay-btn min-h-11 min-w-11 px-4 text-xs font-bold text-(--fb-wrong-text) flex items-center justify-center gap-1.5 disabled:opacity-60"
-            >
-              <LogOut className="w-4 h-4" />
-              <span>Keluar</span>
-            </button>
+            {snap.accountMismatch ? (
+              <button
+                type="button"
+                onClick={() => void handleSignOut()}
+                disabled={busy}
+                className="clay-btn w-full min-h-11 min-w-11 px-4 text-xs font-bold text-(--fb-wrong-text) flex items-center justify-center gap-1.5 disabled:opacity-60"
+              >
+                <LogOut className="w-4 h-4 shrink-0" />
+                <span>Keluar & Kembali ke Akun Lama</span>
+              </button>
+            ) : (
+              <>
+                <button
+                  type="button"
+                  onClick={() => void handleManualSync()}
+                  disabled={busy || snap.status === 'syncing'}
+                  className="clay-btn flex-1 min-h-11 min-w-11 px-4 text-xs font-bold text-(--text-primary) flex items-center justify-center gap-2 disabled:opacity-60"
+                >
+                  <RefreshCw className={`w-4 h-4 ${snap.status === 'syncing' ? 'animate-spin' : ''}`} />
+                  <span>Sinkronkan Sekarang</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => void handleSignOut()}
+                  disabled={busy}
+                  className="clay-btn min-h-11 min-w-11 px-4 text-xs font-bold text-(--fb-wrong-text) flex items-center justify-center gap-1.5 disabled:opacity-60"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Keluar</span>
+                </button>
+              </>
+            )}
           </div>
         </div>
       ) : (

@@ -15,6 +15,7 @@ export interface CloudSyncStatusSnapshot {
   userUid: string | null;
   lastSyncedAt: number | null;
   errorMessage: string | null;
+  accountMismatch: boolean;
 }
 
 const listeners = new Set<() => void>();
@@ -25,6 +26,7 @@ let currentSnapshot: CloudSyncStatusSnapshot = {
   userUid: null,
   lastSyncedAt: null,
   errorMessage: null,
+  accountMismatch: false,
 };
 
 function emitChange() {
@@ -42,7 +44,8 @@ export function patchCloudSyncStatus(patch: Partial<CloudSyncStatusSnapshot>): v
     next.userEmail === currentSnapshot.userEmail &&
     next.userUid === currentSnapshot.userUid &&
     next.lastSyncedAt === currentSnapshot.lastSyncedAt &&
-    next.errorMessage === currentSnapshot.errorMessage
+    next.errorMessage === currentSnapshot.errorMessage &&
+    next.accountMismatch === currentSnapshot.accountMismatch
   ) {
     return;
   }

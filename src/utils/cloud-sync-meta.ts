@@ -19,6 +19,19 @@ export interface LocalSyncMeta {
   errorBank: Record<string, number>;
   deletedErrorBank: Record<string, number>;
   lastSyncedAt: number | null;
+  lastBoundUid?: string;
+}
+
+export const ACCOUNT_MISMATCH_MESSAGE =
+  'Perangkat ini masih menyimpan data lokal milik akun sebelumnya. Bersihkan data lokal atau kembali ke akun lama agar progres tidak tercampur.';
+
+export function checkAccountBinding(
+  lastBoundUid: string | undefined,
+  nextUid: string,
+): 'allow' | 'mismatch' {
+  const prev = typeof lastBoundUid === 'string' ? lastBoundUid.trim() : '';
+  if (!prev || prev === nextUid) return 'allow';
+  return 'mismatch';
 }
 
 function emptyMeta(): LocalSyncMeta {
@@ -82,6 +95,9 @@ export function loadLocalSyncMeta(): LocalSyncMeta {
         typeof obj.lastSyncedAt === 'number' && Number.isFinite(obj.lastSyncedAt)
           ? Math.trunc(obj.lastSyncedAt)
           : null,
+      ...(typeof obj.lastBoundUid === 'string' && obj.lastBoundUid.trim()
+        ? { lastBoundUid: obj.lastBoundUid.trim() }
+        : {}),
     };
   } catch {
     return emptyMeta();
@@ -203,5 +219,13 @@ export function markErrorsDeletedInMeta(questionIds: readonly string[], deletedA
 export function recordSyncCompletedAt(ts = Date.now()): void {
   updateLocalSyncMeta((meta) => {
     meta.lastSyncedAt = ts;
+  });
+}
+
+export function recordBoundUid(uid: string): void {
+  const clean = uid.trim();
+  if (!clean) return;
+  updateLocalSyncMeta((meta) => {
+    meta.lastBoundUid = clean;
   });
 }
