@@ -1,9 +1,10 @@
 import { db } from '../db/database.ts';
 import type { ErrorBankItem, QuestionPackage, QuizSessionRecord } from '../types/snbt';
 import { applyCloudAtomicState } from './atomic-habits-store.ts';
-import type { CloudAtomicDoc, MergePlan } from './cloud-merge.ts';
+import type { CloudAtomicDoc, CloudLearningPathDoc, MergePlan } from './cloud-merge.ts';
 import { updateLocalSyncMeta } from './cloud-sync-meta.ts';
 import { runWithCloudEchoGuard } from './cloud-sync-trigger.ts';
+import { applyCloudLearningPathState } from './learning-path-store.ts';
 
 export interface ApplyRemotePlansInput {
   pkgPlan: MergePlan<QuestionPackage>;
@@ -11,10 +12,11 @@ export interface ApplyRemotePlansInput {
   errorPlan: MergePlan<ErrorBankItem>;
   sessionsByCloudId: Map<string, QuizSessionRecord>;
   atomicDoc?: CloudAtomicDoc | null;
+  learningPathDoc?: CloudLearningPathDoc | null;
 }
 
 export async function applyRemotePlansToLocal(params: ApplyRemotePlansInput): Promise<boolean> {
-  const { pkgPlan, sessionPlan, errorPlan, sessionsByCloudId, atomicDoc } = params;
+  const { pkgPlan, sessionPlan, errorPlan, sessionsByCloudId, atomicDoc, learningPathDoc } = params;
   const hasDbChanges =
     pkgPlan.toUpsertLocal.length > 0 ||
     pkgPlan.toDeleteLocal.length > 0 ||
@@ -23,11 +25,14 @@ export async function applyRemotePlansToLocal(params: ApplyRemotePlansInput): Pr
     errorPlan.toUpsertLocal.length > 0 ||
     errorPlan.toDeleteLocal.length > 0;
 
-  let changedAny = Boolean(atomicDoc);
+  let changedAny = Boolean(atomicDoc || learningPathDoc);
 
   await runWithCloudEchoGuard(async () => {
     if (atomicDoc) {
       applyCloudAtomicState(atomicDoc);
+    }
+    if (learningPathDoc) {
+      applyCloudLearningPathState(learningPathDoc);
     }
 
     if (hasDbChanges) {

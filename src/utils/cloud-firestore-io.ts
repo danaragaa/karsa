@@ -6,9 +6,11 @@ import { applyRemotePlansToLocal } from './cloud-local-apply.ts';
 import {
   encodeCloudDocId,
   mergeAtomicHabits,
+  mergeLearningPath,
   mergeVersionedRecords,
   type CloudAtomicDoc,
   type CloudErrorBankDoc,
+  type CloudLearningPathDoc,
   type CloudPackageDoc,
   type CloudSessionDoc,
 } from './cloud-merge.ts';
@@ -16,20 +18,24 @@ import {
   buildLocalCloudMaps,
   parseRemoteAtomicDoc,
   parseRemoteErrorDoc,
+  parseRemoteLearningPathDoc,
   parseRemotePackageDoc,
   parseRemoteSessionDoc,
   serializeAtomicForCloud,
   serializeErrorForCloud,
+  serializeLearningPathForCloud,
   serializePackageForCloud,
   serializeSessionForCloud,
 } from './cloud-serializers.ts';
 import { loadLocalSyncMeta, recordSyncCompletedAt, type LocalSyncMeta } from './cloud-sync-meta.ts';
+import { loadLearningPath } from './learning-path-store.ts';
 
 export interface RemoteDatasetMaps {
   pkgMap: Map<string, CloudPackageDoc>;
   sessionMap: Map<string, CloudSessionDoc>;
   errorMap: Map<string, CloudErrorBankDoc>;
   atomic: Partial<CloudAtomicDoc> | null;
+  learningPath: Partial<CloudLearningPathDoc> | null;
 }
 
 export function translateFirestoreError(err: unknown): string {
@@ -53,11 +59,12 @@ export function translateFirestoreError(err: unknown): string {
 }
 
 export async function fetchRemoteDataset(firestore: Firestore, uid: string): Promise<RemoteDatasetMaps> {
-  const [pkgSnap, sesSnap, errSnap, atomicSnap] = await Promise.all([
+  const [pkgSnap, sesSnap, errSnap, atomicSnap, lpSnap] = await Promise.all([
     getDocs(collection(firestore, 'users', uid, 'packages')),
     getDocs(collection(firestore, 'users', uid, 'sessions')),
     getDocs(collection(firestore, 'users', uid, 'errorBank')),
     getDoc(doc(firestore, 'users', uid, 'meta', 'atomicHabits')),
+    getDoc(doc(firestore, 'users', uid, 'meta', 'learningPath')),
   ]);
 
   const pkgMap = new Map<string, CloudPackageDoc>();
@@ -81,8 +88,11 @@ export async function fetchRemoteDataset(firestore: Firestore, uid: string): Pro
   const atomic = atomicSnap.exists()
     ? parseRemoteAtomicDoc(atomicSnap.data() as Record<string, unknown>)
     : null;
+  const learningPath = lpSnap.exists()
+    ? parseRemoteLearningPathDoc(lpSnap.data() as Record<string, unknown>)
+    : null;
 
-  return { pkgMap, sessionMap, errorMap, atomic };
+  return { pkgMap, sessionMap, errorMap, atomic, learningPath };
 }
 
 export async function pushPlansToRemote(
@@ -94,6 +104,7 @@ export async function pushPlansToRemote(
     sessions: CloudSessionDoc[];
     errorBank: CloudErrorBankDoc[];
     atomicDoc: CloudAtomicDoc | null;
+    learningPathDoc: CloudLearningPathDoc | null;
   },
 ): Promise<void> {
   const writes: Promise<void>[] = [];
@@ -129,6 +140,14 @@ export async function pushPlansToRemote(
       ),
     );
   }
+  if (plans.learningPathDoc) {
+    writes.push(
+      setDoc(
+        doc(firestore, 'users', uid, 'meta', 'learningPath'),
+        serializeLearningPathForCloud(plans.learningPathDoc),
+      ),
+    );
+  }
   if (writes.length > 0) await Promise.all(writes);
 }
 
@@ -146,6 +165,7 @@ export async function runSmartMergeSync(firestore: Firestore, uid: string): Prom
   const sessionPlan = mergeVersionedRecords(local.sessionMap, remote.sessionMap);
   const errorPlan = mergeVersionedRecords(local.errorMap, remote.errorMap);
   const atomicMerge = mergeAtomicHabits(loadAtomicHabits(), remote.atomic);
+  const lpMerge = mergeLearningPath(loadLearningPath(), remote.learningPath);
 
   await applyRemotePlansToLocal({
     pkgPlan,
@@ -153,6 +173,7 @@ export async function runSmartMergeSync(firestore: Firestore, uid: string): Prom
     errorPlan,
     sessionsByCloudId: local.sessionsByCloudId,
     atomicDoc: atomicMerge.shouldUpdateLocal ? atomicMerge.merged : null,
+    learningPathDoc: lpMerge.shouldUpdateLocal ? lpMerge.merged : null,
   });
 
   await pushPlansToRemote(firestore, uid, meta, {
@@ -160,6 +181,7 @@ export async function runSmartMergeSync(firestore: Firestore, uid: string): Prom
     sessions: sessionPlan.toPushRemote,
     errorBank: errorPlan.toPushRemote,
     atomicDoc: atomicMerge.shouldPushRemote ? atomicMerge.merged : null,
+    learningPathDoc: lpMerge.shouldPushRemote ? lpMerge.merged : null,
   });
 
   const now = Date.now();

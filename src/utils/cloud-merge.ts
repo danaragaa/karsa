@@ -5,6 +5,7 @@ import {
   normalizeAtomicHabitsState,
 } from './atomic-habits-store.ts';
 
+export { mergeLearningPath, type CloudLearningPathDoc } from './cloud-learning-merge.ts';
 export interface VersionedEnvelope<TData> {
   key: string;
   data: TData | null;

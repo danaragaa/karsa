@@ -1,0 +1,34 @@
+import { buildLearningItem, type LearningItem } from './learning-path-types.ts';
+
+export const HITUNG_ITEMS: readonly LearningItem[] = [
+  buildLearningItem({ id: 'j1-01', track: 'hitung', order: 1, category: 'Fundamental', rawTitle: '[AI] Sifat Bilangan & Urutan Operasi (PEMDAS)', weekIds: ['w1'], weekLabel: 'Minggu 1', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-02', track: 'hitung', order: 2, category: 'Fundamental', rawTitle: '[AI] Pecahan & Desimal Dasar', weekIds: ['w1'], weekLabel: 'Minggu 1', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-03', track: 'hitung', order: 3, category: 'Fondasi + Utama', rawTitle: '[AI] Dasar Persen -> [PK] Persentase: Rumus Dasar -> [PK] Aritmetika Sosial -> [PM] Persentase Kontekstual', weekIds: ['w1'], weekLabel: 'Minggu 1', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-04', track: 'hitung', order: 4, category: 'Fondasi + Utama', rawTitle: '[AI] Dasar Rasio -> [PK] Perbandingan & Rasio Bag. 1 & 2 -> [PM] Rasio Kontekstual -> [PM] Kecepatan Kerja', weekIds: ['w2'], weekLabel: 'Minggu 2', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-05', track: 'hitung', order: 5, category: 'Fondasi + Utama', rawTitle: '[AI] Dasar Pangkat -> [PK] Eksponen -> [PM] Eksponen & Pertumbuhan Eksponensial', weekIds: ['w2'], weekLabel: 'Minggu 2', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-06', track: 'hitung', order: 6, category: 'Fondasi + Utama', rawTitle: '[AI] Aljabar Pindah Ruas -> [PK] SPLDV -> [PM] Pemodelan Matematika', weekIds: ['w3'], weekLabel: 'Minggu 3', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-07', track: 'hitung', order: 7, category: 'Materi Utama', rawTitle: '[PK] Pertidaksamaan -> [PM] Pertidaksamaan -> [PM] Analisis Variabel: P vs Q', weekIds: ['w3'], weekLabel: 'Minggu 3', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-08', track: 'hitung', order: 8, category: 'Materi Utama', rawTitle: '[PK] Fungsi Linear & Grafik Fungsi -> [PM] Fungsi Kuadrat -> [PK] Komposisi & Invers Fungsi', weekIds: ['w4'], weekLabel: 'Minggu 4', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-09', track: 'hitung', order: 9, category: 'Materi Utama', rawTitle: '[PK] Segitiga -> [PM] Geometri Bidang -> [PK] Bangun Ruang & Dimensi Tiga -> [PM] Dimensi Tiga', weekIds: ['w5'], weekLabel: 'Minggu 5', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-10', track: 'hitung', order: 10, category: 'Materi Utama', rawTitle: '[PK] Mean, Median, Modus & Data Kelompok -> [PM] Analisis Tabel, Grafik, Interpretasi Data, & Pengambilan Keputusan', weekIds: ['w5', 'w6'], weekLabel: 'Minggu 5–6', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-11', track: 'hitung', order: 11, category: 'Materi Utama', rawTitle: '[PK] Permutasi & Peluang -> [PM] Peluang -> [PK/PM] Peluang Bersyarat', weekIds: ['w6'], weekLabel: 'Minggu 6', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-12', track: 'hitung', order: 12, category: 'Materi Utama', rawTitle: '[PK] Himpunan -> [PM] Himpunan', weekIds: ['w7'], weekLabel: 'Minggu 7', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-13', track: 'hitung', order: 13, category: 'Materi Utama', rawTitle: '[PK] Barisan & Deret Geometri + Deret -> [PM] Pola Bilangan & Barisan Deret', weekIds: ['w7'], weekLabel: 'Minggu 7', fallbackSubtests: ['PK', 'PM'] }),
+  buildLearningItem({ id: 'j1-14', track: 'hitung', order: 14, category: 'Pengayaan', rawTitle: '[PK] Lingkaran, Geometri Analitik, Program Linear, Matriks, Modulus, & Trigonometri Dasar', weekIds: ['w8'], weekLabel: 'Minggu 8', fallbackSubtests: ['PK'], splitCommaTopics: true }),
+  buildLearningItem({ id: 'j1-15', track: 'hitung', order: 15, category: 'Khas UTBK', rawTitle: '[AI] Strategi & Latihan Soal Kecukupan Data (Pernyataan 1 & 2)', weekIds: ['w8'], weekLabel: 'Minggu 8', fallbackSubtests: ['PK', 'PM'] }),
+];
+
+export const INDO_ITEMS: readonly LearningItem[] = [
+  buildLearningItem({ id: 'j2-01', track: 'indo', order: 1, category: 'Fundamental', rawTitle: '[AI] EYD V (Huruf Kapital, Miring, Kata Depan di/ke/dari)', weekIds: ['w1'], weekLabel: 'Minggu 1', fallbackSubtests: ['PBM'] }),
+  buildLearningItem({ id: 'j2-02', track: 'indo', order: 2, category: 'Fundamental', rawTitle: '[AI] Tanda Baca Inti (Koma, Titik Dua, Tanda Hubung) & Kata Baku', weekIds: ['w1'], weekLabel: 'Minggu 1', fallbackSubtests: ['PBM'] }),
+  buildLearningItem({ id: 'j2-03', track: 'indo', order: 3, category: 'Fundamental', rawTitle: '[AI] Struktur Kalimat Dasar (SPOK, Induk & Anak Kalimat)', weekIds: ['w2'], weekLabel: 'Minggu 2', fallbackSubtests: ['PBM', 'PPU'] }),
+  buildLearningItem({ id: 'j2-04', track: 'indo', order: 4, category: 'Materi Utama', rawTitle: '[PBM] Perbaikan Kalimat -> [PBM] Rujukan Kata', weekIds: ['w2'], weekLabel: 'Minggu 2', fallbackSubtests: ['PBM'] }),
+  buildLearningItem({ id: 'j2-05', track: 'indo', order: 5, category: 'Materi Utama', rawTitle: '[PBM] Kohesi -> [PPU] Kohesi dan Koherensi -> [PBM] Struktur Paragraf & Kalimat Sumbang', weekIds: ['w3'], weekLabel: 'Minggu 3', fallbackSubtests: ['PBM', 'PPU'] }),
+  buildLearningItem({ id: 'j2-06', track: 'indo', order: 6, category: 'Materi Utama', rawTitle: '[LIP] Teknik Skimming -> [PBM] Ide Pokok -> [PBM] Ringkasan Bacaan', weekIds: ['w4'], weekLabel: 'Minggu 4', fallbackSubtests: ['LIP', 'PBM'] }),
+  buildLearningItem({ id: 'j2-07', track: 'indo', order: 7, category: 'Materi Utama', rawTitle: '[PPU] Parafrasa -> [PPU] Informasi Tersurat -> [PBM] Makna Kalimat', weekIds: ['w5'], weekLabel: 'Minggu 5', fallbackSubtests: ['PPU', 'PBM'] }),
+  buildLearningItem({ id: 'j2-08', track: 'indo', order: 8, category: 'Materi Utama', rawTitle: '[LIP] Fakta vs Opini -> [LIP] Opini Publik -> [PPU] Sikap Penulis', weekIds: ['w6'], weekLabel: 'Minggu 6', fallbackSubtests: ['LIP', 'PPU'] }),
+  buildLearningItem({ id: 'j2-09', track: 'indo', order: 9, category: 'Materi Utama', rawTitle: '[PPU] Informasi Tersirat -> [LIP] Soal Inferensi -> [LIP] Menyimpulkan Teks & Hipotesis', weekIds: ['w7'], weekLabel: 'Minggu 7', fallbackSubtests: ['PPU', 'LIP'] }),
+  buildLearningItem({ id: 'j2-10', track: 'indo', order: 10, category: 'Khas UTBK', rawTitle: '[AI] Makna Kata Kontekstual, Perubahan Makna, & Imbuhan (me-kan / me-i)', weekIds: ['w7'], weekLabel: 'Minggu 7', fallbackSubtests: ['PPU', 'PBM'] }),
+  buildLearningItem({ id: 'j2-11', track: 'indo', order: 11, category: 'Khas UTBK', rawTitle: '[AI] Bahasa Panda (Kriptografi/Sandi Pola Bahasa PPU)', weekIds: ['w8'], weekLabel: 'Minggu 8', fallbackSubtests: ['PPU'] }),
+  buildLearningItem({ id: 'j2-12', track: 'indo', order: 12, category: 'Khas UTBK', rawTitle: '[AI] Perbandingan Dua Teks (Multi-Text Synthesis LIP)', weekIds: ['w8'], weekLabel: 'Minggu 8', fallbackSubtests: ['LIP'] }),
+];

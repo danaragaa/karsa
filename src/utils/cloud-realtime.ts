@@ -4,6 +4,7 @@ import { loadAtomicHabits } from './atomic-habits-store.ts';
 import { applyRemotePlansToLocal } from './cloud-local-apply.ts';
 import {
   mergeAtomicHabits,
+  mergeLearningPath,
   mergeVersionedRecords,
   type CloudErrorBankDoc,
   type CloudPackageDoc,
@@ -14,12 +15,14 @@ import {
   buildLocalCloudMaps,
   parseRemoteAtomicDoc,
   parseRemoteErrorDoc,
+  parseRemoteLearningPathDoc,
   parseRemotePackageDoc,
   parseRemoteSessionDoc,
 } from './cloud-serializers.ts';
 import { loadLocalSyncMeta, recordSyncCompletedAt } from './cloud-sync-meta.ts';
 import { patchCloudSyncStatus } from './cloud-sync-status.ts';
 import { isCloudEchoGuardActive } from './cloud-sync-trigger.ts';
+import { loadLearningPath } from './learning-path-store.ts';
 
 function emptyPlan<T>(): MergePlan<T> {
   return { toUpsertLocal: [], toDeleteLocal: [], toPushRemote: [] };
@@ -143,6 +146,33 @@ export function attachCloudRealtimeListeners(
           }).then(() => {
             markSynced();
             if (atomicMerge.shouldPushRemote) onNeedPush();
+          }).catch(onSyncError);
+        }
+      },
+      onSyncError,
+    ),
+  );
+
+  unsubs.push(
+    onSnapshot(
+      doc(firestore, 'users', uid, 'meta', 'learningPath'),
+      (snap) => {
+        if (snap.metadata.hasPendingWrites || isCloudEchoGuardActive()) return;
+        const remoteLp = snap.exists()
+          ? parseRemoteLearningPathDoc(snap.data() as Record<string, unknown>)
+          : null;
+        if (!remoteLp) return;
+        const lpMerge = mergeLearningPath(loadLearningPath(), remoteLp);
+        if (lpMerge.shouldUpdateLocal) {
+          void applyRemotePlansToLocal({
+            pkgPlan: emptyPlan(),
+            sessionPlan: emptyPlan(),
+            errorPlan: emptyPlan(),
+            sessionsByCloudId: new Map(),
+            learningPathDoc: lpMerge.merged,
+          }).then(() => {
+            markSynced();
+            if (lpMerge.shouldPushRemote) onNeedPush();
           }).catch(onSyncError);
         }
       },

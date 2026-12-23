@@ -1,10 +1,12 @@
 import type { ErrorBankItem, QuestionPackage, QuizSessionRecord } from '../types/snbt';
 import { normalizeAtomicHabitsState } from './atomic-habits-store.ts';
+import { normalizeLearningPathState } from './learning-path-store.ts';
 import {
   makeCloudSessionId,
   sanitizeForFirestore,
   type CloudAtomicDoc,
   type CloudErrorBankDoc,
+  type CloudLearningPathDoc,
   type CloudPackageDoc,
   type CloudSessionDoc,
 } from './cloud-merge.ts';
@@ -186,6 +188,25 @@ export function serializeAtomicForCloud(doc: CloudAtomicDoc): Record<string, unk
     habitStackAction: doc.habitStackAction,
     completedDates: doc.completedDates,
     totalVotes: doc.totalVotes,
+    updatedAt: doc.updatedAt,
+  });
+}
+
+export function parseRemoteLearningPathDoc(
+  raw: Record<string, unknown> | undefined,
+): Partial<CloudLearningPathDoc> | null {
+  if (!raw) return null;
+  return normalizeLearningPathState(raw);
+}
+
+export function serializeLearningPathForCloud(doc: CloudLearningPathDoc): Record<string, unknown> {
+  return sanitizeForFirestore({
+    startDate: doc.startDate,
+    capacityMode: doc.capacityMode,
+    subStepChecks: doc.subStepChecks,
+    masteryMap: doc.masteryMap,
+    feynmanNotes: doc.feynmanNotes,
+    customLinks: doc.customLinks,
     updatedAt: doc.updatedAt,
   });
 }
