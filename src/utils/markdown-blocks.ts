@@ -186,9 +186,16 @@ export function parseMarkdownBlocks(text: string): MarkdownBlock[] {
       const items: string[] = [];
       while (i < lines.length) {
         const m = OL_ITEM_RE.exec(lines[i]);
-        if (!m) break;
-        items.push(m[1].trim());
-        i += 1;
+        if (m) {
+          items.push(m[1].trim());
+          i += 1;
+          continue;
+        }
+        if (!lines[i].trim() && i + 1 < lines.length && OL_ITEM_RE.test(lines[i + 1])) {
+          i += 1;
+          continue;
+        }
+        break;
       }
       blocks.push({ kind: 'ol', items });
       continue;

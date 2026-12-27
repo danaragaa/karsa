@@ -72,7 +72,7 @@ function renderSpacedBlock(line: string, key: string): ReactNode {
     return (
       <div
         key={key}
-        className="rounded-xl bg-[#FFF7ED] border-l-4 border-[#D97706]/75 px-3.5 py-2.5 text-[15px] leading-[1.7] text-[#1D2042]"
+        className="rounded-xl bg-[#FFF7ED] border-l-4 border-[#D97706]/75 px-3.5 py-2.5 text-[15px] leading-7 text-[#1D2042]"
       >
         <strong className="font-semibold text-[#92400E]">{label}:</strong>
         {body ? <> {renderInline(body, key)}</> : null}
@@ -84,7 +84,7 @@ function renderSpacedBlock(line: string, key: string): ReactNode {
   if (stepMatch) {
     const [, label, body] = stepMatch;
     return (
-      <p key={key} className="text-[15px] leading-[1.7]">
+      <p key={key} className="text-[15px] leading-7">
         <strong className="font-semibold text-[#1D2042]">{label}:</strong>
         {body ? <> {renderInline(body, key)}</> : null}
       </p>
@@ -92,7 +92,7 @@ function renderSpacedBlock(line: string, key: string): ReactNode {
   }
 
   return (
-    <p key={key} className="text-[15px] leading-[1.7]">
+    <p key={key} className="text-[15px] leading-7">
       {renderInline(line, key)}
     </p>
   );
@@ -173,7 +173,7 @@ export function MathText({
         nodes.push(
           <ul
             key={bKey}
-            className="space-y-1.5 pl-5 list-disc marker:text-[#5D6BFF] text-[15px] leading-relaxed"
+            className="space-y-2 pl-5 list-disc marker:text-[#5D6BFF] text-[15px] leading-7"
           >
             {block.items.map((item, idx) => (
               <li key={`${bKey}-u-${idx}`}>{renderInline(item, `${bKey}-u-${idx}`)}</li>
@@ -187,7 +187,7 @@ export function MathText({
         nodes.push(
           <ol
             key={bKey}
-            className="space-y-1.5 pl-5 list-decimal marker:font-semibold marker:text-[#5D6BFF] text-[15px] leading-relaxed"
+            className="space-y-2 pl-5 list-decimal marker:font-semibold marker:text-[#5D6BFF] text-[15px] leading-7"
           >
             {block.items.map((item, idx) => (
               <li key={`${bKey}-o-${idx}`}>{renderInline(item, `${bKey}-o-${idx}`)}</li>

@@ -2,7 +2,7 @@
 
 **Offline-first UTBK-SNBT exam simulator, structured syllabus roadmap, and hybrid multimodal AI question generator for Android & Web.**
 
-![Version](https://img.shields.io/badge/version-1.16.2-4F46E5?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.16.3-4F46E5?style=flat-square)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=black)
 ![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
@@ -17,6 +17,7 @@
 
 ### Key Highlights
 
+* **Ordered List & KaTeX Readability Fix (`v1.16.3`):** Merges consecutive numbered list items separated by a single blank line into one `<ol>` block in `markdown-blocks.ts` (fixing `1. 1. 1. 1.` numbering resets in explanations) and relaxes vertical spacing (`leading-7`, `space-y-2`) inside `MathText` so tall fractions and exponents do not collide.
 * **Sync Flush, Account Guard & Active Sub-Step Prefill (`v1.16.2`):** Flushes pending debounced cloud pushes immediately on `visibilitychange` (`hidden`), `pagehide`, and Capacitor native `pause` (with leak-free cleanup); adds a `lastBoundUid` safety guard in `karsa.cloudSync.meta.v1` to block cross-account merges on shared devices while keeping local offline data untouched on normal logout; and prefills `/generate` with the currently highlighted sub-step's subtest and title from `LearningItemSheet`.
 * **Journey SVG Symmetry & Active Card Polish (`v1.16.1`):** Refines the `Perjalanan` track to a symmetric 4-step wave (`TRACK_WIDTH = 88`, `NODE_X_PATTERN = [44, 60, 44, 28]`), replaces estimated row heights with normal document flow + `useLayoutEffect` / `ResizeObserver`-measured cubic Bezier `<path>` anchors for zero overlap, and tightens active node card proportions (`max-w-lg`, horizontal `Mulai` CTA at `>= 440px`, compact 1-line metadata and `line-clamp-2` title on narrow phones).
 * **Dual-View Materi: "Kartu" & "Perjalanan" SVG Learning Path (`v1.16.0`):** Adds a theme-aware (`light`, `sepia`, `dark`) winding SVG Bezier learning path toggle (`karsa.learningViewMode.v1`, default `Perjalanan`) across both `Jalur` (`BAB 1..N` grouped by track + category) and `Jadwal` (`M1..M15` weekly chapters with embedded SNPMB 2027 milestone nodes), rendering all 86 individual sub-steps, exactly 1 global highlighted `active` node with a `Mulai` card, `Latihan Bab` shortcuts to `/generate`, and auto-unlocking amber `Piala Bab` nodes at 100% completion. Also adds sub-step highlight focus inside `LearningItemSheet` and fixes status pill synchronization (`0/1` → `Belum`, `1/3` → `Berjalan`, `1/1` → `Selesai`, `passed` → `Lulus`) without altering stored `masteryMap` or Firestore schemas.
