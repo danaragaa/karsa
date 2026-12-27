@@ -10,11 +10,14 @@ import {
 import { ErrorBankHeroCard } from '../components/error-bank/ErrorBankHeroCard';
 import { MistakeStatsCard } from '../components/error-bank/MistakeStatsCard';
 import { ErrorBankItemCard } from '../components/quiz/ErrorBankItemCard';
+import { QuestionEditorSheet } from '../components/quiz/QuestionEditorSheet';
 import { db, initAndSeedDb } from '../db/database';
 import { updateErrorBankReason } from '../db/error-bank';
 import type {
   ErrorBankItem,
   MistakeReason,
+  Passage,
+  Question,
   QuestionPackage,
   SubtestCode,
 } from '../types/snbt';
@@ -35,6 +38,7 @@ export default function ErrorBankPage() {
   const [selectedReason, setSelectedReason] = useState<MistakeReason | 'ALL'>('ALL');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [editingEntry, setEditingEntry] = useState<{ packageId: string; question: Question; passage: Passage | null } | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -192,6 +196,7 @@ export default function ErrorBankPage() {
                 passage={passage}
                 onReasonChange={handleReasonChange}
                 onGenerateFresh={handleGenerateFresh}
+                onEditQuestion={() => setEditingEntry({ packageId: item.packageId, question, passage })}
               />
             ))}
           </section>
@@ -199,6 +204,17 @@ export default function ErrorBankPage() {
       </main>
 
       <BottomNav activeTab="error-bank" errorCount={buckets.due.length} />
+      {editingEntry && (
+        <QuestionEditorSheet
+          key={editingEntry.question.id}
+          packageId={editingEntry.packageId}
+          question={editingEntry.question}
+          passage={editingEntry.passage}
+          onClose={() => setEditingEntry(null)}
+          onSaved={() => {}}
+          onDeleted={() => {}}
+        />
+      )}
     </div>
   );
 }

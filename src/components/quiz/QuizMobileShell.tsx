@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Monitor } from 'lucide-react';
 import type { Passage, Question, QuizSessionRecord, SubtestCode, UserAnswer } from '../../types/snbt';
 import type { EliminatedOptionsMap } from '../../utils/option-elimination';
+import { AutoResumeBanner } from './AutoResumeBanner';
 import { QuestionView } from './QuestionView';
 import { QuizActionFooter } from './QuizActionFooter';
 import { QuizHeader } from './QuizHeader';
@@ -13,6 +14,9 @@ export interface QuizMobileShellProps {
   isUntimed?: boolean;
   isAtomic?: boolean;
   isDesktopViewport: boolean;
+  showAutoResumeBanner?: boolean;
+  onDismissAutoResume?: () => void;
+  onRestartFresh?: () => void;
   subtestCode: SubtestCode;
   subtestName: string;
   sectionStepLabel: string;
@@ -54,6 +58,9 @@ export function QuizMobileShell({
   isUntimed = false,
   isAtomic = false,
   isDesktopViewport,
+  showAutoResumeBanner = false,
+  onDismissAutoResume,
+  onRestartFresh,
   subtestCode,
   subtestName,
   sectionStepLabel,
@@ -121,6 +128,9 @@ export function QuizMobileShell({
         onOpenDrawer={onOpenDrawer}
         onBack={onExit}
       />
+      {showAutoResumeBanner && onDismissAutoResume && onRestartFresh && (
+        <AutoResumeBanner onRestartFresh={onRestartFresh} onDismiss={onDismissAutoResume} />
+      )}
       <QuestionView
         question={question}
         passage={passage}

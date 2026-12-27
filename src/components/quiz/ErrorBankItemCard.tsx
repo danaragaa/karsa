@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp, Flame, Sparkles } from 'lucide-react';
+import { AlertTriangle, ChevronDown, ChevronUp, Flame, Pencil, Sparkles } from 'lucide-react';
 import type {
   ErrorBankItem,
   MistakeReason,
@@ -7,6 +7,10 @@ import type {
   Question,
   SubtestCode,
 } from '../../types/snbt';
+import {
+  AI_SCRATCHPAD_WARNING_TEXT,
+  detectAiScratchpadWarning,
+} from '../../utils/explanation-warning';
 import {
   formatNextReviewLabel,
   getNormalizedSrsState,
@@ -26,6 +30,7 @@ interface ErrorBankItemCardProps {
   passage: Passage | null;
   onReasonChange: (questionId: string, next: MistakeReason | undefined) => void;
   onGenerateFresh: (subtest: SubtestCode, topic?: string) => void;
+  onEditQuestion?: () => void;
 }
 
 function toInlinePreview(prompt: string): string {
@@ -52,6 +57,7 @@ export function ErrorBankItemCard({
   passage,
   onReasonChange,
   onGenerateFresh,
+  onEditQuestion,
 }: ErrorBankItemCardProps) {
   const [open, setOpen] = useState(false);
   const [attempted, setAttempted] = useState(false);
@@ -114,9 +120,38 @@ export function ErrorBankItemCard({
                 {formatKeyBadge(question)}
               </div>
               <div className="border-t border-[#7B84A6]/20 pt-3 flex flex-col gap-2">
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5D6BFF]">
-                  Pembahasan
-                </h3>
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-[#5D6BFF]">
+                    Pembahasan
+                  </h3>
+                  {onEditQuestion && (
+                    <button
+                      type="button"
+                      onClick={onEditQuestion}
+                      className="clay-btn min-h-11 px-3 rounded-xl text-xs font-bold text-(--accent-primary) inline-flex items-center gap-1.5 shrink-0"
+                    >
+                      <Pencil size={13} strokeWidth={2.2} />
+                      <span>Edit</span>
+                    </button>
+                  )}
+                </div>
+                {detectAiScratchpadWarning(question.explanation) && (
+                  <div className="rounded-2xl border border-(--fb-doubt-border) bg-(--fb-doubt-bg) text-(--fb-doubt-text) px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+                    <p className="text-xs font-medium leading-relaxed inline-flex items-start gap-2 min-w-0 flex-1 wrap-break-word">
+                      <AlertTriangle size={14} strokeWidth={2.2} className="shrink-0 mt-0.5" />
+                      <span>{AI_SCRATCHPAD_WARNING_TEXT}</span>
+                    </p>
+                    {onEditQuestion && (
+                      <button
+                        type="button"
+                        onClick={onEditQuestion}
+                        className="clay-btn min-h-11 px-3 rounded-xl text-xs font-bold text-(--text-primary) shrink-0"
+                      >
+                        Edit Soal
+                      </button>
+                    )}
+                  </div>
+                )}
                 <MathText text={question.explanation} spaced className="text-[#1D2042]" />
               </div>
               <ReexplainBox

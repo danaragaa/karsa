@@ -10,10 +10,11 @@ interface ResultReviewListProps {
   wrongCount: number;
   hasPackages: boolean;
   reviewItems: { attempt: QuestionAttemptRecord; number: number }[];
-  questionEntryMap: Map<string, { question: Question; passage: Passage | null }>;
+  questionEntryMap: Map<string, { packageId: string; question: Question; passage: Passage | null }>;
   errorBankMap: Record<string, ErrorBankItem>;
   onFilterChange: (filter: ResultReviewFilter) => void;
   onReasonChange: (questionId: string, reason: MistakeReason | undefined) => void;
+  onEditQuestion?: (entry: { packageId: string; question: Question; passage: Passage | null }) => void;
 }
 
 export function ResultReviewList({
@@ -26,6 +27,7 @@ export function ResultReviewList({
   errorBankMap,
   onFilterChange,
   onReasonChange,
+  onEditQuestion,
 }: ResultReviewListProps) {
   return (
     <section className="flex flex-col gap-3" aria-label="Review soal">
@@ -82,6 +84,7 @@ export function ResultReviewList({
                 isCorrect={attempt.isCorrect}
                 timeSpentSeconds={attempt.timeSpentSeconds}
                 defaultPassageExpanded={false}
+                onEditQuestion={onEditQuestion ? () => onEditQuestion(entry) : undefined}
               />
               {errorBankMap[attempt.questionId] && (
                 <ResultErrorFeedback

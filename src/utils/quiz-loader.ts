@@ -5,6 +5,7 @@ import {
   resolveResumableDraft,
   type ResolvedSimulationDraft,
 } from '../db/simulation-drafts';
+import { resolveQuizResumeDecision } from './quiz-resume-policy';
 import { buildAtomicMicroBundle } from './atomic-session-launcher';
 import { buildErrorDrillBundle, type ErrorDrillScope } from './error-drill-loader';
 import { resolveSectionDurationSeconds } from './quiz-timer-math';
@@ -33,6 +34,7 @@ export interface ParsedQuizParams {
   drillScope: ErrorDrillScope;
   reason: MistakeReason | null;
   resume: boolean;
+  fresh: boolean;
   strictPu: boolean;
   explicitStrictPu: boolean;
 }
@@ -44,6 +46,7 @@ export interface LoadedQuizBundle {
   passageMap: Map<string, Passage>;
   questionPackageMap: Record<string, string>;
   resumedDraft?: ResolvedSimulationDraft | null;
+  autoResumed?: boolean;
   strictPu?: boolean;
   isAtomic?: boolean;
   isUntimed?: boolean;
@@ -90,6 +93,7 @@ export function parseQuizParams(searchParams: URLSearchParams): ParsedQuizParams
     drillScope,
     reason,
     resume: searchParams.get('resume') === '1',
+    fresh: searchParams.get('fresh') === '1',
     strictPu: searchParams.get('strictPu') === '1',
     explicitStrictPu: searchParams.has('strictPu'),
   };
@@ -156,12 +160,13 @@ export async function loadQuizBundle(
     const defaultStrictPu = params.explicitStrictPu
       ? params.strictPu
       : canSplitPuStrictly(rawSections);
-    if (params.resume) {
-      savedDraft = await getActiveSimulationDraft();
-      effectiveStrictPu = Boolean(savedDraft?.strictPu ?? defaultStrictPu);
-    } else {
+    if (params.fresh) {
       effectiveStrictPu = Boolean(defaultStrictPu);
       await clearActiveSimulationDraft();
+    } else {
+      const candidate = await getActiveSimulationDraft();
+      savedDraft = candidate && candidate.packageId === pkg.id ? candidate : null;
+      effectiveStrictPu = Boolean(savedDraft?.strictPu ?? defaultStrictPu);
     }
   }
 
@@ -181,10 +186,18 @@ export async function loadQuizBundle(
   });
 
   let resumedDraft: ResolvedSimulationDraft | null = null;
-  if (resolvedMode === 'simulation' && params.resume && savedDraft) {
+  let autoResumed = false;
+  if (resolvedMode === 'simulation' && !params.fresh && savedDraft) {
     const valid = resolveResumableDraft(savedDraft, pkg, sections);
-    if (valid) resumedDraft = valid;
-    else await clearActiveSimulationDraft();
+    const decision = resolveQuizResumeDecision({
+      fresh: params.fresh,
+      resume: params.resume,
+      hasMatchingDraft: Boolean(valid),
+    });
+    if (valid && decision !== 'fresh') {
+      resumedDraft = valid;
+      autoResumed = decision === 'auto_resume';
+    }
   }
 
   return {
@@ -194,6 +207,7 @@ export async function loadQuizBundle(
     passageMap,
     questionPackageMap,
     resumedDraft,
+    autoResumed,
     strictPu: effectiveStrictPu,
     isUntimed: resolvedMode !== 'simulation' && params.untimed,
   };

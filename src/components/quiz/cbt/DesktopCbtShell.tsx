@@ -4,6 +4,7 @@ import type { Passage, Question, QuizSessionRecord, SubtestCode, UserAnswer } fr
 import type { FontScale } from '../../../utils/appearance';
 import { clearEliminatedOption, type EliminatedOptionsMap } from '../../../utils/option-elimination';
 import { MathText } from '../../math/MathText';
+import { AutoResumeBanner } from '../AutoResumeBanner';
 import { QuestionView } from '../QuestionView';
 import { resolveDesktopSplitContent } from './cbt-split-utils';
 import { DesktopCbtFooter } from './DesktopCbtFooter';
@@ -37,6 +38,9 @@ export interface DesktopCbtShellProps {
   participantName: string;
   participantNumber: string;
   shortcutsDisabled?: boolean;
+  showAutoResumeBanner?: boolean;
+  onDismissAutoResume?: () => void;
+  onRestartFresh?: () => void;
   onFontScaleChange: (scale: FontScale) => void;
   onUpdateProfile: (name: string, number: string) => void;
   onToggleCompactMode: () => void;
@@ -56,7 +60,7 @@ export function DesktopCbtShell({
   question, passage, answer, answers, checked, doubtful, isCurrentChecked,
   isCorrect, canCheck, isLastSection, remainingSeconds, elapsedSeconds,
   timeSpentSeconds, eliminatedOptions, hasScratch, fontScale,
-  participantName, participantNumber, shortcutsDisabled = false, onFontScaleChange, onUpdateProfile,
+  participantName, participantNumber, shortcutsDisabled = false, showAutoResumeBanner = false, onDismissAutoResume, onRestartFresh, onFontScaleChange, onUpdateProfile,
   onToggleCompactMode, onOpenScratchpad, onSelectIndex,
   onEliminatedOptionsChange, onAnswerChange, onCheck, onToggleDoubt,
   onPrev, onNext, onExit,
@@ -133,6 +137,10 @@ export function DesktopCbtShell({
           onToggleCompactMode={onToggleCompactMode}
           onExit={onExit}
         />
+
+        {showAutoResumeBanner && onDismissAutoResume && onRestartFresh && (
+          <AutoResumeBanner onRestartFresh={onRestartFresh} onDismiss={onDismissAutoResume} />
+        )}
 
         <main className="flex-1 min-h-0 flex flex-col">
           {split.isSplitPane ? (

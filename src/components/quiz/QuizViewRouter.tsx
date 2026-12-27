@@ -13,6 +13,9 @@ interface QuizViewRouterProps {
   isLobbyOpen: boolean;
   isDesktopCbtActive: boolean;
   isDesktopViewport: boolean;
+  showAutoResumeBanner?: boolean;
+  onDismissAutoResume?: () => void;
+  onRestartFresh?: () => void;
   isSimulation: boolean;
   isErrorDrill: boolean;
   isAtomic?: boolean;
@@ -90,6 +93,9 @@ export function QuizViewRouter(props: QuizViewRouterProps) {
   }
 
   const shared = {
+    showAutoResumeBanner: props.showAutoResumeBanner,
+    onDismissAutoResume: props.onDismissAutoResume,
+    onRestartFresh: props.onRestartFresh,
     subtestCode: props.subtestCode,
     subtestName: props.subtestName,
     sectionStepLabel: props.sectionStepLabel,

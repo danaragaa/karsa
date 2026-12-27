@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { AppTopBar } from '../components/clay/AppTopBar';
 import { AtomicResultCard } from '../components/home/AtomicResultCard';
 import { PacingAnalysisCard } from '../components/quiz/PacingAnalysisCard';
+import { QuestionEditorSheet } from '../components/quiz/QuestionEditorSheet';
 import { ResultOverview } from '../components/quiz/ResultOverview';
 import { ResultReviewList, type ResultReviewFilter } from '../components/quiz/ResultReviewList';
 import { db, initAndSeedDb } from '../db/database';
@@ -36,7 +37,21 @@ export default function ResultPage() {
   const [loading, setLoading] = useState(isValidId);
   const [errorText, setErrorText] = useState<string | null>(isValidId ? null : 'ID sesi tidak valid');
   const [filter, setFilter] = useState<ResultReviewFilter>('all');
+  const [editingEntry, setEditingEntry] = useState<{ packageId: string; question: Question; passage: Passage | null } | null>(null);
   const [atomicVotes] = useState(() => loadAtomicHabits().totalVotes);
+
+  const reloadPackagesAndErrors = useCallback(async (foundSession: QuizSessionRecord) => {
+    const [foundPackages, ebItems] = await Promise.all([
+      foundSession.mode === 'error_bank' || foundSession.packageId === ATOMIC_PACKAGE_ID
+        ? db.packages.toArray()
+        : db.packages.get(foundSession.packageId).then((p) => (p ? [p] : [])),
+      db.errorBank.bulkGet(foundSession.attempts.map((a) => a.questionId)),
+    ]);
+    const ebMap: Record<string, ErrorBankItem> = {};
+    for (const item of ebItems) { if (item) ebMap[item.questionId] = item; }
+    setPackages(foundPackages.map(normalizePackageSubtests));
+    setErrorBankMap(ebMap);
+  }, []);
 
   useEffect(() => {
     if (!isValidId) return;
@@ -46,18 +61,9 @@ export default function ResultPage() {
       .then(async (foundSession) => {
         if (!active) return;
         if (!foundSession) { setErrorText('Riwayat sesi tidak ditemukan'); setLoading(false); return; }
-        const [foundPackages, ebItems] = await Promise.all([
-          foundSession.mode === 'error_bank' || foundSession.packageId === ATOMIC_PACKAGE_ID
-            ? db.packages.toArray()
-            : db.packages.get(foundSession.packageId).then((p) => (p ? [p] : [])),
-          db.errorBank.bulkGet(foundSession.attempts.map((a) => a.questionId)),
-        ]);
+        await reloadPackagesAndErrors(foundSession);
         if (!active) return;
-        const ebMap: Record<string, ErrorBankItem> = {};
-        for (const item of ebItems) { if (item) ebMap[item.questionId] = item; }
         setSession(normalizeSessionRecord(foundSession));
-        setPackages(foundPackages.map(normalizePackageSubtests));
-        setErrorBankMap(ebMap);
         setLoading(false);
       })
       .catch((err) => {
@@ -66,15 +72,15 @@ export default function ResultPage() {
         setLoading(false);
       });
     return () => { active = false; };
-  }, [isValidId, numericId]);
+  }, [isValidId, numericId, reloadPackagesAndErrors]);
 
   const questionEntryMap = useMemo(() => {
-    const map = new Map<string, { question: Question; passage: Passage | null }>();
+    const map = new Map<string, { packageId: string; question: Question; passage: Passage | null }>();
     packages.forEach((p) => {
       const pkgPassages = new Map(p.passages.map((ps) => [ps.id, ps]));
       p.subtests.forEach((section) =>
         section.questions.forEach((q) => {
-          map.set(q.id, { question: q, passage: q.passageId ? (pkgPassages.get(q.passageId) ?? null) : null });
+          map.set(q.id, { packageId: p.id, question: q, passage: q.passageId ? (pkgPassages.get(q.passageId) ?? null) : null });
         }),
       );
     });
@@ -146,7 +152,7 @@ export default function ResultPage() {
           <ResultReviewList
             session={session} filter={filter} wrongCount={wrongCount} hasPackages={packages.length > 0}
             reviewItems={reviewItems} questionEntryMap={questionEntryMap} errorBankMap={errorBankMap}
-            onFilterChange={setFilter} onReasonChange={handleReasonChange}
+            onFilterChange={setFilter} onReasonChange={handleReasonChange} onEditQuestion={setEditingEntry}
           />
         </div>
       </div>
@@ -159,6 +165,17 @@ export default function ResultPage() {
         >
           {backLabel}
         </button>
+      )}
+      {editingEntry && (
+        <QuestionEditorSheet
+          key={editingEntry.question.id}
+          packageId={editingEntry.packageId}
+          question={editingEntry.question}
+          passage={editingEntry.passage}
+          onClose={() => setEditingEntry(null)}
+          onSaved={() => reloadPackagesAndErrors(session)}
+          onDeleted={() => reloadPackagesAndErrors(session)}
+        />
       )}
     </main>
   );

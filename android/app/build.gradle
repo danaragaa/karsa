@@ -21,8 +21,8 @@ android {
     defaultConfig {
         applicationId "com.personal.karsa"
         minSdkVersion rootProject.ext.minSdkVersion
-        versionCode 33
-        versionName "1.16.3"
+        versionCode 34
+        versionName "1.17.0"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.

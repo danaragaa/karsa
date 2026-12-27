@@ -47,9 +47,10 @@ export default function QuizPage() {
   const [isTransitioning, setIsTransitioning] = useState(false);
   const [confirmAction, setConfirmAction] = useState<ConfirmAction | null>(null);
   const [lobbyConfirmedKey, setLobbyConfirmedKey] = useState<string | null>(null);
+  const [autoResumedDismissedKey, setAutoResumedDismissedKey] = useState<string | null>(null);
   const scratchpad = useScratchpad();
   const cbt = useDesktopCbtSettings(isSimulation);
-  const [hydration, setHydration] = useState<{ startedAt: string; key: string; timeSpent?: Record<string, number>; sectionRemaining: InitialSectionRemaining | null }>({ startedAt: '', key: '', sectionRemaining: null });
+  const [hydration, setHydration] = useState<{ startedAt: string; key: string; autoResumed?: boolean; timeSpent?: Record<string, number>; sectionRemaining: InitialSectionRemaining | null }>({ startedAt: '', key: '', sectionRemaining: null });
   const answersRef = useRef<Record<string, UserAnswer>>({});
   const isSubmittingRef = useRef(false);
 
@@ -62,7 +63,7 @@ export default function QuizPage() {
     setSectionIndex(state.sectionIndex);
     setCurrentIndex(state.currentIndex);
     setIsTransitioning(state.isTransitioning);
-    setHydration({ startedAt: state.startedAt, key: state.hydrationKey, timeSpent: state.initialTimeSpent, sectionRemaining: state.initialSectionRemaining });
+    setHydration({ startedAt: state.startedAt, key: state.hydrationKey, autoResumed: state.autoResumed, timeSpent: state.initialTimeSpent, sectionRemaining: state.initialSectionRemaining });
     setBundle(state.bundle);
   }, []);
 
@@ -182,9 +183,20 @@ export default function QuizPage() {
     void Promise.all([saveQuizDraftNow(true), ...(isSimulation ? [flushDraftNow({ freezeClock: true })] : [])]).then(() => navigate('/', { replace: true }));
   };
 
+  const handleRestartFresh = () => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('resume');
+    next.set('fresh', '1');
+    clearQuizDraftNow();
+    exitFullscreenSafely();
+    navigate(`/quiz?${next.toString()}`, { replace: true });
+  };
+  const showAutoResumeBanner = Boolean(hydration.autoResumed && autoResumedDismissedKey !== hydration.key);
+
   return (
     <QuizViewRouter
       isLobbyOpen={isLobbyOpen} isDesktopCbtActive={cbt.isDesktopCbtActive} isDesktopViewport={cbt.isDesktopViewport}
+      showAutoResumeBanner={showAutoResumeBanner} onDismissAutoResume={() => setAutoResumedDismissedKey(hydration.key)} onRestartFresh={handleRestartFresh}
       isSimulation={isSimulation} isErrorDrill={isErrorDrill} isAtomic={isAtomic} isUntimed={isUntimed} effectiveMode={effectiveMode} packageTitle={bundle.pkg.title}
       activeSections={activeSections} activeSection={activeSection} sectionIndex={sectionIndex}
       subtestCode={subtestCode} subtestName={subtestName} sectionStepLabel={sectionStepLabel} items={items}

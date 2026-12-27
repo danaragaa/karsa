@@ -1,6 +1,10 @@
 import { useState } from 'react';
-import { CheckCircle2, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Pencil, XCircle } from 'lucide-react';
 import type { Passage, Question, UserAnswer } from '../../types/snbt';
+import {
+  AI_SCRATCHPAD_WARNING_TEXT,
+  detectAiScratchpadWarning,
+} from '../../utils/explanation-warning';
 import {
   clearEliminatedOption,
   toggleEliminatedOption,
@@ -27,6 +31,7 @@ interface QuestionViewProps {
   eliminatedOptions?: EliminatedOptionsMap;
   onEliminatedOptionsChange?: (options: EliminatedOptionsMap) => void;
   onAnswerChange?: (answer: UserAnswer | null) => void;
+  onEditQuestion?: () => void;
 }
 
 const NOOP = () => {};
@@ -43,6 +48,7 @@ export function QuestionView({
   eliminatedOptions = {},
   onEliminatedOptionsChange = NOOP,
   onAnswerChange = NOOP,
+  onEditQuestion,
 }: QuestionViewProps) {
   const [isPassagePinned, setIsPassagePinned] = useState(false);
 
@@ -159,10 +165,37 @@ export function QuestionView({
             </span>
           </div>
 
-          <div className="reading-surface allow-select p-4">
-            <h2 className="mb-3 text-sm font-semibold text-[#1D2042]">
-              Pembahasan
-            </h2>
+          <div className="reading-surface allow-select p-4 flex flex-col gap-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-sm font-semibold text-[#1D2042]">Pembahasan</h2>
+              {!interactive && onEditQuestion && (
+                <button
+                  type="button"
+                  onClick={onEditQuestion}
+                  className="clay-btn min-h-11 px-3 rounded-xl text-xs font-bold text-(--accent-primary) inline-flex items-center gap-1.5 shrink-0"
+                >
+                  <Pencil size={13} strokeWidth={2.2} />
+                  <span>Edit</span>
+                </button>
+              )}
+            </div>
+            {detectAiScratchpadWarning(question.explanation) && (
+              <div className="rounded-2xl border border-(--fb-doubt-border) bg-(--fb-doubt-bg) text-(--fb-doubt-text) px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-medium leading-relaxed inline-flex items-start gap-2 min-w-0 flex-1 wrap-break-word">
+                  <AlertTriangle size={14} strokeWidth={2.2} className="shrink-0 mt-0.5" />
+                  <span>{AI_SCRATCHPAD_WARNING_TEXT}</span>
+                </p>
+                {onEditQuestion && (
+                  <button
+                    type="button"
+                    onClick={onEditQuestion}
+                    className="clay-btn min-h-11 px-3 rounded-xl text-xs font-bold text-(--text-primary) shrink-0"
+                  >
+                    Edit Soal
+                  </button>
+                )}
+              </div>
+            )}
             <MathText text={question.explanation} spaced className="text-[#1D2042]" />
           </div>
 

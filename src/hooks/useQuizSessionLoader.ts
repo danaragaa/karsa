@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react';
 import type { SubtestCode, UserAnswer } from '../types/snbt';
 import type { EliminatedOptionsMap } from '../utils/option-elimination';
 import { flaggedIdsToMap } from '../utils/question-flags';
-import { getQuizDraft, type QuizSessionDraft } from '../utils/quiz-session-storage';
+import {
+  hasNonEmptyQuizDraft,
+  resolveQuizResumeDecision,
+} from '../utils/quiz-resume-policy';
+import { clearQuizDraft, getQuizDraft, type QuizSessionDraft } from '../utils/quiz-session-storage';
 import { getSectionKey } from '../utils/strict-pu';
 import {
   loadQuizBundle,
@@ -21,6 +25,7 @@ export interface QuizHydratedState {
   isTransitioning: boolean;
   startedAt: string;
   hydrationKey: string;
+  autoResumed?: boolean;
   initialTimeSpent?: Record<string, number>;
   initialSectionRemaining: {
     key: string;
@@ -30,13 +35,21 @@ export interface QuizHydratedState {
 }
 
 function canResumeLocalDraft(draft: QuizSessionDraft, params: ParsedQuizParams): boolean {
-  return params.resume && (!params.explicitMode || params.mode === draft.mode) &&
-    (!params.subtest || params.subtest === draft.subtestFilter);
+  const modeMatches = !params.explicitMode || params.mode === draft.mode;
+  const subtestMatches = !params.subtest || params.subtest === draft.subtestFilter;
+  if (!modeMatches || !subtestMatches) return false;
+  const hasProgress = params.resume || hasNonEmptyQuizDraft(draft);
+  return resolveQuizResumeDecision({
+    fresh: params.fresh,
+    resume: params.resume,
+    hasMatchingDraft: hasProgress,
+  }) !== 'fresh';
 }
 
 function hydrateLocalDraft(
   loaded: LoadedQuizBundle,
   draft: QuizSessionDraft,
+  autoResumed: boolean,
 ): QuizHydratedState | null {
   if (draft.mode !== loaded.resolvedMode || loaded.sections.length === 0) return null;
   const simulation = draft.mode === 'simulation';
@@ -66,6 +79,7 @@ function hydrateLocalDraft(
     isTransitioning: simulation && draft.isTransitioning,
     startedAt: draft.startedAt,
     hydrationKey: `local-${draft.packageId}-${draft.savedAt}`,
+    autoResumed,
     initialTimeSpent: draft.timeSpent,
     initialSectionRemaining: simulation ? {
       key: getSectionKey(section, sectionIndex),
@@ -81,14 +95,18 @@ export function useQuizSessionLoader(
 ) {
   const {
     mode, explicitMode, source, atomic, untimed, excludeIds,
-    packageId, subtest, drillScope, reason, resume, strictPu, explicitStrictPu,
+    packageId, subtest, drillScope, reason, resume, fresh, strictPu, explicitStrictPu,
   } = params;
   const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
-    const localDraft = packageId && resume ? getQuizDraft(packageId, mode) : null;
+    if (fresh && packageId && !atomic) {
+      clearQuizDraft(packageId, mode);
+    }
+    const localDraft = packageId && !fresh && !atomic ? getQuizDraft(packageId, mode) : null;
     const canResume = localDraft ? canResumeLocalDraft(localDraft, params) : false;
+    const isAutoLocalResume = canResume && !resume;
     const loadParams = canResume && localDraft
       ? {
           ...params,
@@ -101,13 +119,13 @@ export function useQuizSessionLoader(
         }
       : {
           mode, explicitMode, source, atomic, untimed, excludeIds,
-          packageId, subtest, drillScope, reason, resume, strictPu, explicitStrictPu,
+          packageId, subtest, drillScope, reason, resume, fresh, strictPu, explicitStrictPu,
         };
     loadQuizBundle(loadParams)
       .then((loaded) => {
         if (!active) return;
         const localHydration = canResume && localDraft && loaded.pkg.id === localDraft.packageId
-          ? hydrateLocalDraft(loaded, localDraft)
+          ? hydrateLocalDraft(loaded, localDraft, isAutoLocalResume)
           : null;
         if (localHydration) {
           onHydrated(localHydration);
@@ -130,6 +148,7 @@ export function useQuizSessionLoader(
             isTransitioning: false,
             startedAt: resumed.draft.startedAt,
             hydrationKey: `resume-${resumed.draft.updatedAt}`,
+            autoResumed: Boolean(loaded.autoResumed),
             initialTimeSpent: resumed.draft.questionTimeSpent,
             initialSectionRemaining: {
               key: resumed.sectionKey,
@@ -162,7 +181,7 @@ export function useQuizSessionLoader(
     return () => {
       active = false;
     };
-  }, [mode, explicitMode, source, atomic, untimed, excludeIds, packageId, subtest, params.subtest, params, drillScope, reason, resume, strictPu, explicitStrictPu, onHydrated]);
+  }, [mode, explicitMode, source, atomic, untimed, excludeIds, packageId, subtest, params.subtest, params, drillScope, reason, resume, fresh, strictPu, explicitStrictPu, onHydrated]);
 
   return { loadError };
 }
